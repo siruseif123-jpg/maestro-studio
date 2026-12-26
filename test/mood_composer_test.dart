@@ -177,6 +177,23 @@ void main() {
         reason: 'lofi has no fill');
   });
 
+  test('a beat remembers the seed it was built from', () {
+    final Pattern p =
+        MoodComposer.compose(moodId: 'epic', genreId: 'drill', seed: 91);
+    p
+      ..moodId = 'epic'
+      ..genreId = 'drill'
+      ..moodSeed = 91;
+    final Pattern back = Pattern.fromJson(
+        jsonDecode(jsonEncode(p.toJson())) as Map<String, dynamic>);
+    expect(back.moodSeed, 91);
+    expect(back.moodId, 'epic');
+    expect(back.genreId, 'drill');
+    final Pattern again =
+        MoodComposer.compose(moodId: back.moodId!, genreId: back.genreId!, seed: back.moodSeed!);
+    expect(signature(again), signature(p));
+  });
+
   test('the iqaat and the genre templates are valid 16 step grids', () {
     for (final Iqa i in kIqaat) {
       expect(i.doum, isNotEmpty);

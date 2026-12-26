@@ -26,9 +26,10 @@ class _MoodSheetState extends State<MoodSheet> {
   void initState() {
     super.initState();
     final c = StudioController.instance;
-    _mood = c.moodId;
-    _genre = c.genreId;
-    _seed = c.moodSeed;
+    // Reopening a generated beat continues from the seed it was built with.
+    _mood = c.pattern.moodId ?? c.moodId;
+    _genre = c.pattern.genreId ?? c.genreId;
+    _seed = c.pattern.moodSeed ?? c.moodSeed;
     _bars = c.pattern.bars;
   }
 

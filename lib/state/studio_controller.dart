@@ -222,6 +222,10 @@ class StudioController extends ChangeNotifier {
       kitId: await _kitForGenre(genreId),
     );
     pattern = result.pattern;
+    pattern
+      ..moodId = moodId
+      ..genreId = genreId
+      ..moodSeed = moodSeed;
     lastMood = result;
     booting = true;
     bootLabel = 'بنجهّز كيت ${KitLibrary.labelFor(pattern.kitId)}…';

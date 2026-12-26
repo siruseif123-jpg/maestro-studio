@@ -149,6 +149,11 @@ class Pattern {
   /// `packId/instrumentId`. Null means the synthesized voice.
   String? bassInstrument;
   String? leadInstrument;
+
+  /// How the beat was generated, so the same seed can rebuild it exactly.
+  int? moodSeed;
+  String? moodId;
+  String? genreId;
   List<Track> tracks;
 
   /// Master bus chain: EQ/compressor/saturation/limiter across the whole mix.
@@ -166,6 +171,9 @@ class Pattern {
     this.masterPreset = 'balanced',
     this.bassInstrument,
     this.leadInstrument,
+    this.moodSeed,
+    this.moodId,
+    this.genreId,
     List<Track>? tracks,
     EffectChain? masterChain,
   })  : tracks = tracks ?? <Track>[],
@@ -219,6 +227,9 @@ class Pattern {
         masterPreset: masterPreset,
         bassInstrument: bassInstrument,
         leadInstrument: leadInstrument,
+        moodSeed: moodSeed,
+        moodId: moodId,
+        genreId: genreId,
         tracks: tracks.map((t) => t.copy()).toList(),
         masterChain: masterChain.copy(),
       );
@@ -236,6 +247,9 @@ class Pattern {
         'masterPreset': masterPreset,
         'bassInstrument': bassInstrument,
         'leadInstrument': leadInstrument,
+        'moodSeed': moodSeed,
+        'moodId': moodId,
+        'genreId': genreId,
         'tracks': tracks.map((t) => t.toJson()).toList(),
         'masterChain': masterChain.toJson(),
       };
@@ -253,6 +267,9 @@ class Pattern {
       masterPreset: j['masterPreset'] as String? ?? 'balanced',
       bassInstrument: j['bassInstrument'] as String?,
       leadInstrument: j['leadInstrument'] as String?,
+      moodSeed: (j['moodSeed'] as num?)?.toInt(),
+      moodId: j['moodId'] as String?,
+      genreId: j['genreId'] as String?,
       tracks: (j['tracks'] as List<dynamic>? ?? <dynamic>[])
           .map((e) => Track.fromJson(e as Map<String, dynamic>))
           .toList(),
