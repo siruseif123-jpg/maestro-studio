@@ -9,6 +9,7 @@ import '../state/pack_store.dart';
 import '../model/pattern.dart';
 import '../model/effects.dart';
 import 'dsp.dart';
+import 'kit_cache.dart';
 import 'kit_synth.dart';
 
 /// Which MIDI notes get a rendered sample. Two octaves cover every bass line
@@ -135,6 +136,21 @@ class MaestroEngine {
 
   int busIdFor(String trackId) => _buses[trackId]?.busId ?? 0;
 
+  /// The kit's WAVs: from disk when this kit was rendered before, otherwise
+  /// rendered now and written to disk in the background for next launch.
+  Future<GeneratedKit> _kitFor(String kitId) async {
+    try {
+      final dir = await KitCache.dirPath(kitId);
+      final cached = await KitCache.load(kitId, dir);
+      if (cached != null) return cached;
+      final fresh = await compute(generateKit, kitId);
+      unawaited(KitCache.save(dir, fresh));
+      return fresh;
+    } catch (_) {
+      return compute(generateKit, kitId);
+    }
+  }
+
   Future<void> useKit(String kitId) async {
     if (!_ready) await init();
     if (_kitId == kitId) return;
@@ -159,7 +175,7 @@ class MaestroEngine {
       }
     }
     _kitId = kitId;
-    final generated = await compute(generateKit, kitId);
+    final generated = await _kitFor(kitId);
 
     for (final src in _drums.values) {
       await _so.disposeSource(src);
@@ -200,7 +216,7 @@ class MaestroEngine {
   }) async {
     if (!_ready) await init();
     _kitId = kitId;
-    final generated = await compute(generateKit, voiceKit);
+    final generated = await _kitFor(voiceKit);
     for (final src in _drums.values) {
       await _so.disposeSource(src);
     }

@@ -270,8 +270,10 @@ class _BootOverlay extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(c.bootLabel, style: MT.title),
                 const SizedBox(height: 6),
-                const Text('الأصوات بتتولد على الموبايل، مفيش نت ولا تحميل',
-                    style: MT.label),
+                const Text(
+                    'التنزيل بقرارك من شاشة الأصوات — مفيش أي تنزيل أوتوماتيك',
+                    style: MT.label,
+                    textAlign: TextAlign.center),
               ],
             ),
           ),
