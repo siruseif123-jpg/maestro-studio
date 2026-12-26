@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../audio/dsp.dart';
+import '../audio/wav_io.dart';
 import '../model/sample_pack.dart';
 
 /// Downloads pack samples once, verifies every byte against the sha256 in the
@@ -107,6 +109,71 @@ class PackStore {
       builder.add(chunk);
     }
     return builder.takeBytes();
+  }
+
+  static Future<Directory> instrumentDir(
+      String packId, String instrumentId) async {
+    final root = await dir();
+    final d = Directory('${root.path}/$packId/inst_$instrumentId');
+    if (!d.existsSync()) d.createSync(recursive: true);
+    return d;
+  }
+
+  /// Downloads a real instrument, checks every file against its sha256, and
+  /// stores it cut to [seconds] so a phone never holds a 3 MB sustain.
+  static Future<Map<int, String>> installInstrument(
+    SamplePack pack,
+    PackInstrument inst, {
+    double seconds = 1.5,
+    void Function(double progress, String label)? onProgress,
+    HttpClient? client,
+  }) async {
+    final d = await instrumentDir(pack.id, inst.id);
+    final http = client ?? HttpClient();
+    final out = <int, String>{};
+    final tmpDir = Directory.systemTemp.createTempSync('maestro_note');
+    try {
+      for (var i = 0; i < inst.notes.length; i++) {
+        final note = inst.notes[i];
+        onProgress?.call(i / inst.notes.length, note.name);
+        final bytes = await _download(http, note.url);
+        if (sha256.convert(bytes).toString() != note.sha256) {
+          throw StateError('العينة ${note.name} مش مطابقة للهاش');
+        }
+        final tmp = File('${tmpDir.path}/${note.midi}.wav')
+          ..writeAsBytesSync(bytes, flush: true);
+        final wav = readWavMono(tmp.path);
+        final cut = trimWithFade(wav.samples, wav.sampleRate, seconds);
+        final target = File('${d.path}/${note.midi}.wav')
+          ..writeAsBytesSync(wavMono(cut, wav.sampleRate), flush: true);
+        out[note.midi] = target.path;
+      }
+      onProgress?.call(1, 'خلص');
+      return out;
+    } finally {
+      http.close(force: true);
+      if (tmpDir.existsSync()) tmpDir.deleteSync(recursive: true);
+    }
+  }
+
+  /// The stored notes of an installed instrument, keyed by MIDI number.
+  static Future<Map<int, String>> instrumentFiles(
+      String packId, String instrumentId) async {
+    final d = await instrumentDir(packId, instrumentId);
+    final out = <int, String>{};
+    if (!d.existsSync()) return out;
+    for (final f in d.listSync()) {
+      if (f is! File || !f.path.endsWith('.wav')) continue;
+      final midi = int.tryParse(f.path.split('/').last.replaceAll('.wav', ''));
+      if (midi != null) out[midi] = f.path;
+    }
+    return out;
+  }
+
+  static Future<bool> instrumentInstalled(
+      String packId, String instrumentId) async {
+    final files = await instrumentFiles(packId, instrumentId);
+    return files.isNotEmpty;
   }
 
   static Future<void> remove(String packId, String kitId) async {

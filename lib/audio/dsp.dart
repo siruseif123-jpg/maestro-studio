@@ -313,3 +313,25 @@ Uint8List reverseWav16Mono(Uint8List wav) {
   }
   return out;
 }
+
+/// Cuts a recorded instrument note to [seconds] and fades the tail so the cut
+/// never clicks. Used when a 3 MB VCSL sustain is loaded on a phone.
+Float32List trimWithFade(
+  Float32List x,
+  int sampleRate,
+  double seconds, {
+  double fade = 0.06,
+}) {
+  final want = (seconds * sampleRate).round();
+  final n = x.length <= want ? x.length : want;
+  final out = Float32List(n);
+  for (var i = 0; i < n; i++) {
+    out[i] = x[i];
+  }
+  final fadeN = (fade * sampleRate).round().clamp(0, n);
+  for (var i = 0; i < fadeN; i++) {
+    final g = 1.0 - i / fadeN;
+    out[n - 1 - i] *= g;
+  }
+  return out;
+}

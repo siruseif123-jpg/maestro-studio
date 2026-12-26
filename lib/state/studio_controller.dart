@@ -103,6 +103,76 @@ class StudioController extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ------------------------------------------------------------ instruments
+
+  bool instrumentBusy = false;
+  double instrumentProgress = 0;
+  String instrumentLabel = '';
+  String? instrumentNotice;
+
+  /// Downloads a real instrument from a pack and puts it on the bass or lead.
+  Future<void> installInstrument(
+    SamplePack pack,
+    PackInstrument inst,
+    String voice,
+  ) async {
+    if (instrumentBusy) return;
+    instrumentBusy = true;
+    instrumentProgress = 0;
+    instrumentLabel = 'بننزّل ${inst.labelAr}…';
+    instrumentNotice = null;
+    notifyListeners();
+    try {
+      final files = await PackStore.installInstrument(
+        pack,
+        inst,
+        onProgress: (double p, String label) {
+          instrumentProgress = p;
+          instrumentLabel = 'بننزّل: $label';
+          notifyListeners();
+        },
+      );
+      await engine.useInstrument(voice, files);
+      final ref = '${pack.id}/${inst.id}';
+      if (voice == 'bass') {
+        pattern.bassInstrument = ref;
+      } else {
+        pattern.leadInstrument = ref;
+      }
+      await ProjectStore.save(pattern);
+      instrumentNotice = 'اتنزّل ${files.length} نوتة واتحطّت على $voice';
+    } catch (e) {
+      instrumentNotice = 'النزول وقف: $e';
+    } finally {
+      instrumentBusy = false;
+      notifyListeners();
+    }
+  }
+
+  /// Goes back to the synthesized voice for this track.
+  Future<void> clearInstrument(String voice) async {
+    final kit = pattern.kitId.startsWith('pack:') ? 'trap808' : pattern.kitId;
+    await engine.restoreSynthVoice(voice, kit);
+    if (voice == 'bass') {
+      pattern.bassInstrument = null;
+    } else {
+      pattern.leadInstrument = null;
+    }
+    await ProjectStore.save(pattern);
+    notifyListeners();
+  }
+
+  /// Reloads the instruments a saved project asks for.
+  Future<void> _loadProjectInstruments(Pattern p) async {
+    for (final voice in <String>['bass', 'lead']) {
+      final ref = voice == 'bass' ? p.bassInstrument : p.leadInstrument;
+      if (ref == null || !ref.contains('/')) continue;
+      final parts = ref.split('/');
+      final files = await PackStore.instrumentFiles(parts[0], parts[1]);
+      if (files.isNotEmpty) await engine.useInstrument(voice, files);
+    }
+  }
+
   // ------------------------------------------------------------------ moods
 
   MoodResult? lastMood;
@@ -391,6 +461,7 @@ class StudioController extends ChangeNotifier {
       engine.applyTrackChain(t.id, t.chain);
     }
     engine.applyMasterChain(p.masterChain);
+    await _loadProjectInstruments(p);
     booting = false;
     notifyListeners();
   }

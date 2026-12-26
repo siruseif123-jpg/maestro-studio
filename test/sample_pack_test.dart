@@ -24,8 +24,8 @@ void main() {
         as Map<String, dynamic>;
   });
 
-  test('the index lists at least the two shipped packs', () {
-    expect(packs.length, greaterThanOrEqualTo(2));
+  test('the index lists the shipped packs', () {
+    expect(packs.length, greaterThanOrEqualTo(3));
     expect(packs.map((SamplePack p) => p.id).toSet().length, packs.length);
   });
 
@@ -56,7 +56,7 @@ void main() {
   });
 
   test('each kit resolves to one sample per drum', () {
-    for (final SamplePack pack in packs)
+    for (final SamplePack pack in packs.where((SamplePack p) => p.kits.isNotEmpty))
     for (final kit in pack.kits) {
       final files = pack.samplesFor(kit);
       expect(files.length, 8, reason: kit.id);
@@ -65,7 +65,7 @@ void main() {
         expect(f.variant, kit.variant);
       }
     }
-    for (final SamplePack pack in packs) {
+    for (final SamplePack pack in packs.where((SamplePack p) => p.kits.isNotEmpty)) {
       expect(pack.kits.length, greaterThanOrEqualTo(2), reason: pack.id);
       final variants = pack.kits.map((PackKit k) => k.variant).toSet();
       expect(variants.length, pack.kits.length,
@@ -96,9 +96,44 @@ void main() {
     }
   });
 
+  test('instrument packs list real notes with hashes', () {
+    final withInstruments =
+        packs.where((SamplePack p) => p.instruments.isNotEmpty).toList();
+    expect(withInstruments, isNotEmpty);
+    for (final SamplePack pack in withInstruments) {
+      for (final PackInstrument inst in pack.instruments) {
+        expect(inst.notes.length, greaterThanOrEqualTo(4), reason: inst.id);
+        expect(inst.lowMidi, lessThan(inst.highMidi), reason: inst.id);
+        for (final PackInstrumentNote n in inst.notes) {
+          expect(n.url, startsWith('https://'), reason: n.name);
+          expect(n.sha256.length, 64, reason: n.name);
+          expect(n.bytes, greaterThan(1000), reason: n.name);
+        }
+        final midis = inst.notes.map((PackInstrumentNote n) => n.midi).toSet();
+        expect(midis.length, inst.notes.length,
+            reason: '${inst.id}: two notes share a MIDI number');
+      }
+    }
+  });
+
+  test('note names parse to the right MIDI numbers', () {
+    expect(midiFromNoteName('C4'), 60);
+    expect(midiFromNoteName('A4'), 69);
+    expect(midiFromNoteName('C1'), 24);
+    expect(midiFromNoteName('C7'), 96);
+    expect(midiFromNoteName('F#3'), 54);
+    expect(midiFromNoteName('Bb2'), 46);
+    expect(() => midiFromNoteName('H4'), throwsFormatException);
+  });
+
   test('total size matches the sum of the files', () {
     for (final SamplePack pack in packs) {
-      final sum = pack.samples.fold<int>(0, (int a, PackSample s) => a + s.bytes);
+      final sum = pack.samples.fold<int>(0, (int a, PackSample s) => a + s.bytes) +
+          pack.instruments.fold<int>(
+              0,
+              (int a, PackInstrument i) => a +
+                  i.notes.fold<int>(
+                      0, (int b, PackInstrumentNote n) => b + n.bytes));
       expect(pack.totalBytes, sum, reason: pack.id);
     }
   });

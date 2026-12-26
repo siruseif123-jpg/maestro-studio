@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
@@ -64,6 +65,88 @@ class PackKit {
       );
 }
 
+/// MIDI number for a note name like `C4`, `A#3` or `Bb2`.
+int midiFromNoteName(String name) {
+  final m = RegExp(r'^([A-Ga-g])([#b]?)(-?\d+)$').firstMatch(name.trim());
+  if (m == null) throw FormatException('مش فاهم النغمة: $name');
+  const Map<String, int> base = <String, int>{
+    'C': 0,
+    'D': 2,
+    'E': 4,
+    'F': 5,
+    'G': 7,
+    'A': 9,
+    'B': 11,
+  };
+  var semis = base[m.group(1)!.toUpperCase()]!;
+  if (m.group(2) == '#') semis += 1;
+  if (m.group(2) == 'b') semis -= 1;
+  final octave = int.parse(m.group(3)!);
+  return (octave + 1) * 12 + semis;
+}
+
+/// One recorded note of a real instrument.
+class PackInstrumentNote {
+  const PackInstrumentNote({
+    required this.name,
+    required this.sourcePath,
+    required this.url,
+    required this.sha256,
+    required this.bytes,
+  });
+
+  final String name;
+  final String sourcePath;
+  final String url;
+  final String sha256;
+  final int bytes;
+
+  /// The note this file holds, read from its name (`FMPiano_C4_vl2.wav`).
+  int get midi {
+    final m = RegExp(r'([A-Ga-g][#b]?-?\d+)').firstMatch(name);
+    return midiFromNoteName(m?.group(1) ?? 'C4');
+  }
+
+  factory PackInstrumentNote.fromJson(Map<String, dynamic> j) =>
+      PackInstrumentNote(
+        name: j['name'] as String,
+        sourcePath: j['sourcePath'] as String? ?? '',
+        url: j['url'] as String,
+        sha256: j['sha256'] as String,
+        bytes: (j['bytes'] as num).toInt(),
+      );
+}
+
+/// A real recorded instrument that can replace a synthesized melodic voice.
+class PackInstrument {
+  const PackInstrument({
+    required this.id,
+    required this.labelAr,
+    required this.labelEn,
+    required this.notes,
+  });
+
+  final String id;
+  final String labelAr;
+  final String labelEn;
+  final List<PackInstrumentNote> notes;
+
+  int get lowMidi =>
+      notes.map((PackInstrumentNote n) => n.midi).reduce(math.min);
+  int get highMidi =>
+      notes.map((PackInstrumentNote n) => n.midi).reduce(math.max);
+
+  factory PackInstrument.fromJson(Map<String, dynamic> j) => PackInstrument(
+        id: j['id'] as String,
+        labelAr: j['labelAr'] as String,
+        labelEn: j['labelEn'] as String? ?? '',
+        notes: (j['notes'] as List<dynamic>? ?? <dynamic>[])
+            .map((dynamic e) =>
+                PackInstrumentNote.fromJson(e as Map<String, dynamic>))
+            .toList(),
+      );
+}
+
 /// A sound pack: licence, source, files and the kits it unlocks.
 class SamplePack {
   const SamplePack({
@@ -78,6 +161,7 @@ class SamplePack {
     required this.kits,
     required this.samples,
     required this.totalBytes,
+    this.instruments = const <PackInstrument>[],
   });
 
   final String id;
@@ -90,6 +174,7 @@ class SamplePack {
   final String noteAr;
   final List<PackKit> kits;
   final List<PackSample> samples;
+  final List<PackInstrument> instruments;
   final int totalBytes;
 
   /// The samples one kit needs, first variant per drum id.
@@ -118,6 +203,10 @@ class SamplePack {
             .map((dynamic e) => PackSample.fromJson(e as Map<String, dynamic>))
             .toList(),
         totalBytes: (j['totalBytes'] as num?)?.toInt() ?? 0,
+        instruments: (j['instruments'] as List<dynamic>? ?? <dynamic>[])
+            .map((dynamic e) =>
+                PackInstrument.fromJson(e as Map<String, dynamic>))
+            .toList(),
       );
 
   static SamplePack parse(String raw) =>

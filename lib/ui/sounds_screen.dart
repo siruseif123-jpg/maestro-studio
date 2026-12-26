@@ -41,6 +41,14 @@ class _SoundsScreenState extends State<SoundsScreen> {
           // No app storage here (widget tests): the catalogue still shows.
         }
       }
+      for (final i in p.instruments) {
+        try {
+          _installed['${p.id}/${i.id}'] =
+              await PackStore.instrumentInstalled(p.id, i.id);
+        } catch (_) {
+          // Same: storage is not available in a widget test.
+        }
+      }
     }
     if (mounted) setState(() {});
   }
@@ -102,6 +110,8 @@ class _SoundsScreenState extends State<SoundsScreen> {
                         ),
                         const SizedBox(height: 8),
                         for (final kit in _packs[i].kits) _kitRow(_packs[i], kit, c),
+                        for (final inst in _packs[i].instruments)
+                          _instrumentRow(_packs[i], inst, c),
                         if (i != _sel)
                           TextButton(
                             onPressed: () => setState(() => _sel = i),
@@ -188,6 +198,90 @@ class _SoundsScreenState extends State<SoundsScreen> {
     );
   }
 
+  Widget _instrumentRow(
+      SamplePack pack, PackInstrument inst, StudioController c) {
+    final key = '${pack.id}/${inst.id}';
+    final installed = _installed[key] ?? false;
+    final onBass = c.pattern.bassInstrument == key;
+    final onLead = c.pattern.leadInstrument == key;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              const Icon(Icons.piano_rounded, size: 15, color: MColors.amber),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  inst.labelAr,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: onBass || onLead ? MColors.mint : MColors.text,
+                  ),
+                ),
+              ),
+              Text('${inst.notes.length} نوتة', style: MT.label),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: <Widget>[
+              if (c.instrumentBusy && !installed)
+                const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else if (!installed)
+                MChip(
+                  label: 'نزّل الآلة',
+                  dense: true,
+                  selected: false,
+                  color: MColors.accent,
+                  onTap: () async {
+                    await c.installInstrument(pack, inst, 'bass');
+                    await _load();
+                  },
+                )
+              else ...<Widget>[
+                MChip(
+                  label: onBass ? 'على الباس' : 'حطّها باس',
+                  dense: true,
+                  selected: onBass,
+                  onTap: () async {
+                    final files =
+                        await PackStore.instrumentFiles(pack.id, inst.id);
+                    await StudioController.instance.engine
+                        .useInstrument('bass', files);
+                    c.pattern.bassInstrument = key;
+                    c.notifyNow();
+                  },
+                ),
+                const SizedBox(width: 4),
+                MChip(
+                  label: onLead ? 'على الليد' : 'حطّها ليد',
+                  dense: true,
+                  selected: onLead,
+                  onTap: () async {
+                    final files =
+                        await PackStore.instrumentFiles(pack.id, inst.id);
+                    await StudioController.instance.engine
+                        .useInstrument('lead', files);
+                    c.pattern.leadInstrument = key;
+                    c.notifyNow();
+                  },
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _detail(SamplePack pack, StudioController c) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -233,9 +327,9 @@ class _SoundsScreenState extends State<SoundsScreen> {
                 const Divider(color: MColors.stroke, height: 12),
                 Expanded(
                   child: ListView.builder(
-                    itemCount: pack.samples.length,
+                    itemCount: _rows(pack).length,
                     itemBuilder: (BuildContext ctx, int i) {
-                      final s = pack.samples[i];
+                      final s = _rows(pack)[i];
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 3),
                         child: Row(
@@ -286,6 +380,26 @@ class _SoundsScreenState extends State<SoundsScreen> {
         ),
       ],
     );
+  }
+
+  /// Drum samples for a drum pack, recorded notes for an instrument pack.
+  List<PackSample> _rows(SamplePack pack) {
+    if (pack.samples.isNotEmpty) return pack.samples;
+    final out = <PackSample>[];
+    for (final inst in pack.instruments) {
+      for (final n in inst.notes) {
+        out.add(PackSample(
+          drumId: '${inst.id} ${n.midi}',
+          variant: 0,
+          name: n.name,
+          sourcePath: n.sourcePath,
+          url: n.url,
+          sha256: n.sha256,
+          bytes: n.bytes,
+        ));
+      }
+    }
+    return out;
   }
 
   Widget _line(String k, String v) {

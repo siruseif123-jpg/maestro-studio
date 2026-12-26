@@ -12,12 +12,19 @@ commercial use, redistribution, or shipping the sounds inside an application.
 | --- | --- | --- | --- | --- |
 | Stargate CC0 Drums (`stargate_cc0_drums`) | Stargate DAW community (Fugue State Audio + Freesound contributors) | CC0 1.0 Universal | https://github.com/stargatedaw/stargate-sample-pack | 2026-12-26 |
 | VCSL Oriental & World Percussion (`vcsl_world`) | Versilian Studios Community Sample Library contributors | CC0 1.0 Universal | https://github.com/sgossner/VCSL | 2026-12-26 |
+| VCSL Real Instruments (`vcsl_keys`) | Versilian Studios Community Sample Library contributors | CC0 1.0 Universal | https://github.com/sgossner/VCSL | 2026-12-26 |
 
-The VCSL pack is published under CC0 1.0 as well: the repository's `LICENSE`
+The VCSL packs are published under CC0 1.0 as well: the repository's `LICENSE`
 file is the CC0 1.0 legal text. The darbuka (doum, tek, slap), frame drum,
 conga, bongos, cajon, cabasa and agogo samples are the strokes VCSL recorded for
 its community library. Nothing in it restricts commercial use or
 redistribution, so the sounds may ship inside an application.
+
+`vcsl_keys` holds recorded instrument notes (the FM Piano set at one note per
+octave). Each file is downloaded on demand, checked against its sha256, then
+cut to 1.5 seconds with a short fade and mixed to mono before the engine loads
+it, so the phone holds about 700 KB instead of 7 MB of sustain. The trim is a
+gain envelope only: no sample is resynthesized or replaced.
 
 The Stargate pack is published under CC0 1.0 (public domain dedication):
 https://creativecommons.org/publicdomain/zero/1.0/ . Its repository `LICENSE`

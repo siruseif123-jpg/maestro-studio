@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
@@ -230,6 +231,57 @@ class MaestroEngine {
 
   AudioSource? drumSource(String id) => _drums[id];
 
+  int _nearestMidi(Map<int, AudioSource> map, int midi) {
+    var best = map.keys.first;
+    var bestGap = (midi - best).abs();
+    for (final key in map.keys) {
+      final gap = (midi - key).abs();
+      if (gap < bestGap) {
+        best = key;
+        bestGap = gap;
+      }
+    }
+    return best;
+  }
+
+  /// Swaps one melodic voice (bass or lead) for a downloaded real instrument.
+  /// The notes are already trimmed files on disk, so nothing is decoded here.
+  Future<void> useInstrument(String voice, Map<int, String> files) async {
+    if (!_ready) await init();
+    if (files.isEmpty) return;
+    final old = _voices[voice];
+    if (old != null) {
+      for (final src in old.values) {
+        await _so.disposeSource(src);
+      }
+    }
+    final map = <int, AudioSource>{};
+    for (final entry in files.entries) {
+      map[entry.key] = await _so.loadFile(entry.value);
+    }
+    _voices[voice] = map;
+  }
+
+  /// Puts the synthesized voice back after a real instrument was in use.
+  Future<void> restoreSynthVoice(String voice, String kitId) async {
+    if (!_ready) await init();
+    final generated = await compute(generateKit, kitId);
+    final old = _voices[voice];
+    if (old != null) {
+      for (final src in old.values) {
+        await _so.disposeSource(src);
+      }
+    }
+    final notes = generated.voices[voice];
+    if (notes == null) return;
+    final map = <int, AudioSource>{};
+    for (final entry in notes.entries) {
+      map[entry.key] = await _so.loadMem(
+          '${kitId}_${voice}_${entry.key}.wav', entry.value);
+    }
+    _voices[voice] = map;
+  }
+
   AudioSource? noteSource(String voice, int midi) {
     final map = _voices[voice];
     if (map == null) return null;
@@ -324,12 +376,18 @@ class MaestroEngine {
     Duration? at,
   }) {
     if (!_ready) return;
-    final src = noteSource(voice, midi);
+    final map = _voices[voice];
+    if (map == null || map.isEmpty) return;
+    final nearest = _nearestMidi(map, midi);
+    final src = map[nearest];
     if (src == null) return;
     final v = (velocity.clamp(0.0, 1.0) * volume.clamp(0.0, 1.5)).clamp(0.0, 2.0);
     if (v <= 0.0001) return;
     final p = pan.clamp(-1.0, 1.0);
-    final speed = speedFor(midi) * centsToSpeed(cents);
+    // A sparse real-instrument map plays the nearest recorded note and shifts
+    // its speed by the exact interval, so the pitch is right to the cent.
+    final speed = math.pow(2.0, (midi - nearest) / 12.0).toDouble() *
+        centsToSpeed(cents);
     final when = at ?? now;
     _track(_so.playScheduled(src, when,
         volume: v, pan: p, scale: speed, busId: busIdFor(voice)));
