@@ -14,6 +14,7 @@ import 'package:maestro/ui/pads_screen.dart';
 import 'package:maestro/ui/piano_roll_screen.dart';
 import 'package:maestro/ui/projects_screen.dart';
 import 'package:maestro/ui/record_screen.dart';
+import 'package:maestro/ui/sounds_screen.dart';
 import 'package:maestro/ui/studio_screen.dart';
 import 'package:maestro/ui/theme.dart';
 
@@ -146,6 +147,10 @@ void main() {
 
   testWidgets('projects screen', (WidgetTester t) async {
     await shot(t, const ProjectsScreen(), 'projects');
+  });
+
+  testWidgets('sounds screen', (WidgetTester t) async {
+    await shot(t, const SoundsScreen(), 'sounds');
   });
 
   testWidgets('credits screen', (WidgetTester t) async {

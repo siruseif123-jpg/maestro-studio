@@ -28,15 +28,21 @@ class _SoundsScreenState extends State<SoundsScreen> {
 
   Future<void> _load() async {
     final packs = await PackCatalog.load();
-    for (final p in packs) {
-      for (final k in p.kits) {
-        _installed['${p.id}/${k.id}'] = await PackStore.isInstalled(p.id, k.id);
-      }
-    }
     if (!mounted) return;
     setState(() {
       _packs = packs;
     });
+    for (final p in packs) {
+      for (final k in p.kits) {
+        try {
+          _installed['${p.id}/${k.id}'] =
+              await PackStore.isInstalled(p.id, k.id);
+        } catch (_) {
+          // No app storage here (widget tests): the catalogue still shows.
+        }
+      }
+    }
+    if (mounted) setState(() {});
   }
 
   @override
