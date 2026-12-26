@@ -247,11 +247,14 @@ class _SoundsScreenState extends State<SoundsScreen> {
                             ),
                             Expanded(
                               flex: 5,
-                              child: Text(
-                                s.name,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    fontSize: 12, color: MColors.muted),
+                              child: Directionality(
+                                textDirection: TextDirection.ltr,
+                                child: Text(
+                                  s.name,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontSize: 12, color: MColors.muted),
+                                ),
                               ),
                             ),
                             Expanded(
@@ -292,8 +295,15 @@ class _SoundsScreenState extends State<SoundsScreen> {
         children: <Widget>[
           SizedBox(width: 70, child: Text(k, style: MT.label)),
           Expanded(
-            child: Text(v,
-                style: const TextStyle(fontSize: 12, color: MColors.text)),
+            // URLs and file names read left to right even inside the Arabic UI.
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                v,
+                textAlign: TextAlign.right,
+                style: const TextStyle(fontSize: 12, color: MColors.text),
+              ),
+            ),
           ),
         ],
       ),
