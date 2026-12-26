@@ -445,6 +445,44 @@ class MaestroEngine {
     }
   }
 
+  AudioSource? _takeSource;
+  SoundHandle? _takeHandle;
+
+  /// Plays a recorded take through the engine, so it goes through the master
+  /// chain and lands in the exported mix like everything else.
+  Future<void> playTakeFile(String path) async {
+    if (!_ready) return;
+    await stopTake();
+    try {
+      final src = await _so.loadFile(path);
+      _takeSource = src;
+      _takeHandle = _so.play(src, volume: 1.0);
+    } catch (e) {
+      debugPrint('take playback failed: $e');
+    }
+  }
+
+  Future<void> stopTake() async {
+    final handle = _takeHandle;
+    _takeHandle = null;
+    if (handle != null) {
+      try {
+        await _so.stop(handle, fadeOut: const Duration(milliseconds: 30));
+      } catch (_) {
+        // Already ended.
+      }
+    }
+    final src = _takeSource;
+    _takeSource = null;
+    if (src != null) {
+      try {
+        await _so.disposeSource(src);
+      } catch (_) {
+        // Already disposed.
+      }
+    }
+  }
+
   void stopAll() {
     if (!_ready) return;
     _so.stopAll();

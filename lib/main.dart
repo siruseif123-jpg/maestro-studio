@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'state/recorder_controller.dart';
 import 'state/studio_controller.dart';
 import 'ui/analysis_screen.dart';
 import 'ui/credits_screen.dart';
@@ -11,6 +12,7 @@ import 'ui/mixer_screen.dart';
 import 'ui/pads_screen.dart';
 import 'ui/piano_roll_screen.dart';
 import 'ui/projects_screen.dart';
+import 'ui/record_screen.dart';
 import 'ui/studio_screen.dart';
 import 'ui/theme.dart';
 import 'ui/widgets.dart';
@@ -37,6 +39,7 @@ class _MaestroAppState extends State<MaestroApp> {
   void initState() {
     super.initState();
     StudioController.instance.boot();
+    RecorderController.instance.boot();
   }
 
   @override
@@ -84,6 +87,7 @@ class _RootShellState extends State<RootShell> {
     'البلاجنز',
     'التحليل',
     'الميكس',
+    'التسجيل',
     'التصدير',
     'المشاريع',
     'عن التطبيق',
@@ -96,6 +100,7 @@ class _RootShellState extends State<RootShell> {
     Icons.tune_rounded,
     Icons.graphic_eq_rounded,
     Icons.insights_rounded,
+    Icons.mic_rounded,
     Icons.ios_share_rounded,
     Icons.folder_copy_rounded,
     Icons.info_outline_rounded,
@@ -114,10 +119,12 @@ class _RootShellState extends State<RootShell> {
       case 5:
         return const MixerScreen();
       case 6:
-        return const ExportScreen();
+        return const RecordScreen();
       case 7:
-        return const ProjectsScreen();
+        return const ExportScreen();
       case 8:
+        return const ProjectsScreen();
+      case 9:
         return const CreditsScreen();
       case 0:
       default:
