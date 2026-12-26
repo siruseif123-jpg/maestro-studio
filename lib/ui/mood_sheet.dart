@@ -55,7 +55,10 @@ class _MoodSheetState extends State<MoodSheet> {
               const SizedBox(width: 8),
               Text('اعمل بييت على مزاجك', style: MT.title),
               const Spacer(),
-              Text('seed $_seed', style: MT.mono),
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text('seed $_seed', style: MT.mono),
+              ),
             ],
           ),
           const SizedBox(height: 10),
