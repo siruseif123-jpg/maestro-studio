@@ -107,5 +107,3 @@ class BeatScheduler {
     _timer = null;
   }
 }
-
-export 'timing.dart';
