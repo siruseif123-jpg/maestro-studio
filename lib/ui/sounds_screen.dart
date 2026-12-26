@@ -341,13 +341,16 @@ class _SoundsScreenState extends State<SoundsScreen> {
                             ),
                             Expanded(
                               flex: 5,
-                              child: Directionality(
-                                textDirection: TextDirection.ltr,
-                                child: Text(
-                                  s.name,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      fontSize: 12, color: MColors.muted),
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 10),
+                                child: Directionality(
+                                  textDirection: TextDirection.ltr,
+                                  child: Text(
+                                    s.name,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                        fontSize: 12, color: MColors.muted),
+                                  ),
                                 ),
                               ),
                             ),
