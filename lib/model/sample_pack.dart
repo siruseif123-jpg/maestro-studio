@@ -126,12 +126,21 @@ class SamplePack {
 
 /// The packs the app knows about, read from the bundled catalogue.
 class PackCatalog {
+  static const String indexAssetPath = 'assets/packs/index.json';
   static const String assetPath = 'assets/packs/stargate_cc0_drums.json';
   static const String registryAssetPath = 'assets/packs/registry.json';
 
+  /// Every pack the app knows about, in the order the index lists them.
   static Future<List<SamplePack>> load() async {
-    final raw = await rootBundle.loadString(assetPath);
-    return <SamplePack>[SamplePack.parse(raw)];
+    final rawIndex = await rootBundle.loadString(indexAssetPath);
+    final index = jsonDecode(rawIndex) as Map<String, dynamic>;
+    final names = (index['packs'] as List<dynamic>).cast<String>();
+    final out = <SamplePack>[];
+    for (final name in names) {
+      final raw = await rootBundle.loadString('assets/packs/$name');
+      out.add(SamplePack.parse(raw));
+    }
+    return out;
   }
 
   static Future<Map<String, dynamic>> registry() async {

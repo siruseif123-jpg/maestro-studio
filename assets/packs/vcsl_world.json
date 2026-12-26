@@ -1,0 +1,173 @@
+{
+  "id": "vcsl_world",
+  "nameAr": "ضرابة ووورلد (CC0)",
+  "nameEn": "VCSL Oriental & World Percussion",
+  "author": "Versilian Studios Community Sample Library (VCSL) contributors",
+  "licence": "CC0 1.0 Universal",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "sourceUrl": "https://github.com/sgossner/VCSL",
+  "noteAr": "ضرابة وطبول وإيقاعات عالمية مسجلة من مكتبة VCSL المفتوحة، رخصتها CC0 1.0: استخدام تجاري وإعادة توزيع من غير شروط.",
+  "kits": [
+    {
+      "id": "vcsl_oriental",
+      "labelAr": "ضرابة شرقية",
+      "labelEn": "Oriental Darbuka",
+      "variant": 0,
+      "voiceKit": "sha3bi"
+    },
+    {
+      "id": "vcsl_afro",
+      "labelAr": "أفرو ولاتين",
+      "labelEn": "Afro & Latin",
+      "variant": 1,
+      "voiceKit": "trap808"
+    }
+  ],
+  "samples": [
+    {
+      "drumId": "kick",
+      "variant": 0,
+      "name": "Darbuka_1_hit_vl2_rr1.wav",
+      "sourcePath": "Membranophones/Struck Membranophones/Darbuka/Darbuka_1_hit_vl2_rr1.wav",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Membranophones/Struck%20Membranophones/Darbuka/Darbuka_1_hit_vl2_rr1.wav",
+      "sha256": "9775c01e17a2713c239c552b63c3b6e9068f782c70128737390f8508f14cffb0",
+      "bytes": 221192
+    },
+    {
+      "drumId": "snare",
+      "variant": 0,
+      "name": "Darbuka_2_hit_vl2_rr1.wav",
+      "sourcePath": "Membranophones/Struck Membranophones/Darbuka/Darbuka_2_hit_vl2_rr1.wav",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Membranophones/Struck%20Membranophones/Darbuka/Darbuka_2_hit_vl2_rr1.wav",
+      "sha256": "86aab33549dc1225ab3d2158675b0abfa76279274e453602bb80c3b88640558b",
+      "bytes": 103708
+    },
+    {
+      "drumId": "clap",
+      "variant": 0,
+      "name": "Darbuka_4_hit_vl2_rr1.wav",
+      "sourcePath": "Membranophones/Struck Membranophones/Darbuka/Darbuka_4_hit_vl2_rr1.wav",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Membranophones/Struck%20Membranophones/Darbuka/Darbuka_4_hit_vl2_rr1.wav",
+      "sha256": "6d6c6cb0898490532dadba6ec4a7f2440f8de6c94192f77af53a86878f0c562c",
+      "bytes": 128996
+    },
+    {
+      "drumId": "rim",
+      "variant": 0,
+      "name": "Darbuka_5_hit_vl2_rr1.wav",
+      "sourcePath": "Membranophones/Struck Membranophones/Darbuka/Darbuka_5_hit_vl2_rr1.wav",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Membranophones/Struck%20Membranophones/Darbuka/Darbuka_5_hit_vl2_rr1.wav",
+      "sha256": "ab61a720980c838d84909626ad4aa5216ef80d76e3a29f38df9fb03ea8e2b142",
+      "bytes": 98860
+    },
+    {
+      "drumId": "hat",
+      "variant": 0,
+      "name": "Cabasa1_Hit_rr1_Mid.wav",
+      "sourcePath": "Idiophones/Struck Idiophones/Cabasa/Cabasa1_Hit_rr1_Mid.wav",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Cabasa/Cabasa1_Hit_rr1_Mid.wav",
+      "sha256": "0290fec6f2e39d3757c6d69562ef50d47c4ec7da2e2947110e7738896b4f378d",
+      "bytes": 143312
+    },
+    {
+      "drumId": "openhat",
+      "variant": 0,
+      "name": "Cabasa1_Rub_v1_rr1_Mid.wav",
+      "sourcePath": "Idiophones/Struck Idiophones/Cabasa/Cabasa1_Rub_v1_rr1_Mid.wav",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Cabasa/Cabasa1_Rub_v1_rr1_Mid.wav",
+      "sha256": "4f2e5f286469423846eff578dbc7c79c280ba272913fbe1f599c3ff3a13b0027",
+      "bytes": 191240
+    },
+    {
+      "drumId": "perc",
+      "variant": 0,
+      "name": "HDrumL_Hit_v2_rr1_Sum.wav",
+      "sourcePath": "Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Membranophones/Struck%20Membranophones/Frame%20Drum/HDrumL_Hit_v2_rr1_Sum.wav",
+      "sha256": "ebef530c488aa67df18dc2449eaa0311fa4ebec170a1182e35737fc84a70e7b6",
+      "bytes": 659856
+    },
+    {
+      "drumId": "tom",
+      "variant": 0,
+      "name": "Conga_HitN_v1_rr1_Sum.wav",
+      "sourcePath": "Membranophones/Struck Membranophones/Conga/Conga_HitN_v1_rr1_Sum.wav",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Membranophones/Struck%20Membranophones/Conga/Conga_HitN_v1_rr1_Sum.wav",
+      "sha256": "74bb1f4feb3ae739e229f47f54b66def0cd12adc0033e998091e6456a15eadd0",
+      "bytes": 185024
+    },
+    {
+      "drumId": "kick",
+      "variant": 1,
+      "name": "Cajon_hit1_fff_rr1.wav",
+      "sourcePath": "Idiophones/Struck Idiophones/Cajon/Cajon_hit1_fff_rr1.wav",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit1_fff_rr1.wav",
+      "sha256": "d8e232031e14e0f15ac3d1d92ca5e7c18ebe9a1120c0055a661da6d89729cc31",
+      "bytes": 225658
+    },
+    {
+      "drumId": "snare",
+      "variant": 1,
+      "name": "Conga_HitFM_v1_rr1_Sum.wav",
+      "sourcePath": "Membranophones/Struck Membranophones/Conga/Conga_HitFM_v1_rr1_Sum.wav",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Membranophones/Struck%20Membranophones/Conga/Conga_HitFM_v1_rr1_Sum.wav",
+      "sha256": "5b18eeab0a84fededac9f5749b4d6502ad1725df37538d1b572f2068c6ec5f53",
+      "bytes": 119016
+    },
+    {
+      "drumId": "clap",
+      "variant": 1,
+      "name": "BongoH_Hit1_v3_rr1_Mid.wav",
+      "sourcePath": "Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v3_rr1_Mid.wav",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Membranophones/Struck%20Membranophones/Bongos/BongoH_Hit1_v3_rr1_Mid.wav",
+      "sha256": "e93ed5c0fbafc3f122ced7c56c3f08021d8616e96c81c42aa62c5f368111d001",
+      "bytes": 205208
+    },
+    {
+      "drumId": "rim",
+      "variant": 1,
+      "name": "BongoH_HitMuted1_v1_rr1_Mid.wav",
+      "sourcePath": "Membranophones/Struck Membranophones/Bongos/BongoH_HitMuted1_v1_rr1_Mid.wav",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Membranophones/Struck%20Membranophones/Bongos/BongoH_HitMuted1_v1_rr1_Mid.wav",
+      "sha256": "64d46278b649476cbefcdf4ceec2618fcc500723348bfecb3620c8950e5d3753",
+      "bytes": 175448
+    },
+    {
+      "drumId": "hat",
+      "variant": 1,
+      "name": "Cabasa1_Hit_rr2_Mid.wav",
+      "sourcePath": "Idiophones/Struck Idiophones/Cabasa/Cabasa1_Hit_rr2_Mid.wav",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Cabasa/Cabasa1_Hit_rr2_Mid.wav",
+      "sha256": "3ad7d3e63b235755cef86be29b4c188d2935dd621e96b48658d0aa6adb78b4d1",
+      "bytes": 156688
+    },
+    {
+      "drumId": "openhat",
+      "variant": 1,
+      "name": "Agogo_High_v1_rr1_Mid.wav",
+      "sourcePath": "Idiophones/Struck Idiophones/Agogo Bells/Agogo_High_v1_rr1_Mid.wav",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Agogo%20Bells/Agogo_High_v1_rr1_Mid.wav",
+      "sha256": "a319d68b2e38304d063531b2a152194871623bbce0dc55a870c0ab45570cbbdf",
+      "bytes": 196284
+    },
+    {
+      "drumId": "perc",
+      "variant": 1,
+      "name": "Cajon_hit2_f_rr1.wav",
+      "sourcePath": "Idiophones/Struck Idiophones/Cajon/Cajon_hit2_f_rr1.wav",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Idiophones/Struck%20Idiophones/Cajon/Cajon_hit2_f_rr1.wav",
+      "sha256": "ad85e345189439370fb54676813affba0e46f5d9f502aa63e995a2ea7a831960",
+      "bytes": 210966
+    },
+    {
+      "drumId": "tom",
+      "variant": 1,
+      "name": "Conga_HitN_v1_rr2_Sum.wav",
+      "sourcePath": "Membranophones/Struck Membranophones/Conga/Conga_HitN_v1_rr2_Sum.wav",
+      "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Membranophones/Struck%20Membranophones/Conga/Conga_HitN_v1_rr2_Sum.wav",
+      "sha256": "08c13ec3aecfeca05762d696e67ec592f018898ed3969270c31fda6d249391f6",
+      "bytes": 116928
+    }
+  ],
+  "totalBytes": 3138384
+}

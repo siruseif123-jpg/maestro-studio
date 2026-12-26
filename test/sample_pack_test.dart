@@ -8,30 +8,45 @@ import 'package:maestro/model/sample_pack.dart';
 /// file listed must have a public https source, a full sha256 and a licence
 /// that allows shipping the sounds.
 void main() {
-  late Map<String, dynamic> rawPack;
   late Map<String, dynamic> rawRegistry;
-  late SamplePack pack;
+  late List<SamplePack> packs;
 
   setUpAll(() {
-    rawPack = jsonDecode(File(PackCatalog.assetPath).readAsStringSync())
+    final index = jsonDecode(
+            File(PackCatalog.indexAssetPath).readAsStringSync())
         as Map<String, dynamic>;
+    packs = <SamplePack>[
+      for (final name in (index['packs'] as List<dynamic>).cast<String>())
+        SamplePack.parse(
+            File('assets/packs/$name').readAsStringSync()),
+    ];
     rawRegistry = jsonDecode(File(PackCatalog.registryAssetPath).readAsStringSync())
         as Map<String, dynamic>;
-    pack = SamplePack.fromJson(rawPack);
   });
 
-  test('pack carries a licence that allows commercial use and redistribution', () {
-    expect(pack.licence, contains('CC0'));
-    expect(pack.licenceUrl, startsWith('https://'));
-    expect(pack.sourceUrl, startsWith('https://github.com/'));
-    expect(pack.noteAr, isNotEmpty);
+  test('the index lists at least the two shipped packs', () {
+    expect(packs.length, greaterThanOrEqualTo(2));
+    expect(packs.map((SamplePack p) => p.id).toSet().length, packs.length);
+  });
+
+  test('every pack carries a licence that allows commercial use', () {
+    for (final SamplePack pack in packs) {
+      expect(pack.licence, contains('CC0'), reason: pack.id);
+      expect(pack.licenceUrl, startsWith('https://'), reason: pack.id);
+      expect(pack.sourceUrl, startsWith('https://github.com/'), reason: pack.id);
+      expect(pack.noteAr, isNotEmpty, reason: pack.id);
+      expect(pack.author, isNotEmpty, reason: pack.id);
+    }
   });
 
   test('every sample has a public url, a full hash and a real size', () {
-    expect(pack.samples.length, greaterThanOrEqualTo(32));
+    final int total = packs.fold<int>(0, (int a, SamplePack p) => a + p.samples.length);
+    expect(total, greaterThanOrEqualTo(48));
+    for (final SamplePack pack in packs)
     for (final s in pack.samples) {
       expect(s.url, startsWith('https://'), reason: s.name);
-      expect(s.url, contains('/main/'), reason: s.name);
+      expect(s.url, anyOf(contains('/main/'), contains('/master/')),
+          reason: s.name);
       expect(s.sha256.length, 64, reason: s.name);
       expect(RegExp(r'^[0-9a-f]{64}$').hasMatch(s.sha256), isTrue,
           reason: s.name);
@@ -41,6 +56,7 @@ void main() {
   });
 
   test('each kit resolves to one sample per drum', () {
+    for (final SamplePack pack in packs)
     for (final kit in pack.kits) {
       final files = pack.samplesFor(kit);
       expect(files.length, 8, reason: kit.id);
@@ -49,30 +65,41 @@ void main() {
         expect(f.variant, kit.variant);
       }
     }
-    expect(pack.kits.length, greaterThanOrEqualTo(2));
-    final variants = pack.kits.map((PackKit k) => k.variant).toSet();
-    expect(variants.length, pack.kits.length,
-        reason: 'each kit must use its own set of samples');
+    for (final SamplePack pack in packs) {
+      expect(pack.kits.length, greaterThanOrEqualTo(2), reason: pack.id);
+      final variants = pack.kits.map((PackKit k) => k.variant).toSet();
+      expect(variants.length, pack.kits.length,
+          reason: 'each kit must use its own set of samples: ${pack.id}');
+    }
   });
 
-  test('the in-app registry matches the catalogue hash for hash', () {
-    final packs = rawRegistry['packs'] as List<dynamic>;
-    expect(packs.length, 1);
-    final files = (packs.first as Map<String, dynamic>)['files'] as List<dynamic>;
-    expect(files.length, pack.samples.length);
-    final Map<String, String> registered = <String, String>{
-      for (final f in files)
-        (f as Map<String, dynamic>)['sourcePath'] as String:
-            f['sha256'] as String,
-    };
-    for (final s in pack.samples) {
-      expect(registered[s.sourcePath], s.sha256, reason: s.name);
+  test('the in-app registry matches every pack hash for hash', () {
+    final registered = rawRegistry['packs'] as List<dynamic>;
+    expect(registered.length, packs.length);
+    for (final SamplePack pack in packs) {
+      Map<String, dynamic>? entry;
+      for (final dynamic e in registered) {
+        if ((e as Map<String, dynamic>)['id'] == pack.id) entry = e;
+      }
+      expect(entry, isNotNull, reason: pack.id);
+      final files = entry!['files'] as List<dynamic>;
+      expect(files.length, pack.samples.length, reason: pack.id);
+      final Map<String, String> hashes = <String, String>{
+        for (final dynamic f in files)
+          (f as Map<String, dynamic>)['sourcePath'] as String:
+              f['sha256'] as String,
+      };
+      for (final s in pack.samples) {
+        expect(hashes[s.sourcePath], s.sha256, reason: s.name);
+      }
+      expect(entry['licence'], pack.licence);
     }
-    expect(rawRegistry['licence'], pack.licence);
   });
 
   test('total size matches the sum of the files', () {
-    final sum = pack.samples.fold<int>(0, (int a, PackSample s) => a + s.bytes);
-    expect(pack.totalBytes, sum);
+    for (final SamplePack pack in packs) {
+      final sum = pack.samples.fold<int>(0, (int a, PackSample s) => a + s.bytes);
+      expect(pack.totalBytes, sum, reason: pack.id);
+    }
   });
 }
