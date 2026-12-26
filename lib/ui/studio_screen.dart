@@ -389,7 +389,8 @@ class _TrackLane extends StatelessWidget {
         ? (i < track.steps.length ? track.steps[i] : 0.0)
         : (noteSteps.contains(i) ? 1.0 : 0.0);
     final isPlayhead = i == currentStep;
-    final base = i % 4 == 0 ? MColors.panelAlt : MColors.panel;
+    final base =
+        i % 4 == 0 ? const Color(0xFF2A3145) : const Color(0xFF1A1F2B);
     Color color;
     if (on > 0) {
       color = track.solo ? MColors.mint : MColors.accent;

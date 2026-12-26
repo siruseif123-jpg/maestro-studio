@@ -12,9 +12,13 @@ import 'package:maestro/ui/studio_screen.dart';
 import 'package:maestro/ui/theme.dart';
 
 Future<void> _loadFonts() async {
-  final loader = FontLoader('Cairo')
+  final cairo = FontLoader('Cairo')
     ..addFont(rootBundle.load('assets/fonts/Cairo.ttf'));
-  await loader.load();
+  await cairo.load();
+  // Without this every Icon renders as an empty box in the goldens.
+  final icons = FontLoader('MaterialIcons')
+    ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
+  await icons.load();
 }
 
 Widget _wrap(Widget child) {

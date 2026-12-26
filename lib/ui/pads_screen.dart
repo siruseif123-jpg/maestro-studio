@@ -22,20 +22,35 @@ class PadsScreen extends StatelessWidget {
               const SectionTitle('درم بادز'),
               const SizedBox(height: 8),
               Expanded(
-                child: GridView.count(
-                  crossAxisCount: 4,
-                  childAspectRatio: 1.45,
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
+                child: Column(
                   children: <Widget>[
-                    for (final id in drumSoundIds)
-                      _BigPad(
-                        label: _label(id),
-                        sub: id,
-                        onTap: () {
-                          c.padHit(id);
-                          HapticFeedback.mediumImpact();
-                        },
+                    for (var row = 0; row < 2; row++)
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(bottom: row == 0 ? 8 : 0),
+                          child: Row(
+                            children: <Widget>[
+                              for (final id in drumSoundIds.skip(row * 4).take(4))
+                                Expanded(
+                                  child: Padding(
+                                    padding: EdgeInsets.only(
+                                        left: id == drumSoundIds.first ||
+                                                id == drumSoundIds[4]
+                                            ? 0
+                                            : 8),
+                                    child: _BigPad(
+                                      label: _label(id),
+                                      sub: id,
+                                      onTap: () {
+                                        c.padHit(id);
+                                        HapticFeedback.mediumImpact();
+                                      },
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
                   ],
                 ),

@@ -167,7 +167,7 @@ class _Cell extends StatelessWidget {
         decoration: BoxDecoration(
           color: on
               ? MColors.mint
-              : (beat ? MColors.panelAlt : MColors.panel),
+              : (beat ? const Color(0xFF2A3145) : const Color(0xFF1A1F2B)),
           borderRadius: BorderRadius.circular(4),
           border: Border.all(
             color: playhead ? MColors.accent : Colors.transparent,
