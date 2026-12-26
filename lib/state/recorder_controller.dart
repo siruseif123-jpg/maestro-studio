@@ -45,7 +45,12 @@ class RecorderController extends ChangeNotifier {
   BeatScheduler? _scheduler;
 
   Future<void> boot() async {
-    takes = await TakeStore.list();
+    // A broken takes folder must never keep the app from opening.
+    try {
+      takes = await TakeStore.list();
+    } catch (_) {
+      takes = <Take>[];
+    }
     notifyListeners();
   }
 

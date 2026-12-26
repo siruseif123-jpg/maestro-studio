@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -244,12 +246,40 @@ class _NavRail extends StatelessWidget {
   }
 }
 
-class _BootOverlay extends StatelessWidget {
+class _BootOverlay extends StatefulWidget {
   const _BootOverlay();
+
+  @override
+  State<_BootOverlay> createState() => _BootOverlayState();
+}
+
+class _BootOverlayState extends State<_BootOverlay> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    // A counter that moves proves the app is alive and says how long it has
+    // been on this step, so "stuck" and "slow" stop looking the same.
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = StudioController.instance;
+    final started = c.bootStartedAt;
+    final seconds = started == 0
+        ? 0
+        : (DateTime.now().millisecondsSinceEpoch - started) ~/ 1000;
+    final failed = c.bootError != null;
     return Positioned.fill(
       child: ColoredBox(
         color: MColors.bg.withValues(alpha: 0.94),
@@ -259,17 +289,39 @@ class _BootOverlay extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                const SizedBox(
-                  width: 34,
-                  height: 34,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 3,
-                    color: MColors.mint,
+                if (!failed)
+                  const SizedBox(
+                    width: 34,
+                    height: 34,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 3,
+                      color: MColors.mint,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Text(c.bootLabel, style: MT.title),
-                const SizedBox(height: 6),
+                if (!failed) const SizedBox(height: 16),
+                Text(c.bootLabel,
+                    style: MT.title, textAlign: TextAlign.center),
+                if (!failed) ...<Widget>[
+                  const SizedBox(height: 4),
+                  Text('$seconds ثانية', style: MT.mono),
+                ],
+                if (failed) ...<Widget>[
+                  const SizedBox(height: 10),
+                  Text(
+                    c.bootError!,
+                    style: MT.label,
+                    textAlign: TextAlign.center,
+                    maxLines: 6,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 14),
+                  MChip(
+                    label: 'حاول تاني',
+                    selected: true,
+                    onTap: () => StudioController.instance.retryBoot(),
+                  ),
+                ],
+                const SizedBox(height: 10),
                 const Text(
                     'التنزيل بقرارك من شاشة الأصوات — مفيش أي تنزيل أوتوماتيك',
                     style: MT.label,

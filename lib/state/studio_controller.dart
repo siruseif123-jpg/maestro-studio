@@ -49,6 +49,13 @@ class StudioController extends ChangeNotifier {
 
   bool booting = true;
   String bootLabel = 'بنحضّر الأصوات…';
+
+  /// The step the boot is on right now, and the failure if one happened.
+  /// Both are shown on screen: a loading screen that never says which step
+  /// it is stuck on is useless when something breaks on someone's phone.
+  String bootStep = '';
+  String? bootError;
+  int bootStartedAt = 0;
   bool engineReady = false;
   bool playing = false;
   int currentStep = 0;
@@ -69,40 +76,79 @@ class StudioController extends ChangeNotifier {
 
   static const String masterTarget = 'master';
 
+  /// Boots the studio. Every step has a name, a time limit and a place in the
+  /// error card: if a phone cannot start the audio engine, the screen says so
+  /// instead of spinning forever.
   Future<void> boot() async {
     if (_booted) return;
     _booted = true;
     booting = true;
-    bootLabel = 'بنحضّر الاستوديو…';
+    bootError = null;
+    bootStartedAt = DateTime.now().millisecondsSinceEpoch;
     notifyListeners();
+    try {
+      await _bootStep('بنشغّل محرك الصوت…', engine.init,
+          const Duration(seconds: 12));
+      engineReady = true;
 
-    await engine.init();
-    engineReady = true;
+      await _bootStep('بنقرا المشروع…', () async {
+        pattern = await ProjectStore.ensureStarter();
+      }, const Duration(seconds: 8));
 
-    pattern = await ProjectStore.ensureStarter();
-    bootLabel = 'بنجهّز أصوات الكيت…';
-    notifyListeners();
-    await engine.useKit(pattern.kitId);
-    await _loadProjectInstruments(pattern);
-    engine.applyMaster(MasterPreset.byId(pattern.masterPreset), pattern.masterGain);
+      await _bootStep('بنجهّز أصوات الكيت…', () => engine.useKit(pattern.kitId),
+          const Duration(seconds: 25));
 
-    projects = await ProjectStore.list();
-    chainPresets = await PresetStore.list();
-    for (final t in pattern.tracks) {
-      engine.applyTrackChain(t.id, t.chain);
+      await _bootStep(
+          'بنحمّل الآلات…',
+          () => _loadProjectInstruments(pattern),
+          const Duration(seconds: 12));
+
+      engine.applyMaster(
+          MasterPreset.byId(pattern.masterPreset), pattern.masterGain);
+
+      await _bootStep('بنقرا المشاريع…', () async {
+        projects = await ProjectStore.list();
+        chainPresets = await PresetStore.list();
+      }, const Duration(seconds: 8));
+
+      for (final t in pattern.tracks) {
+        engine.applyTrackChain(t.id, t.chain);
+      }
+      engine.applyMasterChain(pattern.masterChain);
+      scheduler.onStep = (s) {
+        currentStep = s;
+        notifyListeners();
+      };
+      scheduler.onStop = () {
+        playing = false;
+        notifyListeners();
+      };
+
+      booting = false;
+    } catch (e, st) {
+      // Stay on the boot screen, but with the failing step and the reason.
+      bootError = e.toString();
+      bootLabel = 'وقفت عند: $bootStep';
+      debugPrint('boot failed at "$bootStep": $e\n$st');
     }
-    engine.applyMasterChain(pattern.masterChain);
-    scheduler.onStep = (s) {
-      currentStep = s;
-      notifyListeners();
-    };
-    scheduler.onStop = () {
-      playing = false;
-      notifyListeners();
-    };
-
-    booting = false;
     notifyListeners();
+  }
+
+  Future<void> _bootStep(
+      String label, Future<void> Function() run, Duration limit) async {
+    bootStep = label;
+    bootLabel = label;
+    notifyListeners();
+    await run().timeout(limit);
+  }
+
+  /// Tries the boot again from the top, after the user sees what failed.
+  Future<void> retryBoot() async {
+    _booted = false;
+    bootError = null;
+    booting = true;
+    notifyListeners();
+    await boot();
   }
 
   /// The kit a genre should use: a downloaded pack kit when one fits the
