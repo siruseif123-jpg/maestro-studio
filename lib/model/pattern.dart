@@ -166,7 +166,7 @@ class Pattern {
     for (final t in tracks) {
       if (t.isDrum) {
         if (t.steps.length < total) {
-          t.steps.addAll(List<double>.filled(total - t.steps.length, 0));
+          t.steps.addAll(List<double>.filled(total - t.steps.length, 0, growable: true));
         } else if (t.steps.length > total) {
           t.steps.removeRange(total, t.steps.length);
         }
@@ -224,7 +224,7 @@ class Pattern {
     for (final t in p.tracks) {
       if (t.isDrum && t.steps.length < p.totalSteps) {
         t.steps.addAll(
-            List<double>.filled(p.totalSteps - t.steps.length, 0));
+            List<double>.filled(p.totalSteps - t.steps.length, 0, growable: true));
       }
     }
     return p;
@@ -236,7 +236,7 @@ class Pattern {
           nameAr: name,
           kind: TrackKind.drums,
           volume: volume,
-          steps: List<double>.filled(totalSteps, 0),
+          steps: List<double>.filled(totalSteps, 0, growable: true),
         );
     return <Track>[
       drum('kick', 'كيك', volume: 0.95),

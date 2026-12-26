@@ -42,4 +42,16 @@ void main() {
     expect(clampGain(-2), 0);
     expect(clampPan(9), 1);
   });
+
+  test('changing bars up and down repeatedly never breaks the lanes', () {
+    final p = Pattern.starter();
+    for (final bars in <int>[4, 1, 3, 2]) {
+      p.resize(bars, 16);
+      expect(p.trackById('kick')!.steps.length, p.totalSteps);
+      expect(p.trackById('hat')!.steps.length, p.totalSteps);
+    }
+    p.resize(1, 32);
+    expect(p.totalSteps, 32);
+    expect(p.trackById('snare')!.steps.length, 32);
+  });
 }
