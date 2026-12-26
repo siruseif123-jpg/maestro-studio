@@ -234,3 +234,39 @@ double centsToSpeed(double cents) {
   if (cents == 0) return 1.0;
   return math.pow(2.0, cents / 1200.0).toDouble();
 }
+
+
+/// Reverses a mono buffer: the last sample first. Used by the reverse
+/// performance effect, which plays the kit's own samples backwards instead of
+/// trying to seek a playing voice.
+Float32List reverseSamples(Float32List x) {
+  final out = Float32List(x.length);
+  for (var i = 0; i < x.length; i++) {
+    out[i] = x[x.length - 1 - i];
+  }
+  return out;
+}
+
+/// Playback speeds for a tape stop over [steps] updates. The curve falls like
+/// a tape spooling down: fast at first, then crawling, ending at 0.05 and then
+/// stopping. Deterministic, so the same call always sounds the same.
+List<double> tapeStopRamp(int steps) {
+  if (steps <= 0) return <double>[0.05];
+  final out = <double>[];
+  for (var i = 0; i < steps; i++) {
+    final t = (i + 1) / steps;
+    final speed = 1.0 - 0.95 * (t * t);
+    out.add(speed < 0.05 ? 0.05 : speed);
+  }
+  return out;
+}
+
+/// Millisecond offsets for a stutter: repeat the last hit [repeats] times,
+/// one [stepMs] apart, starting one step after the trigger.
+List<int> stutterTimesMs(int stepMs, int repeats) {
+  final out = <int>[];
+  for (var i = 1; i <= repeats; i++) {
+    out.add(stepMs * i);
+  }
+  return out;
+}

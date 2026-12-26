@@ -5,6 +5,7 @@ import 'package:maestro/audio/dsp.dart';
 import 'package:maestro/audio/kit_synth.dart';
 
 void main() {
+  performanceFxTests();
   const sr = 44100;
 
   group('DSP primitives', () {
@@ -62,5 +63,33 @@ void main() {
         expect(a[i], b[i]);
       }
     });
+  });
+}
+
+void performanceFxTests() {
+  test('reverse plays the buffer backwards exactly', () {
+    final x = Float32List.fromList(<double>[1, 2, 3, 4, 5]);
+    final r = reverseSamples(x);
+    expect(r.toList(), <double>[5, 4, 3, 2, 1]);
+    expect(reverseSamples(r).toList(), x.toList());
+    expect(reverseSamples(Float32List(0)).length, 0);
+  });
+
+  test('tape stop ramps down to a stop without a jump to silence', () {
+    final ramp = tapeStopRamp(16);
+    expect(ramp.length, 16);
+    expect(ramp.first, lessThan(1.0));
+    expect(ramp.last, closeTo(0.05, 1e-9));
+    for (var i = 1; i < ramp.length; i++) {
+      expect(ramp[i], lessThanOrEqualTo(ramp[i - 1]),
+          reason: 'the speed must only fall');
+    }
+    expect(tapeStopRamp(0), <double>[0.05]);
+  });
+
+  test('stutter repeats land on the step grid', () {
+    expect(stutterTimesMs(125, 3), <int>[125, 250, 375]);
+    expect(stutterTimesMs(62, 4), <int>[62, 124, 186, 248]);
+    expect(stutterTimesMs(100, 0), isEmpty);
   });
 }
