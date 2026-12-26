@@ -132,6 +132,51 @@ void main() {
     expect(signature(restored), signature(p));
   });
 
+  test('every genre sounds like its own genre', () {
+    final Map<String, String> grids = <String, String>{};
+    for (final Genre g in kGenres) {
+      final Pattern p =
+          MoodComposer.compose(moodId: 'sad', genreId: g.id, seed: 5);
+      final String sig = p.tracks
+          .where((Track t) => t.isDrum)
+          .map((Track t) =>
+              '${t.id}:${t.steps.map((double v) => v > 0 ? 1 : 0).join()}')
+          .join('|');
+      for (final MapEntry<String, String> e in grids.entries) {
+        expect(sig, isNot(e.value),
+            reason: '${g.id} and ${e.key} build the same drum grid');
+      }
+      grids[g.id] = sig;
+    }
+    expect(grids.length, kGenres.length);
+  });
+
+  test('every genre gets a bass line and a melody', () {
+    for (final Genre g in kGenres) {
+      final Pattern p =
+          MoodComposer.compose(moodId: 'happy', genreId: g.id, seed: 2);
+      expect(p.trackById('bass')!.notes, isNotEmpty, reason: g.id);
+      expect(p.trackById('lead')!.notes.length, greaterThanOrEqualTo(4),
+          reason: '${g.id} has almost no melody');
+    }
+  });
+
+  test('fills and hat rolls only happen where the genre asks for them', () {
+    final Pattern trap =
+        MoodComposer.compose(moodId: 'sad', genreId: 'trap', seed: 3);
+    final Track trapPerc = trap.trackById('perc')!;
+    expect(trapPerc.steps.where((double v) => v > 0), isNotEmpty);
+    final Track trapHat = trap.trackById('hat')!;
+    for (var s = trap.totalSteps - 4; s < trap.totalSteps; s++) {
+      expect(trapHat.steps[s], greaterThan(0),
+          reason: 'trap should roll hats on the last beat');
+    }
+    final Pattern lofi =
+        MoodComposer.compose(moodId: 'sad', genreId: 'lofi', seed: 3);
+    expect(lofi.trackById('perc')!.steps.where((double v) => v > 0), isEmpty,
+        reason: 'lofi has no fill');
+  });
+
   test('the iqaat and the genre templates are valid 16 step grids', () {
     for (final Iqa i in kIqaat) {
       expect(i.doum, isNotEmpty);

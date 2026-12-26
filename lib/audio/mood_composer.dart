@@ -172,6 +172,10 @@ class Genre {
     this.swing = 0,
     this.kitId = 'trap808',
     this.eastern = false,
+    this.bassStyle = 'sustain',
+    this.hatRoll = false,
+    this.fill = true,
+    this.leadOctave = 1,
   });
 
   final String id;
@@ -190,6 +194,19 @@ class Genre {
   final double swing;
   final String kitId;
   final bool eastern;
+
+  /// How the bass line moves: sustain (808 holds), offbeat, walk (jazz),
+  /// syncopated (afro), tumbao (latin) or root (straight eighths).
+  final String bassStyle;
+
+  /// Adds a 16th hat roll on the last beat of the last bar.
+  final bool hatRoll;
+
+  /// Adds a tom/snare fill at the end of the last bar.
+  final bool fill;
+
+  /// Octave offset for the lead, so jazz and pop sit higher than trap.
+  final int leadOctave;
 }
 
 const List<Genre> kGenres = <Genre>[
@@ -203,6 +220,7 @@ const List<Genre> kGenres = <Genre>[
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[14],
     bpmDelta: -6,
+    bassStyle: 'sustain', hatRoll: true, leadOctave: 1
   ),
   Genre(
     id: 'drill',
@@ -214,6 +232,7 @@ const List<Genre> kGenres = <Genre>[
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[15],
     bpmDelta: -8,
+    bassStyle: 'sustain', hatRoll: true, leadOctave: 1
   ),
   Genre(
     id: 'afro',
@@ -226,6 +245,7 @@ const List<Genre> kGenres = <Genre>[
     openhat: <int>[7],
     perc: <int>[2, 5, 9, 13],
     bpmDelta: -4,
+    bassStyle: 'syncopated', leadOctave: 1
   ),
   Genre(
     id: 'latin',
@@ -238,6 +258,7 @@ const List<Genre> kGenres = <Genre>[
     openhat: <int>[15],
     perc: <int>[4, 10],
     bpmDelta: -2,
+    bassStyle: 'tumbao', leadOctave: 1
   ),
   Genre(
     id: 'pop',
@@ -249,6 +270,7 @@ const List<Genre> kGenres = <Genre>[
     hat: <int>[2, 6, 10, 14],
     openhat: <int>[14],
     bpmDelta: 4,
+    bassStyle: 'offbeat', leadOctave: 2
   ),
   Genre(
     id: 'rock',
@@ -261,6 +283,7 @@ const List<Genre> kGenres = <Genre>[
     openhat: <int>[14],
     bpmDelta: 8,
     kitId: 'electro',
+    bassStyle: 'root', fill: true, leadOctave: 1
   ),
   Genre(
     id: 'jazz',
@@ -275,6 +298,7 @@ const List<Genre> kGenres = <Genre>[
     swing: 0.12,
     bpmDelta: -6,
     kitId: 'boombap',
+    bassStyle: 'walk', fill: true, leadOctave: 2
   ),
   Genre(
     id: 'lofi',
@@ -288,6 +312,7 @@ const List<Genre> kGenres = <Genre>[
     swing: 0.16,
     bpmDelta: -14,
     kitId: 'boombap',
+    bassStyle: 'sustain', fill: false, leadOctave: 1
   ),
   Genre(
     id: 'house',
@@ -300,6 +325,7 @@ const List<Genre> kGenres = <Genre>[
     openhat: <int>[2, 6, 10, 14],
     bpmDelta: 26,
     kitId: 'electro',
+    bassStyle: 'offbeat', hatRoll: false, leadOctave: 1
   ),
   Genre(
     id: 'mahraganat',
@@ -313,6 +339,7 @@ const List<Genre> kGenres = <Genre>[
     perc: <int>[5, 13],
     bpmDelta: 18,
     kitId: 'sha3bi',
+    bassStyle: 'syncopated', hatRoll: true, leadOctave: 1
   ),
   Genre(
     id: 'sha3bi',
@@ -327,6 +354,7 @@ const List<Genre> kGenres = <Genre>[
     bpmDelta: 10,
     kitId: 'sha3bi',
     eastern: true,
+    bassStyle: 'sustain', fill: true, leadOctave: 1
   ),
   Genre(
     id: 'oriental',
@@ -340,6 +368,7 @@ const List<Genre> kGenres = <Genre>[
     iqa: 'maqsum',
     kitId: 'sha3bi',
     eastern: true,
+    bassStyle: 'sustain', fill: true, leadOctave: 1
   ),
 ];
 
@@ -577,32 +606,80 @@ class MoodComposer {
       return rootMidi + maqam.degrees[idx] + 12.0 * octave;
     }
 
+    void addBass(int step, double midi, int length, double velocity) {
+      if (step < 0 || step >= p.totalSteps) return;
+      bass.notes.add(Note(
+        step: step,
+        midi: midi.floor(),
+        cents: ((midi - midi.floorToDouble()) * 100).round(),
+        length: length,
+        velocity: velocity,
+      ));
+    }
+
     for (var bar = 0; bar < bars; bar++) {
-      for (final s in doumSteps) {
-        final int step = bar * 16 + s;
-        if (step >= p.totalSteps) continue;
-        final bool lift = rng.nextDouble() < 0.35;
-        final double midi = degreeToMidi(lift ? 2 : 0, 0);
-        bass.notes.add(Note(
-          step: step,
-          midi: midi.floor(),
-          cents: ((midi - midi.floorToDouble()) * 100).round(),
-          length: 2,
-          velocity: 0.95,
-        ));
+      final int base = bar * 16;
+      switch (genre.bassStyle) {
+        case 'offbeat':
+          for (final s in <int>[2, 6, 10, 14]) {
+            addBass(base + s, degreeToMidi(0, 0), 1, 0.8);
+          }
+          for (final s in doumSteps) {
+            addBass(base + s, degreeToMidi(0, 0), 1, 0.95);
+          }
+          break;
+        case 'walk':
+          final List<int> walk = <int>[0, 2, 4, 1];
+          for (var beat = 0; beat < 4; beat++) {
+            addBass(base + beat * 4, degreeToMidi(walk[(beat + bar) % 4], 0), 3,
+                0.85);
+          }
+          break;
+        case 'syncopated':
+          for (final s in doumSteps) {
+            addBass(base + s, degreeToMidi(0, 0), 2, 0.95);
+            addBass(base + s + 3, degreeToMidi(4, 0), 1, 0.6);
+          }
+          break;
+        case 'tumbao':
+          addBass(base + 0, degreeToMidi(0, 0), 2, 0.95);
+          addBass(base + 6, degreeToMidi(4, 0), 1, 0.7);
+          addBass(base + 8, degreeToMidi(0, 0), 2, 0.9);
+          addBass(base + 14, degreeToMidi(4, 0), 1, 0.7);
+          break;
+        case 'root':
+          for (final s in <int>[0, 2, 4, 6, 8, 10, 12, 14]) {
+            addBass(base + s, degreeToMidi(0, 0), 1, 0.85);
+          }
+          break;
+        case 'sustain':
+        default:
+          for (final s in doumSteps) {
+            final bool lift = rng.nextDouble() < 0.35;
+            addBass(base + s, degreeToMidi(lift ? 2 : 0, 0), 4, 0.95);
+          }
+          break;
       }
     }
 
     // ---- lead: a phrase that walks the maqam on the tek steps.
+    // The melody needs real positions to sit on: the tek steps, plus the
+    // offbeats when the genre's snare pattern is too sparse to carry a line.
+    final List<int> leadSteps = <int>{
+      ...tekSteps,
+      if (tekSteps.length < 4) ...<int>[2, 6, 10, 14],
+      if (tekSteps.length < 4) ...<int>[0, 8],
+    }.toList()
+      ..sort();
     int lastDegree = 0;
     for (var bar = 0; bar < bars; bar++) {
-      for (final s in tekSteps) {
+      for (final s in leadSteps) {
         final int step = bar * 16 + s;
         if (step >= p.totalSteps) continue;
         if (rng.nextDouble() > mood.density) continue;
         final int move = rng.nextInt(5) - 2; // -2..+2 degrees
         lastDegree = (lastDegree + move).clamp(0, 6);
-        final double midi = degreeToMidi(lastDegree, 1);
+        final double midi = degreeToMidi(lastDegree, genre.leadOctave);
         lead.notes.add(Note(
           step: step,
           midi: midi.floor(),
@@ -610,6 +687,30 @@ class MoodComposer {
           length: rng.nextBool() ? 1 : 2,
           velocity: 0.6 + rng.nextDouble() * 0.25,
         ));
+      }
+    }
+
+    // ---- hat roll on the last beat (trap, drill, mahraganat).
+    if (genre.hatRoll && bars > 0) {
+      final int last = p.totalSteps - 4;
+      for (var s = last; s < p.totalSteps; s++) {
+        if (hat.steps[s] == 0) hat.steps[s] = 0.4;
+      }
+      hat.steps[p.totalSteps - 2] = 0.55;
+    }
+
+    // ---- fill at the end of the last bar: toms and a ghost snare.
+    if (genre.fill && bars > 0) {
+      final Track perc = p.trackById('perc')!;
+      final int last = p.totalSteps - 4;
+      for (var i = 0; i < 4; i++) {
+        final int step = last + i;
+        if (step >= p.totalSteps) break;
+        if (i.isEven) {
+          perc.steps[step] = 0.5 + i * 0.1;
+        } else if (snare.steps[step] == 0) {
+          snare.steps[step] = 0.35;
+        }
       }
     }
 
