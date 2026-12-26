@@ -16,3 +16,4 @@ URL, licence name and the date it was imported, and a copy of its licence text.
 | SoLoud audio engine | zlib/libpng | https://soloud-audio.com |
 | path_provider | BSD-3-Clause | https://pub.dev/packages/path_provider |
 | Flutter | BSD-3-Clause | https://flutter.dev |
+| Cairo font | SIL Open Font License 1.1 | https://github.com/google/fonts/tree/main/ofl/cairo |
