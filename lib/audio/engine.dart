@@ -95,6 +95,8 @@ class MaestroEngine {
     'hat',
     'openhat',
     'perc',
+    'tom',
+    'rim',
     'bass',
     'lead',
   ];

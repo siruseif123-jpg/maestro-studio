@@ -4,7 +4,7 @@ import 'package:maestro/model/pattern.dart';
 void main() {
   test('starter pattern has audible content on the grid', () {
     final p = Pattern.starter();
-    expect(p.tracks.length, 8);
+    expect(p.tracks.length, 10);
     final kick = p.trackById('kick')!;
     expect(kick.steps.where((s) => s > 0).length, greaterThan(0));
     expect(p.trackById('bass')!.notes, isNotEmpty);

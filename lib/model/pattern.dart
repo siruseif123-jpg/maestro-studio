@@ -263,6 +263,15 @@ class Pattern {
     if (p.tracks.isEmpty) {
       p.tracks = defaultTracks(p.totalSteps);
     }
+    // Projects saved before the tom/rim lanes existed get them added here, so
+    // an old project still opens with a full grid.
+    final defaults = defaultTracks(p.totalSteps);
+    for (var i = 0; i < defaults.length; i++) {
+      final d = defaults[i];
+      if (!p.tracks.any((Track t) => t.id == d.id)) {
+        p.tracks.insert(i.clamp(0, p.tracks.length), d);
+      }
+    }
     for (final t in p.tracks) {
       if (t.isDrum && t.steps.length < p.totalSteps) {
         t.steps.addAll(
@@ -287,6 +296,8 @@ class Pattern {
       drum('hat', 'هاي هات', volume: 0.55),
       drum('openhat', 'أوبن هات', volume: 0.5),
       drum('perc', 'بيرك', volume: 0.55),
+      drum('tom', 'توم', volume: 0.6),
+      drum('rim', 'ريم', volume: 0.45),
       Track(
         id: 'bass',
         nameAr: 'باس',

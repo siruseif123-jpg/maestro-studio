@@ -701,13 +701,13 @@ class MoodComposer {
 
     // ---- fill at the end of the last bar: toms and a ghost snare.
     if (genre.fill && bars > 0) {
-      final Track perc = p.trackById('perc')!;
+      final Track tom = p.trackById('tom')!;
       final int last = p.totalSteps - 4;
       for (var i = 0; i < 4; i++) {
         final int step = last + i;
         if (step >= p.totalSteps) break;
         if (i.isEven) {
-          perc.steps[step] = 0.5 + i * 0.1;
+          tom.steps[step] = 0.5 + i * 0.1;
         } else if (snare.steps[step] == 0) {
           snare.steps[step] = 0.35;
         }

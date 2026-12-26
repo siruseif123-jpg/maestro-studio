@@ -48,7 +48,7 @@ void main() {
             MoodComposer.compose(moodId: m.id, genreId: g.id, seed: 3);
         expect(p.bpm, inInclusiveRange(60, 180), reason: '${m.id}/${g.id}');
         expect(p.swing, inInclusiveRange(0, 0.4));
-        expect(p.tracks.length, 8);
+        expect(p.tracks.length, 10);
         for (final Track t in p.tracks) {
           if (t.isDrum) {
             expect(t.steps.length, p.totalSteps,
@@ -164,8 +164,8 @@ void main() {
   test('fills and hat rolls only happen where the genre asks for them', () {
     final Pattern trap =
         MoodComposer.compose(moodId: 'sad', genreId: 'trap', seed: 3);
-    final Track trapPerc = trap.trackById('perc')!;
-    expect(trapPerc.steps.where((double v) => v > 0), isNotEmpty);
+    final Track trapTom = trap.trackById('tom')!;
+    expect(trapTom.steps.where((double v) => v > 0), isNotEmpty);
     final Track trapHat = trap.trackById('hat')!;
     for (var s = trap.totalSteps - 4; s < trap.totalSteps; s++) {
       expect(trapHat.steps[s], greaterThan(0),
@@ -173,7 +173,7 @@ void main() {
     }
     final Pattern lofi =
         MoodComposer.compose(moodId: 'sad', genreId: 'lofi', seed: 3);
-    expect(lofi.trackById('perc')!.steps.where((double v) => v > 0), isEmpty,
+    expect(lofi.trackById('tom')!.steps.where((double v) => v > 0), isEmpty,
         reason: 'lofi has no fill');
   });
 
