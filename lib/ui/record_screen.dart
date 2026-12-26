@@ -318,11 +318,13 @@ class _RecordScreenState extends State<RecordScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       child: Row(
         children: <Widget>[
+          // الزرار اتكبّر واتفصل عن «امسح»: كان جنبه على ٤ بكسل والصباع
+          // كان بيجيب «امسح» بدل «شغّل» فيمسح التيك.
           GestureDetector(
             onTap: () => playing ? r.stopPlayback() : r.playTake(t),
             child: Container(
-              width: 42,
-              height: 42,
+              width: 52,
+              height: 52,
               decoration: BoxDecoration(
                 color: playing ? MColors.mint : MColors.panelAlt,
                 borderRadius: BorderRadius.circular(12),
@@ -362,12 +364,13 @@ class _RecordScreenState extends State<RecordScreen> {
             onTap: () => _tune(ctx, t),
           ),
           const SizedBox(width: 4),
+          const SizedBox(width: 10),
           MChip(
             label: 'امسح',
             dense: true,
             color: MColors.danger,
             selected: false,
-            onTap: () => r.deleteTake(t),
+            onTap: () => _confirmDelete(ctx, t),
           ),
         ],
       ),
@@ -382,6 +385,28 @@ class _RecordScreenState extends State<RecordScreen> {
       'sha3bi': 'شعبي',
     };
     return names[id] ?? id;
+  }
+
+  /// مسح تيك كان بيحصل بلمسة واحدة جنب زرار التشغيل. بقى بيسأل الأول.
+  Future<void> _confirmDelete(BuildContext context, Take take) async {
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext ctx) => AlertDialog(
+        title: const Text('تمسح التيك ده؟'),
+        content: Text('«${take.name}» هيتشال نهائي.', style: MT.body),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('لأ'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('امسح'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await RecorderController.instance.deleteTake(take);
   }
 
   void _tune(BuildContext context, Take take) {

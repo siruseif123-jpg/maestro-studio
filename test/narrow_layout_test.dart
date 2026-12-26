@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:maestro/main.dart';
+import 'package:maestro/state/tutorial_controller.dart';
 import 'package:maestro/state/studio_controller.dart';
 import 'package:maestro/ui/analysis_screen.dart';
 import 'package:maestro/ui/credits_screen.dart';
@@ -91,5 +93,43 @@ void main() {
     expect(tester.takeException(), isNull, reason: 'شيت المزاج');
     // المحتوى بيتسكرول فعلاً: زرار «اعمل البييت» لازم يتوصل له.
     expect(find.text('اعمل البييت'), findsOneWidget);
+  });
+
+  testWidgets('كل تاب في الشريط ظاهر ومتلموس على ٣٦٠dp', (
+    WidgetTester tester,
+  ) async {
+    // «الميكس اختفى»: ١١ تاب على ارتفاع ٣٤٨dp كانوا بيمتدوا تحت الشاشة.
+    StudioController.instance.booting = false;
+    TutorialController.instance.seen = true;
+    TutorialController.instance.active = false;
+    tester.view.physicalSize = kPhonePx;
+    tester.view.devicePixelRatio = kPhoneDpr;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const MaterialApp(home: RootShell()));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(tester.takeException(), isNull);
+
+    final Size screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    for (int i = 0; i < kNavIcons.length; i++) {
+      final Finder f = find.byKey(ValueKey<String>('nav-$i'));
+      expect(f, findsOneWidget, reason: 'التاب $i مش موجود');
+      final Rect r = tester.getRect(f);
+      expect(
+        r.left >= 0 && r.right <= screen.width,
+        isTrue,
+        reason: 'التاب $i بره الشاشة أفقياً',
+      );
+      expect(
+        r.top >= 0 && r.bottom <= screen.height,
+        isTrue,
+        reason: 'التاب $i بره الشاشة رأسياً',
+      );
+      expect(
+        r.width >= 30 && r.height >= 30,
+        isTrue,
+        reason: 'مساحة لمس التاب $i صغيرة',
+      );
+    }
   });
 }

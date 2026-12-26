@@ -152,6 +152,20 @@ class _RootShellState extends State<RootShell> {
     'عن التطبيق',
   ];
 
+  static const List<IconData> iconsForTest = <IconData>[
+    Icons.grid_view_rounded,
+    Icons.apps_rounded,
+    Icons.piano_rounded,
+    Icons.tune_rounded,
+    Icons.graphic_eq_rounded,
+    Icons.insights_rounded,
+    Icons.mic_rounded,
+    Icons.ios_share_rounded,
+    Icons.folder_copy_rounded,
+    Icons.library_music_rounded,
+    Icons.info_outline_rounded,
+  ];
+
   static const List<IconData> _icons = <IconData>[
     Icons.grid_view_rounded,
     Icons.apps_rounded,
@@ -230,6 +244,9 @@ class _RootShellState extends State<RootShell> {
   }
 }
 
+/// أيقونات التابات، عشان اختبار الـ٣٦٠dp يتأكد إن كلها ظاهرة.
+const List<IconData> kNavIcons = _RootShellState.iconsForTest;
+
 class _NavRail extends StatelessWidget {
   const _NavRail({
     required this.icons,
@@ -245,63 +262,101 @@ class _NavRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 64,
-      decoration: BoxDecoration(
-        color: MColors.panel,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: MColors.stroke),
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) {
+        // ١١ تاب على ارتفاع ٣٤٨dp: عمود واحد محتاج ~٦٠٠dp، فالميكس والتسجيل
+        // والتصدير كانوا بيقعدوا تحت الشاشة ومش باينين خالص. على الشاشة
+        // القصيرة الشريط بيبقى عمودين.
+        final bool twoCols = box.maxHeight < icons.length * 50.0 + 56;
+        return Container(
+          width: twoCols ? 100 : 64,
+          decoration: BoxDecoration(
+            color: MColors.panel,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: MColors.stroke),
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+          child: Column(
+            children: <Widget>[
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  gradient: const LinearGradient(
+                    colors: <Color>[MColors.accent, MColors.mint],
+                  ),
+                ),
+                child: const Icon(
+                  Icons.multitrack_audio_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Expanded(child: twoCols ? _grid() : _column()),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _column() {
+    return ListView.builder(
+      itemCount: icons.length,
+      itemBuilder: (BuildContext context, int i) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: _tab(i, 44, 22),
       ),
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+    );
+  }
+
+  Widget _grid() {
+    final int rows = (icons.length + 1) ~/ 2;
+    return SingleChildScrollView(
       child: Column(
         children: <Widget>[
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              gradient: const LinearGradient(
-                colors: <Color>[MColors.accent, MColors.mint],
-              ),
+          for (int r = 0; r < rows; r++)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: <Widget>[
+                for (int c = 0; c < 2; c++)
+                  if (r * 2 + c < icons.length)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: _tab(r * 2 + c, 40, 20),
+                    )
+                  else
+                    const SizedBox(width: 40),
+              ],
             ),
-            child: const Icon(
-              Icons.graphic_eq_rounded,
-              color: Colors.white,
-              size: 22,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Expanded(
-            child: ListView.builder(
-              itemCount: icons.length,
-              itemBuilder: (BuildContext context, int i) {
-                final active = i == selected;
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
-                  child: Tooltip(
-                    message: labels[i],
-                    child: Material(
-                      color: active ? MColors.accent : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(12),
-                        onTap: () => onSelect(i),
-                        child: SizedBox(
-                          height: 44,
-                          child: Icon(
-                            icons[i],
-                            color: active ? Colors.white : MColors.muted,
-                            size: 22,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
         ],
+      ),
+    );
+  }
+
+  Widget _tab(int i, double size, double iconSize) {
+    final bool active = i == selected;
+    return Tooltip(
+      message: labels[i],
+      child: Material(
+        color: active ? MColors.accent : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => onSelect(i),
+          child: SizedBox(
+            key: ValueKey<String>('nav-$i'),
+            width: size,
+            height: size,
+            child: Icon(
+              icons[i],
+              color: active ? Colors.white : MColors.muted,
+              size: iconSize,
+            ),
+          ),
+        ),
       ),
     );
   }

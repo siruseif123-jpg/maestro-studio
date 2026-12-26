@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -68,6 +69,9 @@ class MaestroEngine {
   final SoLoud _so = SoLoud.instance;
 
   bool _ready = false;
+
+  /// آخر جين ماستر اتطبّق، عشان نعيد تأكيده بعد التسجيل.
+  double _masterGain = 0.9;
   bool get ready => _ready;
 
   String? _kitId;
@@ -481,6 +485,7 @@ class MaestroEngine {
     limiter.outputCeiling.value = preset.ceilingDb;
     limiter.attackTime.value = 2;
     limiter.releaseTime.value = 80;
+    _masterGain = masterGain;
     _so.setGlobalVolume(masterGain.clamp(0.0, 1.2));
   }
 
@@ -832,15 +837,24 @@ class MaestroEngine {
 
   /// Plays a recorded take through the engine, so it goes through the master
   /// chain and lands in the exported mix like everything else.
-  Future<void> playTakeFile(String path) async {
-    if (!_ready) return;
+  /// بيرجع false لو التيك ما اتحمّلش، عشان الشاشة تقول للمستخدم بدل ما
+  /// يفضل يضغط على زرار مش بيرد.
+  Future<bool> playTakeFile(String path) async {
+    if (!_ready) return false;
+    final File f = File(path);
+    if (!f.existsSync() || f.lengthSync() <= 44) return false;
     await stopTake();
     try {
       final src = await _so.loadFile(path);
       _takeSource = src;
       _takeHandle = _so.play(src, volume: 1.0);
+      // الجين بيتعاد بعد التسجيل: أندرويد ساعات بياخد تركيز الصوت للمسجل
+      // ويرجّعه على مستوى تاني.
+      _so.setGlobalVolume(_masterGain.clamp(0.0, 1.0));
+      return _takeHandle != null;
     } catch (e) {
       debugPrint('take playback failed: $e');
+      return false;
     }
   }
 

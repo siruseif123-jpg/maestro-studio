@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 /// Minimal WAV reader for the takes the recorder writes: PCM 16-bit or
@@ -73,4 +74,60 @@ WavData readWavMono(String path) {
     out[f] = sum / channels;
   }
   return WavData(out, sampleRate);
+}
+
+/// مسجلات أندرويد بتكتب حجم الـdata في الهيدر = 0 لحد ما الملف يتقفل. لو
+/// القفل ما كملش (مكالمة جت، التطبيق اتصغّر، أو `stop` رجع بخطأ) الملف
+/// بيتقري فاضي: التيك بيتخزن، والمستخدم يدوس يسمع ومفيش صوت. بنصلّح الحجم
+/// من طول الملف الحقيقي قبل ما التيك يتخزن.
+bool fixWavSizes(String path) {
+  final File f = File(path);
+  if (!f.existsSync()) return false;
+  final Uint8List bytes = f.readAsBytesSync();
+  if (bytes.length < 44) return false;
+  final ByteData data = ByteData.sublistView(bytes);
+  if (String.fromCharCodes(bytes.sublist(0, 4)) != 'RIFF') return false;
+  bool changed = false;
+  final int riffSize = bytes.length - 8;
+  if (data.getUint32(4, Endian.little) != riffSize) {
+    data.setUint32(4, riffSize, Endian.little);
+    changed = true;
+  }
+  int offset = 12;
+  while (offset + 8 <= bytes.length) {
+    final String id = String.fromCharCodes(bytes.sublist(offset, offset + 4));
+    final int size = data.getUint32(offset + 4, Endian.little);
+    if (id == 'data') {
+      final int actual = bytes.length - (offset + 8);
+      if (size != actual) {
+        data.setUint32(offset + 4, actual, Endian.little);
+        changed = true;
+      }
+      break;
+    }
+    offset += 8 + size + (size.isOdd ? 1 : 0);
+  }
+  if (changed) f.writeAsBytesSync(bytes, flush: true);
+  return changed;
+}
+
+/// عدد البايتات الصوتية الفعلية في ملف WAV، أو صفر لو الملف مش سليم.
+int wavAudioBytes(String path) {
+  final File f = File(path);
+  if (!f.existsSync() || f.lengthSync() < 45) return 0;
+  final Uint8List bytes = f.readAsBytesSync();
+  final ByteData data = ByteData.sublistView(bytes);
+  int offset = 12;
+  while (offset + 8 <= bytes.length) {
+    final String id = String.fromCharCodes(bytes.sublist(offset, offset + 4));
+    final int size = data.getUint32(offset + 4, Endian.little);
+    if (id == 'data') {
+      final int actual = bytes.length - (offset + 8);
+      // size = 0 معناها الهيدر ما اتقفلش: الملف مش صالح للتشغيل لحد ما يتصلّح.
+      if (size == 0) return 0;
+      return math.min(size, actual);
+    }
+    offset += 8 + size + (size.isOdd ? 1 : 0);
+  }
+  return 0;
 }

@@ -137,6 +137,18 @@ class RecorderController extends ChangeNotifier {
       notifyListeners();
       return null;
     }
+    // الهيدر ممكن يكون بحجم data = 0، والملف وقتها بيتقري فاضي: التيك
+    // بيتحفظ والمستخدم يدوس يسمع ومفيش صوت.
+    try {
+      fixWavSizes(path);
+    } catch (_) {
+      // لو الفيكس فشل بنكمل؛ الاختبار تحت بيقول إن الملف سليم ولا لأ.
+    }
+    if (wavAudioBytes(path) <= 0) {
+      notice = 'التسجيل مطلعش صوت — اتأكد من إذن المايك وجرّب تاني';
+      notifyListeners();
+      return null;
+    }
     final take = Take(
       id: 'take_${startedAt.millisecondsSinceEpoch}',
       name: 'تيك ${takes.length + 1}',
@@ -153,7 +165,15 @@ class RecorderController extends ChangeNotifier {
 
   Future<void> playTake(Take take) async {
     if (recording) return;
-    await MaestroEngine.instance.playTakeFile(take.activePath);
+    final bool ok = await MaestroEngine.instance.playTakeFile(take.activePath);
+    if (!ok) {
+      // قبل كده كان بيفشل في صمت والمستخدم يفتكر إن الزرار مش شغال.
+      notice = 'التيك مش بيتعزف — الملف مش سليم، جرّب تسجّل تاني';
+      playing = false;
+      playingId = null;
+      notifyListeners();
+      return;
+    }
     playing = true;
     playingId = take.id;
     notifyListeners();
