@@ -2,7 +2,6 @@ import 'dart:async';
 
 import '../model/pattern.dart';
 import 'engine.dart';
-import 'timing.dart';
 
 /// Sample-accurate step scheduler.
 ///
