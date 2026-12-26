@@ -19,9 +19,12 @@ class PadsScreen extends StatelessWidget {
           flex: 3,
           child: Column(
             children: <Widget>[
+              const SectionTitle('درم بادز'),
+              const SizedBox(height: 6),
               Row(
                 children: <Widget>[
-                  const Expanded(child: SectionTitle('درم بادز')),
+                  const Text('مؤثرات أداء', style: MT.label),
+                  const SizedBox(width: 8),
                   MChip(
                     label: 'تايب ستوب',
                     dense: true,
@@ -54,7 +57,6 @@ class PadsScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
               Expanded(
                 child: Column(
                   children: <Widget>[
