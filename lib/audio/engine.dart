@@ -104,23 +104,48 @@ class MaestroEngine {
 
   Future<void> init() async {
     if (_ready) return;
-    try {
-      await _so.init(
-        sampleRate: kSampleRate,
-        bufferSize: 2048,
-        lowLatency: true,
-        devicePeriodFrames: 512,
-        renderAheadFrames: 1536,
-      );
-    } on SoLoudException catch (e) {
-      debugPrint('SoLoud init failed, retrying with safe settings: $e');
-      await _so.init(
-        sampleRate: kSampleRate,
-        bufferSize: 2048,
-        lowLatency: false,
-      );
+    // A phone can hang instead of failing: the audio device may simply never
+    // answer. Each attempt gets its own deadline so a hang falls through to
+    // the next, plainer configuration instead of freezing the boot screen.
+    Object? lastError;
+    final List<Future<void> Function()> attempts = <Future<void> Function()>[
+      () => _so.init(
+            sampleRate: kSampleRate,
+            bufferSize: 2048,
+            lowLatency: true,
+            devicePeriodFrames: 512,
+            renderAheadFrames: 1536,
+          ).timeout(const Duration(seconds: 5)),
+      () => _so.init(
+            sampleRate: kSampleRate,
+            bufferSize: 2048,
+            lowLatency: false,
+          ).timeout(const Duration(seconds: 6)),
+      () => _so.init(
+            sampleRate: kSampleRate,
+            bufferSize: 4096,
+          ).timeout(const Duration(seconds: 8)),
+    ];
+    for (final attempt in attempts) {
+      try {
+        await attempt();
+      } catch (e) {
+        lastError = e;
+        debugPrint('SoLoud init attempt failed: $e');
+      }
+      if (_so.isInitialized) {
+        _ready = true;
+        break;
+      }
+      try {
+        await _so.deinitAsync();
+      } catch (_) {
+        // Nothing was initialised, so there is nothing to tear down.
+      }
     }
-    _ready = true;
+    if (!_ready) {
+      throw StateError('محرك الصوت مشتغلش على الجهاز: $lastError');
+    }
     _applyMaster(MasterPreset.byId('balanced'), 0.9);
     _ensureBuses();
   }

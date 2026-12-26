@@ -88,7 +88,7 @@ class StudioController extends ChangeNotifier {
     notifyListeners();
     try {
       await _bootStep('بنشغّل محرك الصوت…', engine.init,
-          const Duration(seconds: 12));
+          const Duration(seconds: 30));
       engineReady = true;
 
       await _bootStep('بنقرا المشروع…', () async {
