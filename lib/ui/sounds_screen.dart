@@ -223,7 +223,11 @@ class _SoundsScreenState extends State<SoundsScreen> {
                   ),
                 ),
               ),
-              Text('${inst.notes.length} نوتة', style: MT.label),
+              Text(
+                '${inst.notes.length} نوتة • '
+                '${(inst.notes.fold<int>(0, (int a, PackInstrumentNote n) => a + n.bytes) / (1024 * 1024)).toStringAsFixed(1)} ميجا',
+                style: MT.label,
+              ),
             ],
           ),
           const SizedBox(height: 4),

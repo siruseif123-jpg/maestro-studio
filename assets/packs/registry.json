@@ -329,6 +329,48 @@
               "bytes": 329032
             }
           ]
+        },
+        {
+          "id": "alto_recorder",
+          "labelAr": "ريكوردر (فلوت)",
+          "notes": [
+            {
+              "name": "AltRecorder_Sus_F3_rr1_Main.wav",
+              "sourcePath": "Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Sustain/AltRecorder_Sus_F3_rr1_Main.wav",
+              "sha256": "9cbe89054b204a78d353b3c05495d79ab5e0273a023abe005aad49b38133b085",
+              "bytes": 3254828
+            },
+            {
+              "name": "AltRecorder_Sus_C4_rr1_Main.wav",
+              "sourcePath": "Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Sustain/AltRecorder_Sus_C4_rr1_Main.wav",
+              "sha256": "aaa4f42f850758a034db08cd42641f85adcb30a99db2fe790db03325c7f78b29",
+              "bytes": 1574224
+            },
+            {
+              "name": "AltRecorder_Sus_E4_rr1_Main.wav",
+              "sourcePath": "Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Sustain/AltRecorder_Sus_E4_rr1_Main.wav",
+              "sha256": "e38f3bf2dc571796fecc8b525c303513c93d6d42f6a224acd5a52e613f555be8",
+              "bytes": 2312324
+            },
+            {
+              "name": "AltRecorder_Sus_G#4_rr1_Main.wav",
+              "sourcePath": "Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Sustain/AltRecorder_Sus_G#4_rr1_Main.wav",
+              "sha256": "e602ff3de3cfabe6c23edc23eb93378bb34f7ff2eaabd13ffdb55db2ace8b888",
+              "bytes": 2394072
+            },
+            {
+              "name": "AltRecorder_Sus_C5_rr1_Main.wav",
+              "sourcePath": "Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Sustain/AltRecorder_Sus_C5_rr1_Main.wav",
+              "sha256": "cfc9e251d2ad1f2febf20f7d08e732a8ffa596122840f172f5ffd1fc72b4c81b",
+              "bytes": 2530036
+            },
+            {
+              "name": "AltRecorder_Sus_E5_rr1_Main.wav",
+              "sourcePath": "Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Sustain/AltRecorder_Sus_E5_rr1_Main.wav",
+              "sha256": "8018db6c7cdbd7d85511d9d3a010a9ed8b9b06f4aa69f747c516cd288d6f9152",
+              "bytes": 2401644
+            }
+          ]
         }
       ]
     },

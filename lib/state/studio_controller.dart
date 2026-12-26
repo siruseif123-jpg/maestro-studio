@@ -104,6 +104,26 @@ class StudioController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The kit a genre should use: a downloaded pack kit when one fits the
+  /// genre and is installed, otherwise the synthesized kit the genre names.
+  Future<String?> _kitForGenre(String genreId) async {
+    const Map<String, String> packKits = <String, String>{
+      'oriental': 'pack:vcsl_world:vcsl_oriental',
+      'sha3bi': 'pack:vcsl_world:vcsl_oriental',
+      'mahraganat': 'pack:vcsl_world:vcsl_oriental',
+      'afro': 'pack:vcsl_world:vcsl_afro',
+      'latin': 'pack:vcsl_world:vcsl_afro',
+    };
+    final wanted = packKits[genreId];
+    if (wanted != null) {
+      final parts = wanted.split(':');
+      if (await PackStore.isInstalled(parts[1], parts[2])) return wanted;
+      return null; // fall back to the genre's synthesized kit
+    }
+    // Everything else keeps the kit the user already picked, if it is a pack.
+    return pattern.kitId.startsWith('pack:') ? pattern.kitId : null;
+  }
+
   // ------------------------------------------------------------ instruments
 
   bool instrumentBusy = false;
@@ -198,7 +218,7 @@ class StudioController extends ChangeNotifier {
       genreId: genreId,
       seed: moodSeed,
       bars: bars,
-      kitId: pattern.kitId.startsWith('pack:') ? pattern.kitId : null,
+      kitId: await _kitForGenre(genreId),
     );
     pattern = result.pattern;
     lastMood = result;
