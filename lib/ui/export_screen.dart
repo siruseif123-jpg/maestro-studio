@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../audio/m4a_export.dart';
 import '../audio/timing.dart';
+import '../state/recorder_controller.dart';
 import '../state/studio_controller.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -71,6 +72,41 @@ class ExportScreen extends StatelessWidget {
                         ],
                       );
                     }),
+                    const SizedBox(height: 12),
+                    Text('الصوت في التصدير', style: MT.label),
+                    const SizedBox(height: 6),
+                    AnimatedBuilder(
+                      animation: RecorderController.instance,
+                      builder: (BuildContext ctx, Widget? _) {
+                        final takes = RecorderController.instance.takes;
+                        return Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: <Widget>[
+                            MChip(
+                              label: 'من غير صوت',
+                              dense: true,
+                              selected: c.exportTakePath == null,
+                              onTap: () => c.setExportTake(null, ''),
+                            ),
+                            for (final t in takes)
+                              MChip(
+                                label: t.name,
+                                dense: true,
+                                selected: c.exportTakePath == t.activePath,
+                                onTap: () =>
+                                    c.setExportTake(t.activePath, t.name),
+                              ),
+                            if (takes.isEmpty)
+                              const Text(
+                                'لسه مسجلتش تيك — سجّل من شاشة التسجيل وهيظهر هنا',
+                                style: MT.label,
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 8),
                     Row(
                       children: <Widget>[
                         const SizedBox(width: 12),
@@ -104,7 +140,7 @@ class ExportScreen extends StatelessWidget {
                     ],
                     const SizedBox(height: 12),
                     const Text(
-                      'WAV هو الماستر بدون خسارة. M4A بيتعمل من نفس الماستر بمشغّل أندرويد نفسه (AAC 192) وبيسيب الـWAV جنبه.',
+                      'WAV هو الماستر بدون خسارة. M4A بيتعمل من نفس الماستر بمشغّل أندرويد نفسه (AAC 192) وبيسيب الـWAV جنبه. لو اخترت تيك، بيتسمع مع البييت في التصدير.',
                       style: MT.label,
                     ),
                   ],

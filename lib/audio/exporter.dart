@@ -6,6 +6,7 @@ import 'package:flutter_soloud/flutter_soloud.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../model/pattern.dart';
+import 'engine.dart';
 import 'scheduler.dart';
 import 'timing.dart';
 
@@ -30,6 +31,7 @@ class Exporter {
     required BeatScheduler scheduler,
     int repeats = 2,
     Duration tail = const Duration(milliseconds: 1500),
+    String? takePath,
     void Function(double progress)? onProgress,
   }) async {
     final so = SoLoud.instance;
@@ -45,6 +47,11 @@ class Exporter {
     final totalUs = loop.inMicroseconds * repeats + tail.inMicroseconds;
 
     scheduler.start(pattern);
+    // A recorded take starts with the beat, so the capture is the song the
+    // user actually made, not just the beat.
+    if (takePath != null) {
+      await MaestroEngine.instance.playTakeFile(takePath);
+    }
 
     final sw = Stopwatch()..start();
     while (sw.elapsedMicroseconds < totalUs) {
@@ -54,6 +61,7 @@ class Exporter {
     }
 
     scheduler.stop();
+    await MaestroEngine.instance.stopTake();
     // Stop first: the tail of the capture buffer is flushed synchronously.
     so.stopMixerOutputStream();
     await sub.cancel();

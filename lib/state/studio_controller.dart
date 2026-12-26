@@ -776,6 +776,16 @@ class StudioController extends ChangeNotifier {
 
   // ------------------------------------------------------------------ export
 
+  /// The recorded take to mix into the export, if the user picked one.
+  String? exportTakePath;
+  String exportTakeName = '';
+
+  void setExportTake(String? path, String name) {
+    exportTakePath = path;
+    exportTakeName = path == null ? '' : name;
+    notifyListeners();
+  }
+
   /// Exports the mix twice: the WAV master, plus an M4A made from it with
   /// Android's own AAC encoder.
   Future<void> exportM4a({int repeats = 2, int bitRate = M4aExporter.defaultBitRate}) async {
@@ -789,6 +799,7 @@ class StudioController extends ChangeNotifier {
         pattern: pattern,
         scheduler: scheduler,
         repeats: repeats,
+        takePath: exportTakePath,
         onProgress: (double p) {
           exportProgress = p * 0.7;
           notifyListeners();
@@ -819,6 +830,7 @@ class StudioController extends ChangeNotifier {
         pattern: pattern,
         scheduler: scheduler,
         repeats: repeats,
+        takePath: exportTakePath,
         onProgress: (p) {
           exportProgress = p;
           notifyListeners();
