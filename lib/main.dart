@@ -352,7 +352,7 @@ class _BootOverlayState extends State<_BootOverlay> {
                 if (failed) ...<Widget>[
                   const SizedBox(height: 10),
                   Text(
-                    c.bootError!,
+                    'حصل خطأ في الخطوة دي:\n${c.bootError!}',
                     style: MT.label,
                     textAlign: TextAlign.center,
                     maxLines: 6,
@@ -367,7 +367,7 @@ class _BootOverlayState extends State<_BootOverlay> {
                 ],
                 const SizedBox(height: 10),
                 const Text(
-                    'التنزيل بقرارك من شاشة الأصوات — مفيش أي تنزيل أوتوماتيك',
+                    'مفيش أي تنزيل أوتوماتيك — التنزيل بقرارك من شاشة الأصوات',
                     style: MT.label,
                     textAlign: TextAlign.center),
               ],

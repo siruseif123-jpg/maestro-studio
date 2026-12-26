@@ -443,7 +443,9 @@ class MaestroEngine {
 
   void _applyMaster(MasterPreset preset, double masterGain) {
     final limiter = _so.filters.limiterFilter;
-    limiter.activate();
+    // SoLoud refuses to add the same filter type twice, so the limiter is
+    // only activated when it is not already on the global chain.
+    if (!limiter.isActive) limiter.activate();
     limiter.threshold.value = preset.thresholdDb;
     limiter.outputCeiling.value = preset.ceilingDb;
     limiter.attackTime.value = 2;
@@ -467,6 +469,7 @@ class MaestroEngine {
   /// change, so nothing is allocated on the audio thread.
   void applyTrackChain(String trackId, EffectChain chain) {
     if (!_ready) return;
+    try {
     final bus = _buses[trackId];
     if (bus == null) return;
     final f = bus.filters;
@@ -481,12 +484,17 @@ class MaestroEngine {
       if (slot >= 8) break; // SoLoud gives a bus eight filter slots
       slot += _activateOnBus(f, e, slot);
     }
+    } catch (e) {
+      // A filter that refuses to load must never take the app down.
+      debugPrint('applyTrackChain($trackId) failed: $e');
+    }
   }
 
   /// The master chain lives on the engine's global filter chain. The limiter
   /// is always kept last so the output can never clip.
   void applyMasterChain(EffectChain chain) {
     if (!_ready) return;
+    try {
     final f = _so.filters;
     for (final filter in _globalFilters(f)) {
       if (filter.isActive) filter.deactivate();
@@ -501,12 +509,30 @@ class MaestroEngine {
     }
     if (!hasLimiter) {
       final limiter = f.limiterFilter;
-      limiter.activate();
+      if (!limiter.isActive) limiter.activate();
       limiter.threshold.value = -3;
       limiter.outputCeiling.value = -1;
       limiter.attackTime.value = 2;
       limiter.releaseTime.value = 80;
     }
+    } catch (e) {
+      debugPrint('applyMasterChain failed: $e');
+    }
+  }
+
+  /// A clean engine for «حاول تاني»: nothing half-registered survives.
+  Future<void> reset() async {
+    try {
+      await _so.deinitAsync();
+    } catch (_) {
+      // Already down.
+    }
+    _ready = false;
+    _kitId = null;
+    _drums.clear();
+    _voices.clear();
+    _revDrums.clear();
+    _buses.clear();
   }
 
   List<FilterBase> _busFilters(FiltersSingle f) => <FilterBase>[
@@ -545,7 +571,7 @@ class MaestroEngine {
     switch (e.type) {
       case EffectType.eq:
         final eq = f.parametricEqFilter;
-        eq.activate(index: index);
+        if (!eq.isActive) eq.activate(index: index);
         eq.numBands().value = 3;
         eq.bandGain(0).value = dbToGain(e.param('low')).clamp(0.0, 4.0);
         eq.bandGain(1).value = dbToGain(e.param('mid')).clamp(0.0, 4.0);
@@ -553,7 +579,7 @@ class MaestroEngine {
         break;
       case EffectType.compressor:
         final c = f.compressorFilter;
-        c.activate(index: index);
+        if (!c.isActive) c.activate(index: index);
         c.threshold().value = e.param('threshold');
         c.ratio().value = e.param('ratio');
         c.attackTime().value = e.param('attack');
@@ -561,66 +587,66 @@ class MaestroEngine {
         break;
       case EffectType.saturation:
         final w = f.waveShaperFilter;
-        w.activate(index: index);
+        if (!w.isActive) w.activate(index: index);
         w.amount().value = (e.param('amount') * 0.95).clamp(-1.0, 1.0);
         break;
       case EffectType.reverb:
         final r = f.freeverbFilter;
-        r.activate(index: index);
+        if (!r.isActive) r.activate(index: index);
         r.roomSize().value = e.param('room');
         r.damp().value = e.param('damp');
         r.wet().value = e.param('wet');
         break;
       case EffectType.delay:
         final d = f.echoFilter;
-        d.activate(index: index);
+        if (!d.isActive) d.activate(index: index);
         d.delay().value = e.param('time');
         d.decay().value = e.param('feedback');
         d.wet().value = e.param('wet');
         break;
       case EffectType.filter:
         final b = f.biquadResonantFilter;
-        b.activate(index: index);
+        if (!b.isActive) b.activate(index: index);
         b.type().value = e.param('mode');
         b.frequency().value = e.param('freq');
         b.resonance().value = e.param('res');
         break;
       case EffectType.chorus:
         final fl = f.flangerFilter;
-        fl.activate(index: index);
+        if (!fl.isActive) fl.activate(index: index);
         fl.delay().value = e.param('depth');
         fl.freq().value = e.param('rate');
         fl.wet().value = e.param('wet');
         break;
       case EffectType.bitcrush:
         final l = f.lofiFilter;
-        l.activate(index: index);
+        if (!l.isActive) l.activate(index: index);
         l.samplerate().value = e.param('rate');
         l.bitdepth().value = e.param('bits');
         break;
       case EffectType.limiter:
         final li = f.limiterFilter;
-        li.activate(index: index);
+        if (!li.isActive) li.activate(index: index);
         li.threshold().value = e.param('threshold');
         li.outputCeiling().value = e.param('ceiling');
         li.releaseTime().value = e.param('release');
         break;
       case EffectType.flanger:
         final fl = f.flangerFilter;
-        fl.activate(index: index);
+        if (!fl.isActive) fl.activate(index: index);
         fl.delay().value = (e.param('depth') / 1000.0).clamp(0.001, 0.05);
         fl.freq().value = e.param('rate');
         fl.wet().value = e.param('wet');
         break;
       case EffectType.harmonizer:
         final ps = f.pitchShiftFilter;
-        ps.activate(index: index);
+        if (!ps.isActive) ps.activate(index: index);
         ps.wet().value = e.param('wet');
         ps.semitones().value = e.param('shift');
         break;
       case EffectType.doubler:
         final ec = f.echoFilter;
-        ec.activate(index: index);
+        if (!ec.isActive) ec.activate(index: index);
         ec.delay().value = (e.param('time') / 1000.0).clamp(0.005, 0.06);
         ec.decay().value = 0.35;
         ec.wet().value = (e.param('wet') * 0.6).clamp(0.0, 1.0);
@@ -631,7 +657,7 @@ class MaestroEngine {
         return 2;
       case EffectType.glitch:
         final gl = f.lofiFilter;
-        gl.activate(index: index);
+        if (!gl.isActive) gl.activate(index: index);
         gl.samplerate().value = 8000;
         gl.bitdepth().value = e.param('bits');
         final am = f.amplitudeModulatorFilter;
@@ -642,7 +668,7 @@ class MaestroEngine {
         return 2;
       case EffectType.grossBeat:
         final gb = f.amplitudeModulatorFilter;
-        gb.activate(index: index);
+        if (!gb.isActive) gb.activate(index: index);
         gb.waveform().value = 2;
         gb.frequency().value = e.param('gate');
         gb.wet().value = e.param('wet');
@@ -659,7 +685,7 @@ class MaestroEngine {
     switch (e.type) {
       case EffectType.eq:
         final eq = f.parametricEqFilter;
-        eq.activate(index: index);
+        if (!eq.isActive) eq.activate(index: index);
         eq.numBands.value = 3;
         eq.bandGain(0).value = dbToGain(e.param('low')).clamp(0.0, 4.0);
         eq.bandGain(1).value = dbToGain(e.param('mid')).clamp(0.0, 4.0);
@@ -667,7 +693,7 @@ class MaestroEngine {
         break;
       case EffectType.compressor:
         final c = f.compressorFilter;
-        c.activate(index: index);
+        if (!c.isActive) c.activate(index: index);
         c.threshold.value = e.param('threshold');
         c.ratio.value = e.param('ratio');
         c.attackTime.value = e.param('attack');
@@ -675,66 +701,66 @@ class MaestroEngine {
         break;
       case EffectType.saturation:
         final w = f.waveShaperFilter;
-        w.activate(index: index);
+        if (!w.isActive) w.activate(index: index);
         w.amount.value = (e.param('amount') * 0.95).clamp(-1.0, 1.0);
         break;
       case EffectType.reverb:
         final r = f.freeverbFilter;
-        r.activate(index: index);
+        if (!r.isActive) r.activate(index: index);
         r.roomSize.value = e.param('room');
         r.damp.value = e.param('damp');
         r.wet.value = e.param('wet');
         break;
       case EffectType.delay:
         final d = f.echoFilter;
-        d.activate(index: index);
+        if (!d.isActive) d.activate(index: index);
         d.delay.value = e.param('time');
         d.decay.value = e.param('feedback');
         d.wet.value = e.param('wet');
         break;
       case EffectType.filter:
         final b = f.biquadResonantFilter;
-        b.activate(index: index);
+        if (!b.isActive) b.activate(index: index);
         b.type.value = e.param('mode');
         b.frequency.value = e.param('freq');
         b.resonance.value = e.param('res');
         break;
       case EffectType.chorus:
         final fl = f.flangerFilter;
-        fl.activate(index: index);
+        if (!fl.isActive) fl.activate(index: index);
         fl.delay.value = e.param('depth');
         fl.freq.value = e.param('rate');
         fl.wet.value = e.param('wet');
         break;
       case EffectType.bitcrush:
         final l = f.lofiFilter;
-        l.activate(index: index);
+        if (!l.isActive) l.activate(index: index);
         l.samplerate.value = e.param('rate');
         l.bitdepth.value = e.param('bits');
         break;
       case EffectType.limiter:
         final li = f.limiterFilter;
-        li.activate(index: index);
+        if (!li.isActive) li.activate(index: index);
         li.threshold.value = e.param('threshold');
         li.outputCeiling.value = e.param('ceiling');
         li.releaseTime.value = e.param('release');
         break;
       case EffectType.flanger:
         final fl = f.flangerFilter;
-        fl.activate(index: index);
+        if (!fl.isActive) fl.activate(index: index);
         fl.delay.value = (e.param('depth') / 1000.0).clamp(0.001, 0.05);
         fl.freq.value = e.param('rate');
         fl.wet.value = e.param('wet');
         break;
       case EffectType.harmonizer:
         final ps = f.pitchShiftFilter;
-        ps.activate(index: index);
+        if (!ps.isActive) ps.activate(index: index);
         ps.wet.value = e.param('wet');
         ps.semitones.value = e.param('shift');
         break;
       case EffectType.doubler:
         final ec = f.echoFilter;
-        ec.activate(index: index);
+        if (!ec.isActive) ec.activate(index: index);
         ec.delay.value = (e.param('time') / 1000.0).clamp(0.005, 0.06);
         ec.decay.value = 0.35;
         ec.wet.value = (e.param('wet') * 0.6).clamp(0.0, 1.0);
@@ -745,7 +771,7 @@ class MaestroEngine {
         return 2;
       case EffectType.glitch:
         final gl = f.lofiFilter;
-        gl.activate(index: index);
+        if (!gl.isActive) gl.activate(index: index);
         gl.samplerate.value = 8000;
         gl.bitdepth.value = e.param('bits');
         final am = f.amplitudeModulatorFilter;
@@ -756,7 +782,7 @@ class MaestroEngine {
         return 2;
       case EffectType.grossBeat:
         final gb = f.amplitudeModulatorFilter;
-        gb.activate(index: index);
+        if (!gb.isActive) gb.activate(index: index);
         gb.waveform.value = 2;
         gb.frequency.value = e.param('gate');
         gb.wet.value = e.param('wet');

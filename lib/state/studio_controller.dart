@@ -128,6 +128,7 @@ class StudioController extends ChangeNotifier {
     } catch (e, st) {
       // Stay on the boot screen, but with the failing step and the reason.
       bootError = e.toString();
+      engineReady = false;
       bootLabel = 'وقفت عند: $bootStep';
       debugPrint('boot failed at "$bootStep": $e\n$st');
     }
@@ -147,7 +148,11 @@ class StudioController extends ChangeNotifier {
     _booted = false;
     bootError = null;
     booting = true;
+    engineReady = false;
     notifyListeners();
+    // Every retry starts from a clean engine: half-registered filters from a
+    // failed attempt are exactly what makes the next one fail too.
+    await engine.reset();
     await boot();
   }
 
