@@ -16,7 +16,9 @@ import 'package:maestro/ui/piano_roll_screen.dart';
 import 'package:maestro/ui/projects_screen.dart';
 import 'package:maestro/ui/record_screen.dart';
 import 'package:maestro/ui/sounds_screen.dart';
+import 'package:maestro/state/tutorial_controller.dart';
 import 'package:maestro/ui/studio_screen.dart';
+import 'package:maestro/ui/tutorial_overlay.dart';
 import 'package:maestro/ui/theme.dart';
 
 Future<void> _loadFonts() async {
@@ -62,6 +64,26 @@ void main() {
     await expectLater(
         find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
   }
+
+  testWidgets('tour step over the studio', (WidgetTester t) async {
+    final tut = TutorialController.instance;
+    tut.active = true;
+    tut.step = 2;
+    addTearDown(() {
+      tut.active = false;
+      tut.step = 0;
+    });
+    await shot(
+      t,
+      const Stack(
+        children: <Widget>[
+          Positioned.fill(child: StudioScreen()),
+          TutorialOverlay(),
+        ],
+      ),
+      'tutorial',
+    );
+  });
 
   testWidgets('studio screen', (WidgetTester t) async {
     await shot(t, const StudioScreen(), 'studio');

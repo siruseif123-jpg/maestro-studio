@@ -6,6 +6,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'state/recorder_controller.dart';
 import 'state/studio_controller.dart';
+import 'state/tutorial_controller.dart';
+import 'ui/tutorial_overlay.dart';
 import 'ui/analysis_screen.dart';
 import 'ui/credits_screen.dart';
 import 'ui/effects_screen.dart';
@@ -82,6 +84,47 @@ class RootShell extends StatefulWidget {
 
 class _RootShellState extends State<RootShell> {
   int _tab = 0;
+  final TutorialController _tutorial = TutorialController.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _tutorial.addListener(_onTutorial);
+    StudioController.instance.addListener(_maybeStartTour);
+    _tutorial.load().then((_) => _maybeStartTour());
+  }
+
+  @override
+  void dispose() {
+    _tutorial.removeListener(_onTutorial);
+    StudioController.instance.removeListener(_maybeStartTour);
+    super.dispose();
+  }
+
+  /// The tour opens by itself the first time, and only after the studio has
+  /// finished booting, so it never covers the loading screen.
+  void _maybeStartTour() {
+    final studio = StudioController.instance;
+    if (_tutorial.active || _tutorial.seen || studio.booting) return;
+    if (!studio.engineReady) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_tutorial.seen && !_tutorial.active) {
+        _tutorial.start();
+      }
+    });
+  }
+
+  void _onTutorial() {
+    if (!_tutorial.active) {
+      if (mounted) setState(() {});
+      return;
+    }
+    final target =
+        kTutorialSteps[_tutorial.step.clamp(0, kTutorialSteps.length - 1)].tab;
+    setState(() {
+      if (_tab != target) _tab = target;
+    });
+  }
 
   static const List<String> _titles = <String>[
     'الاستوديو',
@@ -161,6 +204,7 @@ class _RootShellState extends State<RootShell> {
                   child: Stack(
                     children: <Widget>[
                       Positioned.fill(child: _body()),
+                      if (_tutorial.active) const TutorialOverlay(),
                       if (c.booting) const _BootOverlay(),
                     ],
                   ),

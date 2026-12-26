@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../state/tutorial_controller.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -25,7 +26,16 @@ class CreditsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              const SectionTitle('عن التطبيق والتراخيص'),
+              Row(
+                children: <Widget>[
+                  const Expanded(child: SectionTitle('عن التطبيق والتراخيص')),
+                  MChip(
+                    label: 'شوف الشرح تاني',
+                    selected: false,
+                    onTap: TutorialController.instance.restart,
+                  ),
+                ],
+              ),
               const SizedBox(height: 8),
               Expanded(
                 child: ListView(
