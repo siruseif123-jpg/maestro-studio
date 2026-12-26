@@ -22,3 +22,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+# Shrink the binary: Maestro only plays WAV it generates itself, so the
+# Ogg/Opus/Vorbis/FLAC decoders are dead weight.
+hooks:
+  user_defines:
+    flutter_soloud:
+      no_xiph_libs: true
