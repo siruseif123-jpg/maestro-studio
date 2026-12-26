@@ -1,0 +1,227 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+/// Deterministic white noise (xorshift32).
+///
+/// Every generated drum kit must be identical on every device and on every
+/// test run, so nothing in the synth path uses `Random()`.
+class Noise {
+  int _s;
+
+  Noise(int seed) : _s = (seed == 0 ? 0x9E3779B9 : seed) & 0xFFFFFFFF;
+
+  double next() {
+    var x = _s;
+    x ^= (x << 13) & 0xFFFFFFFF;
+    x ^= x >> 17;
+    x ^= (x << 5) & 0xFFFFFFFF;
+    _s = x & 0xFFFFFFFF;
+    return (_s / 0xFFFFFFFF) * 2.0 - 1.0;
+  }
+}
+
+/// Transposed-direct-form-II biquad (RBJ cookbook coefficients).
+class Biquad {
+  double b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0;
+  double _x1 = 0, _x2 = 0, _y1 = 0, _y2 = 0;
+
+  Biquad();
+
+  static double _safeFreq(double freq, double sampleRate) {
+    final max = sampleRate * 0.45;
+    if (freq < 20) return 20;
+    if (freq > max) return max;
+    return freq;
+  }
+
+  void _set(double nb0, double nb1, double nb2, double na0, double na1,
+      double na2) {
+    b0 = nb0 / na0;
+    b1 = nb1 / na0;
+    b2 = nb2 / na0;
+    a1 = na1 / na0;
+    a2 = na2 / na0;
+  }
+
+  void lowPass(double sampleRate, double freq, double q) {
+    final w0 = 2 * math.pi * _safeFreq(freq, sampleRate) / sampleRate;
+    final cosw = math.cos(w0);
+    final alpha = math.sin(w0) / (2 * math.max(0.05, q));
+    _set((1 - cosw) / 2, 1 - cosw, (1 - cosw) / 2, 1 + alpha, -2 * cosw,
+        1 - alpha);
+  }
+
+  void highPass(double sampleRate, double freq, double q) {
+    final w0 = 2 * math.pi * _safeFreq(freq, sampleRate) / sampleRate;
+    final cosw = math.cos(w0);
+    final alpha = math.sin(w0) / (2 * math.max(0.05, q));
+    _set((1 + cosw) / 2, -(1 + cosw), (1 + cosw) / 2, 1 + alpha, -2 * cosw,
+        1 - alpha);
+  }
+
+  void bandPass(double sampleRate, double freq, double q) {
+    final w0 = 2 * math.pi * _safeFreq(freq, sampleRate) / sampleRate;
+    final cosw = math.cos(w0);
+    final alpha = math.sin(w0) / (2 * math.max(0.05, q));
+    _set(alpha, 0, -alpha, 1 + alpha, -2 * cosw, 1 - alpha);
+  }
+
+  double process(double x) {
+    final y = b0 * x + b1 * _x1 + b2 * _x2 - a1 * _y1 - a2 * _y2;
+    _x2 = _x1;
+    _x1 = x;
+    _y2 = _y1;
+    _y1 = y;
+    return y;
+  }
+
+  void reset() {
+    _x1 = _x2 = _y1 = _y2 = 0;
+  }
+}
+
+Float32List makeBuffer(int sampleRate, double seconds) {
+  final frames = math.max(1, (sampleRate * seconds).round());
+  return Float32List(frames);
+}
+
+void applyFilter(Float32List buf, Biquad filter) {
+  for (var i = 0; i < buf.length; i++) {
+    buf[i] = filter.process(buf[i]);
+  }
+}
+
+void lowPass(Float32List buf, int sampleRate, double freq, double q) {
+  applyFilter(buf, Biquad()..lowPass(sampleRate.toDouble(), freq, q));
+}
+
+void highPass(Float32List buf, int sampleRate, double freq, double q) {
+  applyFilter(buf, Biquad()..highPass(sampleRate.toDouble(), freq, q));
+}
+
+void bandPass(Float32List buf, int sampleRate, double freq, double q) {
+  applyFilter(buf, Biquad()..bandPass(sampleRate.toDouble(), freq, q));
+}
+
+/// Exponential amplitude envelope multiplied over the whole buffer.
+void expEnvelope(Float32List buf, int sampleRate, double decaySeconds,
+    {double attackMs = 1.0}) {
+  final attack = math.max(1, (sampleRate * attackMs / 1000).round());
+  final k = decaySeconds <= 0 ? 60.0 : 1.0 / (decaySeconds * sampleRate);
+  for (var i = 0; i < buf.length; i++) {
+    final env = math.exp(-i * k);
+    final a = i < attack ? i / attack : 1.0;
+    buf[i] *= env * a;
+  }
+}
+
+/// dart:math has no hyperbolic tangent, so here is the standard one.
+double tanhApprox(double x) {
+  if (x > 20) return 1.0;
+  if (x < -20) return -1.0;
+  final e = math.exp(2 * x);
+  return (e - 1) / (e + 1);
+}
+
+void softClip(Float32List buf, double drive) {
+  final d = math.max(1.0, drive);
+  final norm = tanhApprox(d);
+  for (var i = 0; i < buf.length; i++) {
+    buf[i] = tanhApprox(buf[i] * d) / norm;
+  }
+}
+
+void removeDc(Float32List buf) {
+  if (buf.isEmpty) return;
+  var sum = 0.0;
+  for (final v in buf) {
+    sum += v;
+  }
+  final mean = sum / buf.length;
+  for (var i = 0; i < buf.length; i++) {
+    buf[i] -= mean;
+  }
+}
+
+double peakOf(Float32List buf) {
+  var p = 0.0;
+  for (final v in buf) {
+    final a = v.abs();
+    if (a > p) p = a;
+  }
+  return p;
+}
+
+double rmsOf(Float32List buf) {
+  if (buf.isEmpty) return 0;
+  var sum = 0.0;
+  for (final v in buf) {
+    sum += v * v;
+  }
+  return math.sqrt(sum / buf.length);
+}
+
+bool hasNonFinite(Float32List buf) {
+  for (final v in buf) {
+    if (v.isNaN || v.isInfinite) return true;
+  }
+  return false;
+}
+
+void normalizePeak(Float32List buf, double target) {
+  final p = peakOf(buf);
+  if (p <= 1e-9) return;
+  final gain = target / p;
+  for (var i = 0; i < buf.length; i++) {
+    buf[i] *= gain;
+  }
+}
+
+/// Short fades at both ends: a sample that starts or stops mid-cycle clicks.
+void fadeEdges(Float32List buf, int sampleRate, {double ms = 2.0}) {
+  final n = math.min((sampleRate * ms / 1000).round(), buf.length ~/ 2);
+  if (n <= 0) return;
+  for (var i = 0; i < n; i++) {
+    final g = i / n;
+    buf[i] *= g;
+    buf[buf.length - 1 - i] *= g;
+  }
+}
+
+/// 16-bit PCM mono WAV, ready for SoLoud's `loadMem`.
+Uint8List wavMono(Float32List data, int sampleRate) {
+  final bytes = ByteData(44 + data.length * 2);
+  void ascii(int offset, String s) {
+    for (var i = 0; i < s.length; i++) {
+      bytes.setUint8(offset + i, s.codeUnitAt(i));
+    }
+  }
+
+  final dataBytes = data.length * 2;
+  ascii(0, 'RIFF');
+  bytes.setUint32(4, 36 + dataBytes, Endian.little);
+  ascii(8, 'WAVE');
+  ascii(12, 'fmt ');
+  bytes.setUint32(16, 16, Endian.little);
+  bytes.setUint16(20, 1, Endian.little); // PCM
+  bytes.setUint16(22, 1, Endian.little); // mono
+  bytes.setUint32(24, sampleRate, Endian.little);
+  bytes.setUint32(28, sampleRate * 2, Endian.little);
+  bytes.setUint16(32, 2, Endian.little);
+  bytes.setUint16(34, 16, Endian.little);
+  ascii(36, 'data');
+  bytes.setUint32(40, dataBytes, Endian.little);
+  for (var i = 0; i < data.length; i++) {
+    final v = (data[i].clamp(-1.0, 1.0) * 32767).round();
+    bytes.setInt16(44 + i * 2, v, Endian.little);
+  }
+  return bytes.buffer.asUint8List();
+}
+
+/// Final touches every generated sound gets: DC-free, click-free, peak-safe.
+Float32List finishSample(Float32List buf, int sampleRate, double peak) {
+  removeDc(buf);
+  fadeEdges(buf, sampleRate, ms: 2.0);
+  normalizePeak(buf, peak);
+  return buf;
+}

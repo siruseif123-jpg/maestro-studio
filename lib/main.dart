@@ -1,0 +1,260 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
+import 'state/studio_controller.dart';
+import 'ui/credits_screen.dart';
+import 'ui/export_screen.dart';
+import 'ui/mixer_screen.dart';
+import 'ui/pads_screen.dart';
+import 'ui/piano_roll_screen.dart';
+import 'ui/projects_screen.dart';
+import 'ui/studio_screen.dart';
+import 'ui/theme.dart';
+import 'ui/widgets.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ]);
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  runApp(const MaestroApp());
+}
+
+class MaestroApp extends StatefulWidget {
+  const MaestroApp({super.key});
+
+  @override
+  State<MaestroApp> createState() => _MaestroAppState();
+}
+
+class _MaestroAppState extends State<MaestroApp> {
+  @override
+  void initState() {
+    super.initState();
+    StudioController.instance.boot();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Maestro',
+      debugShowCheckedModeBanner: false,
+      theme: buildMaestroTheme(),
+      locale: const Locale('ar'),
+      supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      builder: (BuildContext context, Widget? child) {
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: MediaQuery.withClampedTextScaling(
+            minScaleFactor: 0.85,
+            maxScaleFactor: 1.25,
+            child: child ?? const SizedBox.shrink(),
+          ),
+        );
+      },
+      home: const RootShell(),
+    );
+  }
+}
+
+class RootShell extends StatefulWidget {
+  const RootShell({super.key});
+
+  @override
+  State<RootShell> createState() => _RootShellState();
+}
+
+class _RootShellState extends State<RootShell> {
+  int _tab = 0;
+
+  static const List<String> _titles = <String>[
+    'الاستوديو',
+    'البادز',
+    'البيانو',
+    'الميكس',
+    'التصدير',
+    'المشاريع',
+    'عن التطبيق',
+  ];
+
+  static const List<IconData> _icons = <IconData>[
+    Icons.grid_view_rounded,
+    Icons.apps_rounded,
+    Icons.piano_rounded,
+    Icons.tune_rounded,
+    Icons.ios_share_rounded,
+    Icons.folder_copy_rounded,
+    Icons.info_outline_rounded,
+  ];
+
+  Widget _body() {
+    switch (_tab) {
+      case 1:
+        return const PadsScreen();
+      case 2:
+        return const PianoRollScreen();
+      case 3:
+        return const MixerScreen();
+      case 4:
+        return const ExportScreen();
+      case 5:
+        return const ProjectsScreen();
+      case 6:
+        return const CreditsScreen();
+      case 0:
+      default:
+        return const StudioScreen();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = StudioController.instance;
+    return AnimatedBuilder(
+      animation: c,
+      builder: (BuildContext context, Widget? _) {
+        return Scaffold(
+          body: SafeArea(
+            minimum: const EdgeInsets.all(6),
+            child: Row(
+              children: <Widget>[
+                _NavRail(
+                  icons: _icons,
+                  labels: _titles,
+                  selected: _tab,
+                  onSelect: (int i) => setState(() => _tab = i),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Stack(
+                    children: <Widget>[
+                      Positioned.fill(child: _body()),
+                      if (c.booting) const _BootOverlay(),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _NavRail extends StatelessWidget {
+  const _NavRail({
+    required this.icons,
+    required this.labels,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final List<IconData> icons;
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 64,
+      decoration: BoxDecoration(
+        color: MColors.panel,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: MColors.stroke),
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
+      child: Column(
+        children: <Widget>[
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              gradient: const LinearGradient(
+                colors: <Color>[MColors.accent, MColors.mint],
+              ),
+            ),
+            child: const Icon(Icons.graphic_eq_rounded,
+                color: Colors.white, size: 22),
+          ),
+          const SizedBox(height: 10),
+          Expanded(
+            child: ListView.builder(
+              itemCount: icons.length,
+              itemBuilder: (BuildContext context, int i) {
+                final active = i == selected;
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  child: Tooltip(
+                    message: labels[i],
+                    child: Material(
+                      color: active ? MColors.accent : Colors.transparent,
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => onSelect(i),
+                        child: SizedBox(
+                          height: 44,
+                          child: Icon(icons[i],
+                              color: active ? Colors.white : MColors.muted,
+                              size: 22),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BootOverlay extends StatelessWidget {
+  const _BootOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = StudioController.instance;
+    return Positioned.fill(
+      child: ColoredBox(
+        color: MColors.bg.withValues(alpha: 0.94),
+        child: Center(
+          child: MPanel(
+            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 22),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const SizedBox(
+                  width: 34,
+                  height: 34,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3,
+                    color: MColors.mint,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(c.bootLabel, style: MT.title),
+                const SizedBox(height: 6),
+                const Text('الأصوات بتتولد على الموبايل، مفيش نت ولا تحميل',
+                    style: MT.label),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
