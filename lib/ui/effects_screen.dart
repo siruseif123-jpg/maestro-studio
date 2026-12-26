@@ -217,6 +217,16 @@ IconData _iconFor(EffectType type) {
       return Icons.grid_on_rounded;
     case EffectType.limiter:
       return Icons.vertical_align_top_rounded;
+    case EffectType.flanger:
+      return Icons.waves_rounded;
+    case EffectType.harmonizer:
+      return Icons.multitrack_audio_rounded;
+    case EffectType.doubler:
+      return Icons.content_copy_rounded;
+    case EffectType.glitch:
+      return Icons.blur_linear_rounded;
+    case EffectType.grossBeat:
+      return Icons.grid_view_rounded;
   }
 }
 
@@ -240,6 +250,16 @@ Color _colorFor(EffectType type) {
       return const Color(0xFFFF8A65);
     case EffectType.limiter:
       return const Color(0xFFFF5C7A);
+    case EffectType.flanger:
+      return const Color(0xFF4FC3F7);
+    case EffectType.harmonizer:
+      return const Color(0xFFBA68C8);
+    case EffectType.doubler:
+      return const Color(0xFF4DB6AC);
+    case EffectType.glitch:
+      return const Color(0xFFF06292);
+    case EffectType.grossBeat:
+      return const Color(0xFFFFB74D);
   }
 }
 

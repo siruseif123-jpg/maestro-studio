@@ -13,6 +13,11 @@ enum EffectType {
   chorus,
   bitcrush,
   limiter,
+  flanger,
+  harmonizer,
+  doubler,
+  glitch,
+  grossBeat,
 }
 
 class ParamSpec {
@@ -138,6 +143,60 @@ class EffectMeta {
         ParamSpec('threshold', 'العتبة', -40, 0, -3, unit: 'dB'),
         ParamSpec('ceiling', 'السقف', -40, 0, -1, unit: 'dB'),
         ParamSpec('release', 'ريليز', 1, 500, 80, unit: 'ms'),
+      ],
+    ),
+    EffectMeta(
+      type: EffectType.flanger,
+      labelAr: 'فلانجر',
+      labelEn: 'Flanger',
+      icon: 'flanger',
+      params: <ParamSpec>[
+        ParamSpec('rate', 'السرعة', 0.1, 8, 0.8, unit: 'Hz'),
+        ParamSpec('depth', 'العمق', 1, 20, 6, unit: 'ms'),
+        ParamSpec('wet', 'الخلط', 0, 1, 0.5),
+      ],
+    ),
+    EffectMeta(
+      type: EffectType.harmonizer,
+      labelAr: 'هارمونايزر',
+      labelEn: 'Harmonizer',
+      icon: 'harm',
+      params: <ParamSpec>[
+        ParamSpec('shift', 'المسافة', -12, 12, 7, unit: 'نغمة'),
+        ParamSpec('wet', 'الخلط', 0, 1, 0.35),
+      ],
+    ),
+    EffectMeta(
+      type: EffectType.doubler,
+      labelAr: 'دوبلر',
+      labelEn: 'Doubler',
+      icon: 'double',
+      params: <ParamSpec>[
+        ParamSpec('time', 'التأخير', 5, 40, 14, unit: 'ms'),
+        ParamSpec('detune', 'الشرود', 0, 50, 12, unit: 'سنت'),
+        ParamSpec('wet', 'الخلط', 0, 1, 0.45),
+      ],
+    ),
+    EffectMeta(
+      type: EffectType.glitch,
+      labelAr: 'جليتش',
+      labelEn: 'Glitch',
+      icon: 'glitch',
+      params: <ParamSpec>[
+        ParamSpec('rate', 'التقطيع', 8, 40, 16, unit: 'Hz'),
+        ParamSpec('bits', 'البتات', 1, 16, 6),
+        ParamSpec('wet', 'الخلط', 0, 1, 0.8),
+      ],
+    ),
+    EffectMeta(
+      type: EffectType.grossBeat,
+      labelAr: 'جروس بيت',
+      labelEn: 'Gross Beat',
+      icon: 'gross',
+      params: <ParamSpec>[
+        ParamSpec('gate', 'الجيت', 1, 30, 8, unit: 'Hz'),
+        ParamSpec('bits', 'البتات', 4, 16, 12),
+        ParamSpec('wet', 'الخلط', 0, 1, 0.7),
       ],
     ),
   ];
@@ -313,6 +372,37 @@ class EffectPresets {
     'عالي': <String, double>{'threshold': -8, 'ceiling': -0.5, 'release': 60},
   };
 
+  static const Map<String, Map<String, double>> _flanger =
+      <String, Map<String, double>>{
+    'خفيف': <String, double>{'rate': 0.4, 'depth': 4, 'wet': 0.3},
+    'واسع': <String, double>{'rate': 1.6, 'depth': 9, 'wet': 0.55},
+  };
+
+  static const Map<String, Map<String, double>> _harmonizer =
+      <String, Map<String, double>>{
+    'خامسة': <String, double>{'shift': 7, 'wet': 0.35},
+    'أوكتاف': <String, double>{'shift': 12, 'wet': 0.3},
+    'تحت': <String, double>{'shift': -12, 'wet': 0.25},
+  };
+
+  static const Map<String, Map<String, double>> _doubler =
+      <String, Map<String, double>>{
+    'قريب': <String, double>{'time': 9, 'detune': 8, 'wet': 0.35},
+    'واسع': <String, double>{'time': 22, 'detune': 18, 'wet': 0.5},
+  };
+
+  static const Map<String, Map<String, double>> _glitch =
+      <String, Map<String, double>>{
+    'تقطيع': <String, double>{'rate': 16, 'bits': 8, 'wet': 0.8},
+    'مكسّر': <String, double>{'rate': 28, 'bits': 4, 'wet': 0.9},
+  };
+
+  static const Map<String, Map<String, double>> _grossBeat =
+      <String, Map<String, double>>{
+    'نص': <String, double>{'gate': 6, 'bits': 14, 'wet': 0.7},
+    'سريع': <String, double>{'gate': 14, 'bits': 10, 'wet': 0.8},
+  };
+
   static Map<String, Map<String, double>> forType(EffectType type) {
     switch (type) {
       case EffectType.eq:
@@ -333,6 +423,16 @@ class EffectPresets {
         return _bitcrush;
       case EffectType.limiter:
         return _limiter;
+      case EffectType.flanger:
+        return _flanger;
+      case EffectType.harmonizer:
+        return _harmonizer;
+      case EffectType.doubler:
+        return _doubler;
+      case EffectType.glitch:
+        return _glitch;
+      case EffectType.grossBeat:
+        return _grossBeat;
     }
   }
 }

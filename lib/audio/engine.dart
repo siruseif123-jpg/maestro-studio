@@ -306,11 +306,13 @@ class MaestroEngine {
     for (final filter in _busFilters(f)) {
       if (filter.isActive) filter.deactivate();
     }
-    var index = 0;
+    // Some plugins take more than one native filter slot (a doubler is a
+    // short echo plus a detune), so each activation reports what it used.
+    var slot = 0;
     for (final e in chain.effects) {
       if (!e.enabled) continue;
-      _activateOnBus(f, e, index);
-      index++;
+      if (slot >= 8) break; // SoLoud gives a bus eight filter slots
+      slot += _activateOnBus(f, e, slot);
     }
   }
 
@@ -322,13 +324,13 @@ class MaestroEngine {
     for (final filter in _globalFilters(f)) {
       if (filter.isActive) filter.deactivate();
     }
-    var index = 0;
+    var slot = 0;
     var hasLimiter = false;
     for (final e in chain.effects) {
       if (!e.enabled) continue;
       if (e.type == EffectType.limiter) hasLimiter = true;
-      _activateOnGlobal(f, e, index);
-      index++;
+      if (slot >= 8) break;
+      slot += _activateOnGlobal(f, e, slot);
     }
     if (!hasLimiter) {
       final limiter = f.limiterFilter;
@@ -372,7 +374,7 @@ class MaestroEngine {
         f.amplitudeModulatorFilter,
       ];
 
-  void _activateOnBus(FiltersSingle f, Effect e, int index) {
+  int _activateOnBus(FiltersSingle f, Effect e, int index) {
     switch (e.type) {
       case EffectType.eq:
         final eq = f.parametricEqFilter;
@@ -436,10 +438,57 @@ class MaestroEngine {
         li.outputCeiling().value = e.param('ceiling');
         li.releaseTime().value = e.param('release');
         break;
+      case EffectType.flanger:
+        final fl = f.flangerFilter;
+        fl.activate(index: index);
+        fl.delay().value = (e.param('depth') / 1000.0).clamp(0.001, 0.05);
+        fl.freq().value = e.param('rate');
+        fl.wet().value = e.param('wet');
+        break;
+      case EffectType.harmonizer:
+        final ps = f.pitchShiftFilter;
+        ps.activate(index: index);
+        ps.wet().value = e.param('wet');
+        ps.semitones().value = e.param('shift');
+        break;
+      case EffectType.doubler:
+        final ec = f.echoFilter;
+        ec.activate(index: index);
+        ec.delay().value = (e.param('time') / 1000.0).clamp(0.005, 0.06);
+        ec.decay().value = 0.35;
+        ec.wet().value = (e.param('wet') * 0.6).clamp(0.0, 1.0);
+        final dPs = f.pitchShiftFilter;
+        dPs.activate(index: index + 1);
+        dPs.wet().value = e.param('wet');
+        dPs.semitones().value = e.param('detune') / 100.0;
+        return 2;
+      case EffectType.glitch:
+        final gl = f.lofiFilter;
+        gl.activate(index: index);
+        gl.samplerate().value = 8000;
+        gl.bitdepth().value = e.param('bits');
+        final am = f.amplitudeModulatorFilter;
+        am.activate(index: index + 1);
+        am.waveform().value = 2; // square: hard on/off slices
+        am.frequency().value = e.param('rate');
+        am.wet().value = e.param('wet');
+        return 2;
+      case EffectType.grossBeat:
+        final gb = f.amplitudeModulatorFilter;
+        gb.activate(index: index);
+        gb.waveform().value = 2;
+        gb.frequency().value = e.param('gate');
+        gb.wet().value = e.param('wet');
+        final gL = f.lofiFilter;
+        gL.activate(index: index + 1);
+        gL.samplerate().value = 12000;
+        gL.bitdepth().value = e.param('bits');
+        return 2;
     }
+    return 1;
   }
 
-  void _activateOnGlobal(FiltersGlobal f, Effect e, int index) {
+  int _activateOnGlobal(FiltersGlobal f, Effect e, int index) {
     switch (e.type) {
       case EffectType.eq:
         final eq = f.parametricEqFilter;
@@ -503,7 +552,55 @@ class MaestroEngine {
         li.outputCeiling.value = e.param('ceiling');
         li.releaseTime.value = e.param('release');
         break;
+      case EffectType.flanger:
+        final fl = f.flangerFilter;
+        fl.activate(index: index);
+        fl.delay.value = (e.param('depth') / 1000.0).clamp(0.001, 0.05);
+        fl.freq.value = e.param('rate');
+        fl.wet.value = e.param('wet');
+        break;
+      case EffectType.harmonizer:
+        final ps = f.pitchShiftFilter;
+        ps.activate(index: index);
+        ps.wet.value = e.param('wet');
+        ps.semitones.value = e.param('shift');
+        break;
+      case EffectType.doubler:
+        final ec = f.echoFilter;
+        ec.activate(index: index);
+        ec.delay.value = (e.param('time') / 1000.0).clamp(0.005, 0.06);
+        ec.decay.value = 0.35;
+        ec.wet.value = (e.param('wet') * 0.6).clamp(0.0, 1.0);
+        final dPs = f.pitchShiftFilter;
+        dPs.activate(index: index + 1);
+        dPs.wet.value = e.param('wet');
+        dPs.semitones.value = e.param('detune') / 100.0;
+        return 2;
+      case EffectType.glitch:
+        final gl = f.lofiFilter;
+        gl.activate(index: index);
+        gl.samplerate.value = 8000;
+        gl.bitdepth.value = e.param('bits');
+        final am = f.amplitudeModulatorFilter;
+        am.activate(index: index + 1);
+        am.waveform.value = 2;
+        am.frequency.value = e.param('rate');
+        am.wet.value = e.param('wet');
+        return 2;
+      case EffectType.grossBeat:
+        final gb = f.amplitudeModulatorFilter;
+        gb.activate(index: index);
+        gb.waveform.value = 2;
+        gb.frequency.value = e.param('gate');
+        gb.wet.value = e.param('wet');
+        final gL = f.lofiFilter;
+        gL.activate(index: index + 1);
+        gL.samplerate.value = 12000;
+        gL.bitdepth.value = e.param('bits');
+        return 2;
     }
+    return 1;
+
   }
 
   AudioSource? _takeSource;

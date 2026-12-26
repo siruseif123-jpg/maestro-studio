@@ -19,6 +19,29 @@ void main() {
     }
   });
 
+  test('every built-in preset stays inside its parameter ranges', () {
+    for (final EffectType type in EffectType.values) {
+      final meta = EffectMeta.byType(type);
+      final presets = EffectPresets.forType(type);
+      expect(presets.length, greaterThanOrEqualTo(2), reason: '$type');
+      for (final MapEntry<String, Map<String, double>> entry in presets.entries) {
+        for (final MapEntry<String, double> kv in entry.value.entries) {
+          final ParamSpec spec =
+              meta.params.firstWhere((ParamSpec p) => p.key == kv.key);
+          expect(kv.value, inInclusiveRange(spec.min, spec.max),
+              reason: '$type/${entry.key}/${kv.key}');
+        }
+      }
+    }
+  });
+
+  test('the plugin set covers the studio list', () {
+    // 9 core mix/master plugins plus flanger, harmonizer, doubler, glitch and
+    // gross beat.
+    expect(EffectType.values.length, greaterThanOrEqualTo(14));
+    expect(EffectType.values.toSet().length, EffectType.values.length);
+  });
+
   test('parameters are clamped to the documented range', () {
     final eq = Effect(type: EffectType.eq);
     eq.set('low', 999);
