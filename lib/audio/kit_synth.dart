@@ -429,3 +429,35 @@ double _saw(double phase) {
 }
 
 double midiToHz(int midi) => 440.0 * math.pow(2, (midi - 69) / 12.0).toDouble();
+
+/// The whole drum set of a kit as raw float samples (the audio engine turns
+/// these into WAV bytes; the offline renderer mixes them directly).
+Map<String, Float32List> renderDrumSet(String kitId, int sampleRate) {
+  final spec = KitLibrary.byId(kitId);
+  final out = <String, Float32List>{};
+  for (final id in drumSoundIds) {
+    final recipe = spec.drums[id];
+    if (recipe == null) continue;
+    out[id] = renderDrum(recipe, sampleRate);
+  }
+  return out;
+}
+
+/// One melodic voice rendered for every MIDI note in [kMidiLow]..[kMidiHigh].
+Map<int, Float32List> renderVoiceSet(
+  String kitId,
+  String voice,
+  int sampleRate, {
+  int low = 24,
+  int high = 48,
+}) {
+  final spec = KitLibrary.byId(kitId);
+  final out = <int, Float32List>{};
+  for (var midi = low; midi <= high; midi++) {
+    final hz = midiToHz(midi);
+    out[midi] = voice == 'bass'
+        ? renderBass(hz, sampleRate, decay: spec.bassDecay, drive: spec.bassDrive)
+        : renderLead(hz, sampleRate, brightness: spec.leadBright);
+  }
+  return out;
+}

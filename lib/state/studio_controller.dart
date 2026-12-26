@@ -5,12 +5,31 @@ import 'package:flutter/foundation.dart';
 
 import '../audio/engine.dart';
 import '../audio/exporter.dart';
+import '../audio/analysis.dart';
 import '../audio/kit_synth.dart';
+import '../audio/mix_capture.dart';
 import '../audio/scheduler.dart';
 import '../model/effects.dart';
 import '../model/pattern.dart';
 import '../model/store.dart';
 import 'presets_store.dart';
+
+/// One decision the analysis made, always carrying the measurement behind it.
+class AutoDecision {
+  AutoDecision({
+    required this.title,
+    required this.reason,
+    this.detail,
+    this.effect,
+    this.suggestedGain,
+  });
+
+  final String title;
+  final String reason;
+  final String? detail;
+  final Effect? effect;
+  final double? suggestedGain;
+}
 
 /// Single source of truth for the studio UI.
 class StudioController extends ChangeNotifier {
@@ -38,6 +57,11 @@ class StudioController extends ChangeNotifier {
   Timer? _saveDebounce;
 
   List<ChainPreset> chainPresets = <ChainPreset>[];
+
+  MixAnalysis? lastAnalysis;
+  List<AutoDecision> lastDecisions = <AutoDecision>[];
+  bool analyzing = false;
+  double analyzeProgress = 0;
 
   static const String masterTarget = 'master';
 
@@ -278,6 +302,182 @@ class StudioController extends ChangeNotifier {
     engine.applyMasterChain(p.masterChain);
     booting = false;
     notifyListeners();
+  }
+
+  // --------------------------------------------------------------- analysis
+
+  Future<void> analyzeMix() async {
+    if (analyzing) return;
+    stop();
+    analyzing = true;
+    analyzeProgress = 0;
+    lastDecisions = <AutoDecision>[];
+    notifyListeners();
+    try {
+      lastAnalysis = await captureAndAnalyze(
+        pattern: pattern,
+        scheduler: scheduler,
+        loops: 2,
+        onProgress: (double p) {
+          analyzeProgress = p;
+          notifyListeners();
+        },
+      );
+      lastDecisions = autoMixRules(lastAnalysis!, pattern);
+    } catch (e) {
+      notice = 'التحليل وقع: $e';
+    } finally {
+      analyzing = false;
+      notifyListeners();
+    }
+  }
+
+  /// Applies the deterministic decisions the analysis produced. Every decision
+  /// already carries the number it was based on.
+  void applyAutoMix() {
+    final a = lastAnalysis;
+    if (a == null) return;
+    final decisions = autoMixRules(a, pattern);
+    final chain = pattern.masterChain;
+    chain.effects.clear();
+    for (final d in decisions) {
+      if (d.effect == null) continue;
+      chain.effects.add(d.effect!);
+    }
+    if (!chain.effects.any((Effect e) => e.type == EffectType.limiter)) {
+      chain.effects.add(Effect(type: EffectType.limiter));
+    }
+    double? gain;
+    for (final d in decisions) {
+      if (d.suggestedGain != null) gain = d.suggestedGain;
+    }
+    if (gain != null) pattern.masterGain = clampGain(gain);
+    lastDecisions = decisions;
+    engine.applyMasterChain(chain);
+    engine.applyMaster(MasterPreset.byId(pattern.masterPreset), pattern.masterGain);
+    notice = 'اتطبق الميكس والماستر المناسبين على الماستر';
+    _touch();
+  }
+
+  /// Pure, repeatable rules. Same measurement in, same decisions out.
+  static List<AutoDecision> autoMixRules(MixAnalysis a, Pattern p) {
+    final out = <AutoDecision>[];
+
+    // 1. Loudness target -14 LUFS (streaming standard), max +6 dB of gain.
+    final lufsGap = -14.0 - a.lufs;
+    final gainDb = lufsGap.clamp(-8.0, 6.0);
+    final gain = (p.masterGain * dbToGain(gainDb)).clamp(0.05, 1.2);
+    out.add(AutoDecision(
+      title: 'مستوى الصوت',
+      reason:
+          'LUFS = ${a.lufs.toStringAsFixed(1)} • الهدف -14، فالتعديل ${gainDb.toStringAsFixed(1)} dB',
+      detail: 'الماستر جين هيبقى ${(gain * 100).round()}%',
+      suggestedGain: gain,
+    ));
+
+    // 2. Peaks and clipping.
+    if (a.clips || a.truePeakDb > -1.0) {
+      final lim = Effect(type: EffectType.limiter);
+      lim.set('threshold', a.truePeakDb > 0 ? -6 : -3);
+      lim.set('ceiling', -1);
+      lim.set('release', 70);
+      out.add(AutoDecision(
+        title: 'ليميتر',
+        reason:
+            'true peak = ${a.truePeakDb.toStringAsFixed(1)} dBFS • clipping samples = ${a.clippingSamples}',
+        detail: 'عتبة -3 dB وسقف -1 dB عشان مفيش قص',
+        effect: lim,
+      ));
+    } else {
+      final lim = Effect(type: EffectType.limiter);
+      lim.set('threshold', -2);
+      lim.set('ceiling', -1);
+      out.add(AutoDecision(
+        title: 'ليميتر',
+        reason:
+            'true peak = ${a.truePeakDb.toStringAsFixed(1)} dBFS (آمن) — الليميتر سايب كحماية',
+        detail: 'عتبة -2 dB وسقف -1 dB',
+        effect: lim,
+      ));
+    }
+
+    // 3. Low end balance against the mids.
+    final low = a.bandDb[1];
+    final mid = a.bandDb[3];
+    final lowGap = low - mid;
+    if (lowGap > 6) {
+      final eq = Effect(type: EffectType.eq);
+      eq.set('low', -3);
+      out.add(AutoDecision(
+        title: 'إيكولايزر — لو',
+        reason:
+            'الباس ${low.toStringAsFixed(1)} dB أعلى من الميد ${mid.toStringAsFixed(1)} dB بفرق ${lowGap.toStringAsFixed(1)} dB',
+        detail: 'قص -3 dB على اللو',
+        effect: eq,
+      ));
+    } else if (lowGap < -8) {
+      final eq = Effect(type: EffectType.eq);
+      eq.set('low', 2);
+      out.add(AutoDecision(
+        title: 'إيكولايزر — لو',
+        reason:
+            'الباس ${low.toStringAsFixed(1)} dB أضعف من الميد ${mid.toStringAsFixed(1)} dB',
+        detail: 'رفع +2 dB على اللو',
+        effect: eq,
+      ));
+    }
+
+    // 4. Brightness.
+    final air = a.bandDb[7];
+    if (air < -48) {
+      final eq = Effect(type: EffectType.eq);
+      eq.set('high', 3);
+      out.add(AutoDecision(
+        title: 'إيكولايزر — هاي',
+        reason: 'نطاق الإير = ${air.toStringAsFixed(1)} dB (داكن)',
+        detail: 'رفع +3 dB على الهاي',
+        effect: eq,
+      ));
+    }
+
+    // 5. Dynamics: too flat or too spiky.
+    if (a.crestDb < 6) {
+      final comp = Effect(type: EffectType.compressor);
+      comp.set('threshold', -10);
+      comp.set('ratio', 2);
+      out.add(AutoDecision(
+        title: 'كومبريسر',
+        reason: 'crest factor = ${a.crestDb.toStringAsFixed(1)} dB (مضغوط)',
+        detail: 'كومبريشن خفيف 2:1 بدل الضغط الزيادة',
+        effect: comp,
+      ));
+    } else if (a.crestDb > 18) {
+      final comp = Effect(type: EffectType.compressor);
+      comp.set('threshold', -14);
+      comp.set('ratio', 3);
+      comp.set('attack', 6);
+      comp.set('release', 140);
+      out.add(AutoDecision(
+        title: 'كومبريسر',
+        reason: 'crest factor = ${a.crestDb.toStringAsFixed(1)} dB (فيه قفزات)',
+        detail: 'كومبريشن 3:1 يلم القفزات',
+        effect: comp,
+      ));
+    }
+
+    // 6. Stereo width.
+    if (a.stereoWidth < 0.05) {
+      final ch = Effect(type: EffectType.chorus);
+      ch.set('wet', 0.2);
+      out.add(AutoDecision(
+        title: 'كورس',
+        reason: 'العرض الستيريو = ${a.stereoWidth.toStringAsFixed(2)} (مونو تقريبًا)',
+        detail: 'كورس خفيف يفتح الصوت',
+        effect: ch,
+      ));
+    }
+
+    return out;
   }
 
   // ---------------------------------------------------------------- effects
