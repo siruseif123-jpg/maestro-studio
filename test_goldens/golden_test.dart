@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:maestro/model/effects.dart';
 import 'package:maestro/state/studio_controller.dart';
 import 'package:maestro/ui/analysis_screen.dart';
 import 'package:maestro/ui/credits_screen.dart';
@@ -74,6 +75,16 @@ void main() {
   });
 
   testWidgets('effects screen', (WidgetTester t) async {
+    // Seed a realistic chain so the screenshot shows real plugin cards.
+    final c = StudioController.instance;
+    final kick = c.pattern.trackById('kick')!;
+    if (kick.chain.effects.isEmpty) {
+      kick.chain.add(EffectType.eq);
+      kick.chain.add(EffectType.saturation);
+      kick.chain.add(EffectType.reverb);
+      kick.chain.effects[0].set('low', 3);
+      kick.chain.effects[1].set('amount', 0.35);
+    }
     await shot(t, const EffectsScreen(), 'effects');
   });
 
