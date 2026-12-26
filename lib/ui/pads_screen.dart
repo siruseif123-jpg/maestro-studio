@@ -19,7 +19,41 @@ class PadsScreen extends StatelessWidget {
           flex: 3,
           child: Column(
             children: <Widget>[
-              const SectionTitle('درم بادز'),
+              Row(
+                children: <Widget>[
+                  const Expanded(child: SectionTitle('درم بادز')),
+                  MChip(
+                    label: 'تايب ستوب',
+                    dense: true,
+                    selected: false,
+                    color: MColors.amber,
+                    onTap: () => c.engine.tapeStop(),
+                  ),
+                  const SizedBox(width: 4),
+                  MChip(
+                    label: 'ستاتر',
+                    dense: true,
+                    selected: false,
+                    color: MColors.accent,
+                    onTap: () => c.engine.stutter(
+                      repeats: 4,
+                      stepMs:
+                          c.pattern.stepDuration.inMilliseconds.clamp(60, 400),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  MChip(
+                    label: 'ريفيرس',
+                    dense: true,
+                    selected: c.engine.reverseMode,
+                    onTap: () {
+                      c.engine.reverseMode = !c.engine.reverseMode;
+                      HapticFeedback.selectionClick();
+                      c.notifyNow();
+                    },
+                  ),
+                ],
+              ),
               const SizedBox(height: 8),
               Expanded(
                 child: Column(

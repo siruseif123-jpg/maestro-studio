@@ -1,11 +1,14 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maestro/audio/dsp.dart';
 import 'package:maestro/audio/kit_synth.dart';
+import 'package:maestro/audio/wav_io.dart';
 
 void main() {
   performanceFxTests();
+  reverseWavTests();
   const sr = 44100;
 
   group('DSP primitives', () {
@@ -91,5 +94,28 @@ void performanceFxTests() {
     expect(stutterTimesMs(125, 3), <int>[125, 250, 375]);
     expect(stutterTimesMs(62, 4), <int>[62, 124, 186, 248]);
     expect(stutterTimesMs(100, 0), isEmpty);
+  });
+}
+
+void reverseWavTests() {
+  test('a generated wav reverses sample for sample', () {
+    final src = Float32List.fromList(<double>[0.1, 0.2, -0.3, 0.4, 0.5]);
+    final wav = wavMono(src, 44100);
+    final rev = reverseWav16Mono(wav);
+    expect(rev.length, wav.length);
+    final dir = Directory.systemTemp.createTempSync('maestro_rev');
+    final f = File('${dir.path}/rev.wav')..writeAsBytesSync(rev);
+    final back = readWavMono(f.path);
+    expect(back.sampleRate, 44100);
+    expect(back.samples.length, src.length);
+    for (var i = 0; i < src.length; i++) {
+      expect(back.samples[i], closeTo(src[src.length - 1 - i], 0.0001));
+    }
+    dir.deleteSync(recursive: true);
+  });
+
+  test('a non 16 bit mono wav is left untouched', () {
+    final junk = Uint8List.fromList(List<int>.generate(64, (int i) => i));
+    expect(reverseWav16Mono(junk), junk);
   });
 }

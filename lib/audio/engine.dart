@@ -67,6 +67,19 @@ class MaestroEngine {
   String? get kitId => _kitId;
 
   final Map<String, AudioSource> _drums = <String, AudioSource>{};
+
+  /// The same kit, played backwards, for the reverse performance effect.
+  final Map<String, AudioSource> _revDrums = <String, AudioSource>{};
+
+  /// Voices started recently, so a tape stop can spool them down.
+  final List<SoundHandle> _live = <SoundHandle>[];
+
+  /// Last drum hit, so a stutter repeats what the user actually played.
+  String? _lastDrum;
+  double _lastDrumVelocity = 1.0;
+
+  /// When true every drum hit plays its reversed sample.
+  bool reverseMode = false;
   final Map<String, Map<int, AudioSource>> _voices =
       <String, Map<int, AudioSource>>{};
 
@@ -156,8 +169,14 @@ class MaestroEngine {
     _drums.clear();
     _voices.clear();
 
+    for (final src in _revDrums.values) {
+      await _so.disposeSource(src);
+    }
+    _revDrums.clear();
     for (final entry in generated.drums.entries) {
       _drums[entry.key] = await _so.loadMem('${kitId}_${entry.key}.wav', entry.value);
+      _revDrums[entry.key] = await _so.loadMem(
+          '${kitId}_${entry.key}_rev.wav', reverseWav16Mono(entry.value));
     }
     for (final entry in generated.voices.entries) {
       final map = <int, AudioSource>{};
@@ -239,13 +258,60 @@ class MaestroEngine {
     Duration? at,
   }) {
     if (!_ready) return;
-    final src = _drums[soundId];
+    final src = (reverseMode ? _revDrums[soundId] : null) ?? _drums[soundId];
     if (src == null) return;
     final v = (velocity.clamp(0.0, 1.0) * volume.clamp(0.0, 1.5)).clamp(0.0, 2.0);
     if (v <= 0.0001) return;
     final p = pan.clamp(-1.0, 1.0);
     final bus = busIdFor(soundId);
-    _so.playScheduled(src, at ?? now, volume: v, pan: p, busId: bus);
+    _track(_so.playScheduled(src, at ?? now, volume: v, pan: p, busId: bus));
+    _lastDrum = soundId;
+    _lastDrumVelocity = velocity.clamp(0.0, 1.0);
+  }
+
+  void _track(SoundHandle handle) {
+    _live.add(handle);
+    if (_live.length > 96) _live.removeRange(0, _live.length - 96);
+  }
+
+  /// Tape stop: spool every voice that is playing down to a stop. The curve is
+  /// the deterministic one in [tapeStopRamp], so it always sounds the same.
+  Future<void> tapeStop({int milliseconds = 480, int steps = 16}) async {
+    if (!_ready) return;
+    final handles = List<SoundHandle>.from(_live);
+    if (handles.isEmpty) return;
+    final ramp = tapeStopRamp(steps);
+    final interval = Duration(milliseconds: (milliseconds / steps).round());
+    for (final speed in ramp) {
+      for (final h in handles) {
+        try {
+          _so.setRelativePlaySpeed(h, speed);
+        } catch (_) {
+          // The voice already finished; nothing to slow down.
+        }
+      }
+      await Future<void>.delayed(interval);
+    }
+    for (final h in handles) {
+      try {
+        _so.stop(h);
+      } catch (_) {
+        // Already stopped.
+      }
+    }
+    _live.clear();
+  }
+
+  /// Stutter: repeat the last drum hit on the step grid.
+  void stutter({int repeats = 4, int stepMs = 125}) {
+    final id = _lastDrum;
+    if (!_ready || id == null) return;
+    final velocity = _lastDrumVelocity;
+    for (final ms in stutterTimesMs(stepMs, repeats)) {
+      Future<void>.delayed(Duration(milliseconds: ms), () {
+        playDrum(id, velocity: velocity);
+      });
+    }
   }
 
   void playNote(
@@ -265,8 +331,8 @@ class MaestroEngine {
     final p = pan.clamp(-1.0, 1.0);
     final speed = speedFor(midi) * centsToSpeed(cents);
     final when = at ?? now;
-    _so.playScheduled(src, when,
-        volume: v, pan: p, scale: speed, busId: busIdFor(voice));
+    _track(_so.playScheduled(src, when,
+        volume: v, pan: p, scale: speed, busId: busIdFor(voice)));
   }
 
   void applyMaster(MasterPreset preset, double masterGain) {

@@ -721,6 +721,9 @@ class StudioController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Repaint after a change the engine made directly (performance FX).
+  void notifyNow() => notifyListeners();
+
   void _touch() {
     notifyListeners();
     _saveDebounce?.cancel();

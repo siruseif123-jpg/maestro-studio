@@ -270,3 +270,46 @@ List<int> stutterTimesMs(int stepMs, int repeats) {
   }
   return out;
 }
+
+/// Reverses the samples of a 16-bit mono WAV produced by [wavMono]. Anything
+/// else is returned untouched, so a pack sample in another format can never be
+/// mangled by the reverse effect.
+Uint8List reverseWav16Mono(Uint8List wav) {
+  if (wav.length < 44) return wav;
+  final bd = ByteData.sublistView(wav);
+  bool tag(int at, String s) {
+    for (var i = 0; i < 4; i++) {
+      if (bd.getUint8(at + i) != s.codeUnitAt(i)) return false;
+    }
+    return true;
+  }
+
+  if (!tag(0, 'RIFF') || !tag(8, 'WAVE')) return wav;
+  var offset = 12;
+  int channels = 0;
+  int bits = 0;
+  int dataStart = -1;
+  int dataLength = 0;
+  while (offset + 8 <= wav.length) {
+    final id = String.fromCharCodes(wav.sublist(offset, offset + 4));
+    final size = bd.getUint32(offset + 4, Endian.little);
+    if (id == 'fmt ') {
+      channels = bd.getUint16(offset + 10, Endian.little);
+      bits = bd.getUint16(offset + 22, Endian.little);
+    } else if (id == 'data') {
+      dataStart = offset + 8;
+      dataLength = size;
+      break;
+    }
+    offset += 8 + size + (size.isOdd ? 1 : 0);
+  }
+  if (dataStart < 0 || channels != 1 || bits != 16) return wav;
+  final count = (dataLength ~/ 2).clamp(0, (wav.length - dataStart) ~/ 2);
+  final out = Uint8List.fromList(wav);
+  final obd = ByteData.sublistView(out);
+  for (var i = 0; i < count; i++) {
+    final v = bd.getInt16(dataStart + i * 2, Endian.little);
+    obd.setInt16(dataStart + (count - 1 - i) * 2, v, Endian.little);
+  }
+  return out;
+}
