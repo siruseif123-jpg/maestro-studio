@@ -21,7 +21,11 @@ class RecorderController extends ChangeNotifier {
 
   static final RecorderController instance = RecorderController._();
 
-  final AudioRecorder _rec = AudioRecorder();
+  // Created on first use: constructing it touches a platform channel, which
+  // must not happen during widget tests or before the user records anything.
+  AudioRecorder? _recorder;
+
+  AudioRecorder get _rec => _recorder ??= AudioRecorder();
 
   bool recording = false;
   bool playing = false;
@@ -47,7 +51,8 @@ class RecorderController extends ChangeNotifier {
     bool playBeat = true,
   }) async {
     if (recording) return;
-    final allowed = await _rec.hasPermission();
+    final AudioRecorder rec = _rec;
+    final allowed = await rec.hasPermission();
     if (!allowed) {
       notice = 'محتاج إذن المايك من إعدادات الموبايل';
       notifyListeners();
@@ -57,7 +62,7 @@ class RecorderController extends ChangeNotifier {
     final stamp = DateTime.now().millisecondsSinceEpoch;
     final path = '${dir.path}/take_$stamp.wav';
     try {
-      await _rec.start(
+      await rec.start(
         const RecordConfig(
           encoder: AudioEncoder.wav,
           sampleRate: 44100,
@@ -82,7 +87,7 @@ class RecorderController extends ChangeNotifier {
     if (playBeat) {
       scheduler.start(pattern);
     }
-    _ampSub = _rec
+    _ampSub = rec
         .onAmplitudeChanged(const Duration(milliseconds: 120))
         .listen((Amplitude a) {
       // dBFS (-60..0) mapped to a 0..1 meter.
