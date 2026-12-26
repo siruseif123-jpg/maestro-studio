@@ -1,0 +1,69 @@
+{
+  "id": "vcsl_keys",
+  "nameAr": "آلات حقيقية (CC0)",
+  "nameEn": "VCSL Real Instruments",
+  "author": "Versilian Studios Community Sample Library (VCSL) contributors",
+  "licence": "CC0 1.0 Universal",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "sourceUrl": "https://github.com/sgossner/VCSL",
+  "noteAr": "آلات مسجلة حقيقية من VCSL برخصة CC0 1.0. النغمة الواحدة بتتظبط بالسرعة على أقرب عينة، والعينة بتتقص على 1.5 ثانية عند التحميل.",
+  "instruments": [
+    {
+      "id": "fm_piano",
+      "labelAr": "بيانو FM",
+      "labelEn": "FM Piano",
+      "notes": [
+        {
+          "name": "FMPiano_C1_vl2.wav",
+          "sourcePath": "Electrophones/TX81Z/FM Piano/FMPiano_C1_vl2.wav",
+          "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Electrophones/TX81Z/FM%20Piano/FMPiano_C1_vl2.wav",
+          "sha256": "85c2e6fefe86c214dcbca4fcc22466bd7bbcec39e2cfe31a116adacf9f52ceb8",
+          "bytes": 1596919
+        },
+        {
+          "name": "FMPiano_C2_vl2.wav",
+          "sourcePath": "Electrophones/TX81Z/FM Piano/FMPiano_C2_vl2.wav",
+          "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Electrophones/TX81Z/FM%20Piano/FMPiano_C2_vl2.wav",
+          "sha256": "1c22c1eca8ecc5474fd8ee254a0af1c69623c938ee0bc0076a11a4e7d1f2020a",
+          "bytes": 1596178
+        },
+        {
+          "name": "FMPiano_C3_vl2.wav",
+          "sourcePath": "Electrophones/TX81Z/FM Piano/FMPiano_C3_vl2.wav",
+          "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Electrophones/TX81Z/FM%20Piano/FMPiano_C3_vl2.wav",
+          "sha256": "6f11eda294358ac5931225e3cf2400dadf0730a1fe092a75457f6e097148fdec",
+          "bytes": 1319437
+        },
+        {
+          "name": "FMPiano_C4_vl2.wav",
+          "sourcePath": "Electrophones/TX81Z/FM Piano/FMPiano_C4_vl2.wav",
+          "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Electrophones/TX81Z/FM%20Piano/FMPiano_C4_vl2.wav",
+          "sha256": "7578fbb7b8203d1cfdcff1f3cbb74f158e183d810faa52dfb3656114e33fa595",
+          "bytes": 941536
+        },
+        {
+          "name": "FMPiano_C5_vl2.wav",
+          "sourcePath": "Electrophones/TX81Z/FM Piano/FMPiano_C5_vl2.wav",
+          "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Electrophones/TX81Z/FM%20Piano/FMPiano_C5_vl2.wav",
+          "sha256": "b5d604f62d61b427214a34bef34974a9cb0bc3ac216b16f1e7ebf6ab27969d40",
+          "bytes": 664615
+        },
+        {
+          "name": "FMPiano_C6_vl2.wav",
+          "sourcePath": "Electrophones/TX81Z/FM Piano/FMPiano_C6_vl2.wav",
+          "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Electrophones/TX81Z/FM%20Piano/FMPiano_C6_vl2.wav",
+          "sha256": "ff41a17dde6baf761e9a0b9a8daa971c7a129d948ae1c15c84d3fa1692af2325",
+          "bytes": 480088
+        },
+        {
+          "name": "FMPiano_C7_vl2.wav",
+          "sourcePath": "Electrophones/TX81Z/FM Piano/FMPiano_C7_vl2.wav",
+          "url": "https://raw.githubusercontent.com/sgossner/VCSL/master/Electrophones/TX81Z/FM%20Piano/FMPiano_C7_vl2.wav",
+          "sha256": "61dd573937b63242b65595ba447a86a6725a9819b2c6b02828e5658756d159d5",
+          "bytes": 329032
+        }
+      ]
+    }
+  ],
+  "totalBytes": 6927805
+}
