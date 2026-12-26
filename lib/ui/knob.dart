@@ -57,7 +57,8 @@ class _MKnobState extends State<MKnob> {
       onDoubleTap: widget.onChanged == null
           ? null
           : () => widget.onChanged!(
-              (widget.min + widget.max) / 2 == 0 ? 0 : _startValue),
+              (widget.min + widget.max) / 2 == 0 ? 0 : _startValue,
+            ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -88,8 +89,10 @@ class _MKnobState extends State<MKnob> {
             style: const TextStyle(fontSize: 10, color: MColors.muted),
           ),
           if (widget.unit.isNotEmpty)
-            Text(widget.unit,
-                style: const TextStyle(fontSize: 9, color: MColors.muted)),
+            Text(
+              widget.unit,
+              style: const TextStyle(fontSize: 9, color: MColors.muted),
+            ),
         ],
       ),
     );

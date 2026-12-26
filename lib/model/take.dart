@@ -34,27 +34,27 @@ class Take {
   bool get hasCorrection => correctedPath != null;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'name': name,
-        'path': path,
-        'createdAt': createdAt.toIso8601String(),
-        'durationMs': durationMs,
-        'correctedPath': correctedPath,
-        'detectedNote': detectedNote,
-        'correctionCents': correctionCents,
-      };
+    'id': id,
+    'name': name,
+    'path': path,
+    'createdAt': createdAt.toIso8601String(),
+    'durationMs': durationMs,
+    'correctedPath': correctedPath,
+    'detectedNote': detectedNote,
+    'correctionCents': correctionCents,
+  };
 
   static Take fromJson(Map<String, dynamic> j) => Take(
-        id: j['id'] as String,
-        name: j['name'] as String? ?? 'تيك',
-        path: j['path'] as String,
-        createdAt: DateTime.tryParse(j['createdAt'] as String? ?? '') ??
-            DateTime.now(),
-        durationMs: (j['durationMs'] as num?)?.toInt() ?? 0,
-        correctedPath: j['correctedPath'] as String?,
-        detectedNote: j['detectedNote'] as String?,
-        correctionCents: (j['correctionCents'] as num?)?.toDouble(),
-      );
+    id: j['id'] as String,
+    name: j['name'] as String? ?? 'تيك',
+    path: j['path'] as String,
+    createdAt:
+        DateTime.tryParse(j['createdAt'] as String? ?? '') ?? DateTime.now(),
+    durationMs: (j['durationMs'] as num?)?.toInt() ?? 0,
+    correctedPath: j['correctedPath'] as String?,
+    detectedNote: j['detectedNote'] as String?,
+    correctionCents: (j['correctionCents'] as num?)?.toDouble(),
+  );
 }
 
 class TakeStore {
@@ -93,7 +93,8 @@ class TakeStore {
   static Future<void> saveAll(List<Take> takes) async {
     final f = await indexFile();
     await f.writeAsString(
-        jsonEncode(takes.map((Take t) => t.toJson()).toList()));
+      jsonEncode(takes.map((Take t) => t.toJson()).toList()),
+    );
   }
 
   static Future<void> upsert(Take take) async {

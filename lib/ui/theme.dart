@@ -55,17 +55,27 @@ ThemeData buildMaestroTheme() {
 /// Arabic-first text styles, sized for one-hand landscape use.
 class MT {
   static const TextStyle title = TextStyle(
-      fontSize: 18, fontWeight: FontWeight.w700, color: MColors.text);
-  static const TextStyle label =
-      TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: MColors.muted);
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+    color: MColors.text,
+  );
+  static const TextStyle label = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: MColors.muted,
+  );
   static const TextStyle body = TextStyle(fontSize: 14, color: MColors.text);
   static const TextStyle big = TextStyle(
-      fontSize: 26, fontWeight: FontWeight.w800, color: MColors.text);
+    fontSize: 26,
+    fontWeight: FontWeight.w800,
+    color: MColors.text,
+  );
   static const TextStyle mono = TextStyle(
-      fontSize: 14,
-      fontWeight: FontWeight.w700,
-      color: MColors.mint,
-      letterSpacing: 0.4);
+    fontSize: 14,
+    fontWeight: FontWeight.w700,
+    color: MColors.mint,
+    letterSpacing: 0.4,
+  );
 }
 
 // Screenshot harness trigger: the golden set renders every screen.

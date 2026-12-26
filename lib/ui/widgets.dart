@@ -98,7 +98,9 @@ class MChip extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: EdgeInsets.symmetric(
-              horizontal: dense ? 8 : 12, vertical: dense ? 5 : 8),
+            horizontal: dense ? 8 : 12,
+            vertical: dense ? 5 : 8,
+          ),
           child: Text(
             label,
             style: TextStyle(
@@ -132,8 +134,16 @@ class SectionTitle extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        Text(text, style: MT.title),
-        const Spacer(),
+        // على ٣٦٠dp العنوان الطويل كان بيطفح من غير سكرول ولا قطع.
+        Expanded(
+          child: Text(
+            text,
+            style: MT.title,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
         if (trailing != null) trailing!,
       ],
     );

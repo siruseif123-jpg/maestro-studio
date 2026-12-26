@@ -17,10 +17,10 @@ const List<String> _noteNames = <String>[
   'B',
 ];
 
-String noteName(int midi) =>
-    '${_noteNames[midi % 12]}${(midi ~/ 12) - 1}';
+String noteName(int midi) => '${_noteNames[midi % 12]}${(midi ~/ 12) - 1}';
 
-double midiToFreq(int midi) => 440.0 * math.pow(2, (midi - 69) / 12.0).toDouble();
+double midiToFreq(int midi) =>
+    440.0 * math.pow(2, (midi - 69) / 12.0).toDouble();
 
 int freqToMidi(double hz) =>
     (69 + 12 * (math.log(hz / 440.0) / math.ln2)).round();
@@ -86,7 +86,9 @@ double? detectPitch(
   var running = 0.0;
   for (var tau = minTau; tau <= maxTau; tau++) {
     running += diff[tau];
-    cmnd[tau] = running <= 1e-12 ? 1.0 : diff[tau] * (tau - minTau + 1) / running;
+    cmnd[tau] = running <= 1e-12
+        ? 1.0
+        : diff[tau] * (tau - minTau + 1) / running;
   }
 
   for (var tau = minTau; tau <= maxTau; tau++) {

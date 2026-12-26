@@ -35,16 +35,20 @@ class _SoundsScreenState extends State<SoundsScreen> {
     for (final p in packs) {
       for (final k in p.kits) {
         try {
-          _installed['${p.id}/${k.id}'] =
-              await PackStore.isInstalled(p.id, k.id);
+          _installed['${p.id}/${k.id}'] = await PackStore.isInstalled(
+            p.id,
+            k.id,
+          );
         } catch (_) {
           // No app storage here (widget tests): the catalogue still shows.
         }
       }
       for (final i in p.instruments) {
         try {
-          _installed['${p.id}/${i.id}'] =
-              await PackStore.instrumentInstalled(p.id, i.id);
+          _installed['${p.id}/${i.id}'] = await PackStore.instrumentInstalled(
+            p.id,
+            i.id,
+          );
         } catch (_) {
           // Same: storage is not available in a widget test.
         }
@@ -95,8 +99,11 @@ class _SoundsScreenState extends State<SoundsScreen> {
                       children: <Widget>[
                         Row(
                           children: <Widget>[
-                            const Icon(Icons.library_music_rounded,
-                                size: 18, color: MColors.mint),
+                            const Icon(
+                              Icons.library_music_rounded,
+                              size: 18,
+                              color: MColors.mint,
+                            ),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(_packs[i].nameAr, style: MT.title),
@@ -109,7 +116,8 @@ class _SoundsScreenState extends State<SoundsScreen> {
                           style: MT.label,
                         ),
                         const SizedBox(height: 8),
-                        for (final kit in _packs[i].kits) _kitRow(_packs[i], kit, c),
+                        for (final kit in _packs[i].kits)
+                          _kitRow(_packs[i], kit, c),
                         for (final inst in _packs[i].instruments)
                           _instrumentRow(_packs[i], inst, c),
                         if (i != _sel)
@@ -199,7 +207,10 @@ class _SoundsScreenState extends State<SoundsScreen> {
   }
 
   Widget _instrumentRow(
-      SamplePack pack, PackInstrument inst, StudioController c) {
+    SamplePack pack,
+    PackInstrument inst,
+    StudioController c,
+  ) {
     final key = '${pack.id}/${inst.id}';
     final installed = _installed[key] ?? false;
     final onBass = c.pattern.bassInstrument == key;
@@ -256,10 +267,14 @@ class _SoundsScreenState extends State<SoundsScreen> {
                   dense: true,
                   selected: onBass,
                   onTap: () async {
-                    final files =
-                        await PackStore.instrumentFiles(pack.id, inst.id);
-                    await StudioController.instance.engine
-                        .useInstrument('bass', files);
+                    final files = await PackStore.instrumentFiles(
+                      pack.id,
+                      inst.id,
+                    );
+                    await StudioController.instance.engine.useInstrument(
+                      'bass',
+                      files,
+                    );
                     c.pattern.bassInstrument = key;
                     c.notifyNow();
                   },
@@ -270,10 +285,14 @@ class _SoundsScreenState extends State<SoundsScreen> {
                   dense: true,
                   selected: onLead,
                   onTap: () async {
-                    final files =
-                        await PackStore.instrumentFiles(pack.id, inst.id);
-                    await StudioController.instance.engine
-                        .useInstrument('lead', files);
+                    final files = await PackStore.instrumentFiles(
+                      pack.id,
+                      inst.id,
+                    );
+                    await StudioController.instance.engine.useInstrument(
+                      'lead',
+                      files,
+                    );
                     c.pattern.leadInstrument = key;
                     c.notifyNow();
                   },
@@ -321,11 +340,15 @@ class _SoundsScreenState extends State<SoundsScreen> {
                 Row(
                   children: <Widget>[
                     Expanded(flex: 2, child: Text('الصوت', style: MT.label)),
-                    Expanded(flex: 5, child: Text('الملف الأصلي', style: MT.label)),
+                    Expanded(
+                      flex: 5,
+                      child: Text('الملف الأصلي', style: MT.label),
+                    ),
                     Expanded(flex: 2, child: Text('الحجم', style: MT.label)),
                     Expanded(
-                        flex: 4,
-                        child: Text('sha256 (أول ١٢)', style: MT.label)),
+                      flex: 4,
+                      child: Text('sha256 (أول ١٢)', style: MT.label),
+                    ),
                   ],
                 ),
                 const Divider(color: MColors.stroke, height: 12),
@@ -340,8 +363,10 @@ class _SoundsScreenState extends State<SoundsScreen> {
                           children: <Widget>[
                             Expanded(
                               flex: 2,
-                              child: Text(s.drumId,
-                                  style: const TextStyle(fontSize: 12)),
+                              child: Text(
+                                s.drumId,
+                                style: const TextStyle(fontSize: 12),
+                              ),
                             ),
                             Expanded(
                               flex: 5,
@@ -353,26 +378,31 @@ class _SoundsScreenState extends State<SoundsScreen> {
                                     s.name,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                        fontSize: 12, color: MColors.muted),
+                                      fontSize: 12,
+                                      color: MColors.muted,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                             Expanded(
                               flex: 2,
-                              child: Text('${(s.bytes / 1024).round()} ك',
-                                  style: MT.label),
+                              child: Text(
+                                '${(s.bytes / 1024).round()} ك',
+                                style: MT.label,
+                              ),
                             ),
                             Expanded(
                               flex: 4,
                               child: Text(
                                 s.sha256.substring(0, 12),
                                 style: const TextStyle(
-                                    fontSize: 11,
-                                    color: MColors.mint,
-                                    fontFeatures: <FontFeature>[
-                                      FontFeature.tabularFigures()
-                                    ]),
+                                  fontSize: 11,
+                                  color: MColors.mint,
+                                  fontFeatures: <FontFeature>[
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
                               ),
                             ),
                           ],
@@ -395,15 +425,17 @@ class _SoundsScreenState extends State<SoundsScreen> {
     final out = <PackSample>[];
     for (final inst in pack.instruments) {
       for (final n in inst.notes) {
-        out.add(PackSample(
-          drumId: '${inst.id} ${n.midi}',
-          variant: 0,
-          name: n.name,
-          sourcePath: n.sourcePath,
-          url: n.url,
-          sha256: n.sha256,
-          bytes: n.bytes,
-        ));
+        out.add(
+          PackSample(
+            drumId: '${inst.id} ${n.midi}',
+            variant: 0,
+            name: n.name,
+            sourcePath: n.sourcePath,
+            url: n.url,
+            sha256: n.sha256,
+            bytes: n.bytes,
+          ),
+        );
       }
     }
     return out;
@@ -431,6 +463,5 @@ class _SoundsScreenState extends State<SoundsScreen> {
     );
   }
 
-  String _mb(int bytes) =>
-      '${(bytes / (1024 * 1024)).toStringAsFixed(1)} ميجا';
+  String _mb(int bytes) => '${(bytes / (1024 * 1024)).toStringAsFixed(1)} ميجا';
 }

@@ -34,8 +34,14 @@ class Biquad {
     return freq;
   }
 
-  void _set(double nb0, double nb1, double nb2, double na0, double na1,
-      double na2) {
+  void _set(
+    double nb0,
+    double nb1,
+    double nb2,
+    double na0,
+    double na1,
+    double na2,
+  ) {
     b0 = nb0 / na0;
     b1 = nb1 / na0;
     b2 = nb2 / na0;
@@ -47,16 +53,28 @@ class Biquad {
     final w0 = 2 * math.pi * _safeFreq(freq, sampleRate) / sampleRate;
     final cosw = math.cos(w0);
     final alpha = math.sin(w0) / (2 * math.max(0.05, q));
-    _set((1 - cosw) / 2, 1 - cosw, (1 - cosw) / 2, 1 + alpha, -2 * cosw,
-        1 - alpha);
+    _set(
+      (1 - cosw) / 2,
+      1 - cosw,
+      (1 - cosw) / 2,
+      1 + alpha,
+      -2 * cosw,
+      1 - alpha,
+    );
   }
 
   void highPass(double sampleRate, double freq, double q) {
     final w0 = 2 * math.pi * _safeFreq(freq, sampleRate) / sampleRate;
     final cosw = math.cos(w0);
     final alpha = math.sin(w0) / (2 * math.max(0.05, q));
-    _set((1 + cosw) / 2, -(1 + cosw), (1 + cosw) / 2, 1 + alpha, -2 * cosw,
-        1 - alpha);
+    _set(
+      (1 + cosw) / 2,
+      -(1 + cosw),
+      (1 + cosw) / 2,
+      1 + alpha,
+      -2 * cosw,
+      1 - alpha,
+    );
   }
 
   void bandPass(double sampleRate, double freq, double q) {
@@ -104,8 +122,12 @@ void bandPass(Float32List buf, int sampleRate, double freq, double q) {
 }
 
 /// Exponential amplitude envelope multiplied over the whole buffer.
-void expEnvelope(Float32List buf, int sampleRate, double decaySeconds,
-    {double attackMs = 1.0}) {
+void expEnvelope(
+  Float32List buf,
+  int sampleRate,
+  double decaySeconds, {
+  double attackMs = 1.0,
+}) {
   final attack = math.max(1, (sampleRate * attackMs / 1000).round());
   final k = decaySeconds <= 0 ? 60.0 : 1.0 / (decaySeconds * sampleRate);
   for (var i = 0; i < buf.length; i++) {
@@ -226,7 +248,6 @@ Float32List finishSample(Float32List buf, int sampleRate, double peak) {
   return buf;
 }
 
-
 /// Playback speed for a detune in cents. 50 cents (a quarter tone) is x1.0293,
 /// which shortens a 0.5 s note by 14 ms: far inside one 16th step, so the
 /// rhythm never moves.
@@ -234,7 +255,6 @@ double centsToSpeed(double cents) {
   if (cents == 0) return 1.0;
   return math.pow(2.0, cents / 1200.0).toDouble();
 }
-
 
 /// Reverses a mono buffer: the last sample first. Used by the reverse
 /// performance effect, which plays the kit's own samples backwards instead of

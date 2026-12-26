@@ -25,28 +25,28 @@ class Note {
   });
 
   Note copy() => Note(
-        step: step,
-        midi: midi,
-        length: length,
-        velocity: velocity,
-        cents: cents,
-      );
+    step: step,
+    midi: midi,
+    length: length,
+    velocity: velocity,
+    cents: cents,
+  );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'step': step,
-        'midi': midi,
-        'length': length,
-        'velocity': velocity,
-        'cents': cents,
-      };
+    'step': step,
+    'midi': midi,
+    'length': length,
+    'velocity': velocity,
+    'cents': cents,
+  };
 
   static Note fromJson(Map<String, dynamic> j) => Note(
-        step: (j['step'] as num).toInt(),
-        midi: (j['midi'] as num).toInt(),
-        length: (j['length'] as num?)?.toInt() ?? 1,
-        velocity: (j['velocity'] as num?)?.toDouble() ?? 1.0,
-        cents: (j['cents'] as num?)?.toInt() ?? 0,
-      );
+    step: (j['step'] as num).toInt(),
+    midi: (j['midi'] as num).toInt(),
+    length: (j['length'] as num?)?.toInt() ?? 1,
+    velocity: (j['velocity'] as num?)?.toDouble() ?? 1.0,
+    cents: (j['cents'] as num?)?.toInt() ?? 0,
+  );
 }
 
 class Track {
@@ -78,37 +78,37 @@ class Track {
     List<double>? steps,
     List<Note>? notes,
     EffectChain? chain,
-  })  : steps = steps ?? <double>[],
-        notes = notes ?? <Note>[],
-        chain = chain ?? EffectChain();
+  }) : steps = steps ?? <double>[],
+       notes = notes ?? <Note>[],
+       chain = chain ?? EffectChain();
 
   bool get isDrum => kind == TrackKind.drums;
 
   Track copy() => Track(
-        id: id,
-        nameAr: nameAr,
-        kind: kind,
-        volume: volume,
-        pan: pan,
-        mute: mute,
-        solo: solo,
-        steps: List<double>.from(steps),
-        notes: notes.map((n) => n.copy()).toList(),
-        chain: chain.copy(),
-      );
+    id: id,
+    nameAr: nameAr,
+    kind: kind,
+    volume: volume,
+    pan: pan,
+    mute: mute,
+    solo: solo,
+    steps: List<double>.from(steps),
+    notes: notes.map((n) => n.copy()).toList(),
+    chain: chain.copy(),
+  );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'id': id,
-        'nameAr': nameAr,
-        'kind': kind.name,
-        'volume': volume,
-        'pan': pan,
-        'mute': mute,
-        'solo': solo,
-        'steps': steps,
-        'notes': notes.map((n) => n.toJson()).toList(),
-        'chain': chain.toJson(),
-      };
+    'id': id,
+    'nameAr': nameAr,
+    'kind': kind.name,
+    'volume': volume,
+    'pan': pan,
+    'mute': mute,
+    'solo': solo,
+    'steps': steps,
+    'notes': notes.map((n) => n.toJson()).toList(),
+    'chain': chain.toJson(),
+  };
 
   static Track fromJson(Map<String, dynamic> j) {
     final kind = TrackKind.values.firstWhere(
@@ -181,15 +181,17 @@ class Pattern {
     this.genreId,
     List<Track>? tracks,
     EffectChain? masterChain,
-  })  : tracks = tracks ?? <Track>[],
-        masterChain = masterChain ??
-            EffectChain(effects: <Effect>[Effect(type: EffectType.limiter)]);
+  }) : tracks = tracks ?? <Track>[],
+       masterChain =
+           masterChain ??
+           EffectChain(effects: <Effect>[Effect(type: EffectType.limiter)]);
 
   int get totalSteps => bars * stepsPerBar;
 
   /// 16th-note duration for the current tempo.
   Duration get stepDuration => Duration(
-      microseconds: (60000000.0 / bpm / 4.0).round().clamp(1000, 4000000));
+    microseconds: (60000000.0 / bpm / 4.0).round().clamp(1000, 4000000),
+  );
 
   double get barDuration => (60.0 / bpm) * 4.0;
 
@@ -210,7 +212,9 @@ class Pattern {
     for (final t in tracks) {
       if (t.isDrum) {
         if (t.steps.length < total) {
-          t.steps.addAll(List<double>.filled(total - t.steps.length, 0, growable: true));
+          t.steps.addAll(
+            List<double>.filled(total - t.steps.length, 0, growable: true),
+          );
         } else if (t.steps.length > total) {
           t.steps.removeRange(total, t.steps.length);
         }
@@ -221,43 +225,43 @@ class Pattern {
   }
 
   Pattern copy() => Pattern(
-        id: id,
-        name: name,
-        bpm: bpm,
-        swing: swing,
-        bars: bars,
-        stepsPerBar: stepsPerBar,
-        kitId: kitId,
-        masterGain: masterGain,
-        masterPreset: masterPreset,
-        bassInstrument: bassInstrument,
-        leadInstrument: leadInstrument,
-        moodSeed: moodSeed,
-        moodId: moodId,
-        genreId: genreId,
-        tracks: tracks.map((t) => t.copy()).toList(),
-        masterChain: masterChain.copy(),
-      );
+    id: id,
+    name: name,
+    bpm: bpm,
+    swing: swing,
+    bars: bars,
+    stepsPerBar: stepsPerBar,
+    kitId: kitId,
+    masterGain: masterGain,
+    masterPreset: masterPreset,
+    bassInstrument: bassInstrument,
+    leadInstrument: leadInstrument,
+    moodSeed: moodSeed,
+    moodId: moodId,
+    genreId: genreId,
+    tracks: tracks.map((t) => t.copy()).toList(),
+    masterChain: masterChain.copy(),
+  );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'version': 1,
-        'id': id,
-        'name': name,
-        'bpm': bpm,
-        'swing': swing,
-        'bars': bars,
-        'stepsPerBar': stepsPerBar,
-        'kitId': kitId,
-        'masterGain': masterGain,
-        'masterPreset': masterPreset,
-        'bassInstrument': bassInstrument,
-        'leadInstrument': leadInstrument,
-        'moodSeed': moodSeed,
-        'moodId': moodId,
-        'genreId': genreId,
-        'tracks': tracks.map((t) => t.toJson()).toList(),
-        'masterChain': masterChain.toJson(),
-      };
+    'version': 1,
+    'id': id,
+    'name': name,
+    'bpm': bpm,
+    'swing': swing,
+    'bars': bars,
+    'stepsPerBar': stepsPerBar,
+    'kitId': kitId,
+    'masterGain': masterGain,
+    'masterPreset': masterPreset,
+    'bassInstrument': bassInstrument,
+    'leadInstrument': leadInstrument,
+    'moodSeed': moodSeed,
+    'moodId': moodId,
+    'genreId': genreId,
+    'tracks': tracks.map((t) => t.toJson()).toList(),
+    'masterChain': masterChain.toJson(),
+  };
 
   static Pattern fromJson(Map<String, dynamic> j) {
     final p = Pattern(
@@ -297,7 +301,8 @@ class Pattern {
     for (final t in p.tracks) {
       if (t.isDrum && t.steps.length < p.totalSteps) {
         t.steps.addAll(
-            List<double>.filled(p.totalSteps - t.steps.length, 0, growable: true));
+          List<double>.filled(p.totalSteps - t.steps.length, 0, growable: true),
+        );
       }
     }
     return p;
@@ -305,12 +310,12 @@ class Pattern {
 
   static List<Track> defaultTracks(int totalSteps) {
     Track drum(String id, String name, {double volume = 0.85}) => Track(
-          id: id,
-          nameAr: name,
-          kind: TrackKind.drums,
-          volume: volume,
-          steps: List<double>.filled(totalSteps, 0, growable: true),
-        );
+      id: id,
+      nameAr: name,
+      kind: TrackKind.drums,
+      volume: volume,
+      steps: List<double>.filled(totalSteps, 0, growable: true),
+    );
     return <Track>[
       drum('kick', drumLabelAr('kick'), volume: 0.95),
       drum('snare', drumLabelAr('snare'), volume: 0.8),
@@ -394,29 +399,33 @@ class MasterPreset {
 
   static const List<MasterPreset> all = <MasterPreset>[
     MasterPreset(
-        id: 'balanced',
-        labelAr: 'متوازن',
-        thresholdDb: -3,
-        ceilingDb: -1,
-        drive: 1.0),
+      id: 'balanced',
+      labelAr: 'متوازن',
+      thresholdDb: -3,
+      ceilingDb: -1,
+      drive: 1.0,
+    ),
     MasterPreset(
-        id: 'loud',
-        labelAr: 'عالي',
-        thresholdDb: -8,
-        ceilingDb: -0.6,
-        drive: 1.25),
+      id: 'loud',
+      labelAr: 'عالي',
+      thresholdDb: -8,
+      ceilingDb: -0.6,
+      drive: 1.25,
+    ),
     MasterPreset(
-        id: 'loudest',
-        labelAr: 'أعلى حاجة',
-        thresholdDb: -12,
-        ceilingDb: -0.3,
-        drive: 1.45),
+      id: 'loudest',
+      labelAr: 'أعلى حاجة',
+      thresholdDb: -12,
+      ceilingDb: -0.3,
+      drive: 1.45,
+    ),
     MasterPreset(
-        id: 'gentle',
-        labelAr: 'هادي',
-        thresholdDb: -1,
-        ceilingDb: -1.5,
-        drive: 1.0),
+      id: 'gentle',
+      labelAr: 'هادي',
+      thresholdDb: -1,
+      ceilingDb: -1.5,
+      drive: 1.0,
+    ),
   ];
 
   static MasterPreset byId(String id) {

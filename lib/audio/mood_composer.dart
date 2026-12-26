@@ -225,8 +225,11 @@ const List<Genre> kGenres = <Genre>[
     clap: <int>[12],
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[14],
-    bpmLow: 102, bpmHigh: 114,
-    bassStyle: 'sustain', hatRoll: true, leadOctave: 1
+    bpmLow: 102,
+    bpmHigh: 114,
+    bassStyle: 'sustain',
+    hatRoll: true,
+    leadOctave: 1,
   ),
   Genre(
     id: 'drill',
@@ -237,8 +240,11 @@ const List<Genre> kGenres = <Genre>[
     clap: <int>[4, 12],
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[15],
-    bpmLow: 100, bpmHigh: 112,
-    bassStyle: 'sustain', hatRoll: true, leadOctave: 1
+    bpmLow: 100,
+    bpmHigh: 112,
+    bassStyle: 'sustain',
+    hatRoll: true,
+    leadOctave: 1,
   ),
   Genre(
     id: 'afro',
@@ -250,8 +256,10 @@ const List<Genre> kGenres = <Genre>[
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[7],
     perc: <int>[2, 5, 9, 13],
-    bpmLow: 105, bpmHigh: 113,
-    bassStyle: 'syncopated', leadOctave: 1
+    bpmLow: 105,
+    bpmHigh: 113,
+    bassStyle: 'syncopated',
+    leadOctave: 1,
   ),
   Genre(
     id: 'latin',
@@ -263,8 +271,10 @@ const List<Genre> kGenres = <Genre>[
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[15],
     perc: <int>[4, 10],
-    bpmLow: 92, bpmHigh: 102,
-    bassStyle: 'tumbao', leadOctave: 1
+    bpmLow: 92,
+    bpmHigh: 102,
+    bassStyle: 'tumbao',
+    leadOctave: 1,
   ),
   Genre(
     id: 'pop',
@@ -275,8 +285,10 @@ const List<Genre> kGenres = <Genre>[
     clap: <int>[12],
     hat: <int>[2, 6, 10, 14],
     openhat: <int>[14],
-    bpmLow: 100, bpmHigh: 118,
-    bassStyle: 'offbeat', leadOctave: 2
+    bpmLow: 100,
+    bpmHigh: 118,
+    bassStyle: 'offbeat',
+    leadOctave: 2,
   ),
   Genre(
     id: 'rock',
@@ -287,9 +299,12 @@ const List<Genre> kGenres = <Genre>[
     clap: <int>[],
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[14],
-    bpmLow: 108, bpmHigh: 128,
+    bpmLow: 108,
+    bpmHigh: 128,
     kitId: 'electro',
-    bassStyle: 'root', fill: true, leadOctave: 1
+    bassStyle: 'root',
+    fill: true,
+    leadOctave: 1,
   ),
   Genre(
     id: 'jazz',
@@ -302,9 +317,12 @@ const List<Genre> kGenres = <Genre>[
     openhat: <int>[6, 14],
     perc: <int>[2, 10],
     swing: 0.12,
-    bpmLow: 96, bpmHigh: 132,
+    bpmLow: 96,
+    bpmHigh: 132,
     kitId: 'boombap',
-    bassStyle: 'walk', fill: true, leadOctave: 2
+    bassStyle: 'walk',
+    fill: true,
+    leadOctave: 2,
   ),
   Genre(
     id: 'lofi',
@@ -316,9 +334,12 @@ const List<Genre> kGenres = <Genre>[
     hat: <int>[2, 6, 10, 14],
     openhat: <int>[7],
     swing: 0.16,
-    bpmLow: 70, bpmHigh: 84,
+    bpmLow: 70,
+    bpmHigh: 84,
     kitId: 'boombap',
-    bassStyle: 'sustain', fill: false, leadOctave: 1
+    bassStyle: 'sustain',
+    fill: false,
+    leadOctave: 1,
   ),
   Genre(
     id: 'house',
@@ -329,9 +350,12 @@ const List<Genre> kGenres = <Genre>[
     clap: <int>[4, 12],
     hat: <int>[2, 6, 10, 14],
     openhat: <int>[2, 6, 10, 14],
-    bpmLow: 121, bpmHigh: 128,
+    bpmLow: 121,
+    bpmHigh: 128,
     kitId: 'electro',
-    bassStyle: 'offbeat', hatRoll: false, leadOctave: 1
+    bassStyle: 'offbeat',
+    hatRoll: false,
+    leadOctave: 1,
   ),
   Genre(
     id: 'mahraganat',
@@ -343,9 +367,12 @@ const List<Genre> kGenres = <Genre>[
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[7, 15],
     perc: <int>[5, 13],
-    bpmLow: 104, bpmHigh: 112,
+    bpmLow: 104,
+    bpmHigh: 112,
     kitId: 'sha3bi',
-    bassStyle: 'syncopated', hatRoll: true, leadOctave: 1
+    bassStyle: 'syncopated',
+    hatRoll: true,
+    leadOctave: 1,
   ),
   Genre(
     id: 'sha3bi',
@@ -357,10 +384,13 @@ const List<Genre> kGenres = <Genre>[
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[15],
     iqa: 'baladi',
-    bpmLow: 96, bpmHigh: 108,
+    bpmLow: 96,
+    bpmHigh: 108,
     kitId: 'sha3bi',
     eastern: true,
-    bassStyle: 'sustain', fill: true, leadOctave: 1
+    bassStyle: 'sustain',
+    fill: true,
+    leadOctave: 1,
   ),
   Genre(
     id: 'oriental',
@@ -372,10 +402,13 @@ const List<Genre> kGenres = <Genre>[
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[],
     iqa: 'maqsum',
-    bpmLow: 88, bpmHigh: 104,
+    bpmLow: 88,
+    bpmHigh: 104,
     kitId: 'sha3bi',
     eastern: true,
-    bassStyle: 'sustain', fill: true, leadOctave: 1
+    bassStyle: 'sustain',
+    fill: true,
+    leadOctave: 1,
   ),
 ];
 
@@ -497,8 +530,10 @@ class MoodDecision {
 }
 
 class MoodComposer {
-  static Maqam maqamById(String id) =>
-      kMaqamat.firstWhere((Maqam m) => m.id == id, orElse: () => kMaqamat.first);
+  static Maqam maqamById(String id) => kMaqamat.firstWhere(
+    (Maqam m) => m.id == id,
+    orElse: () => kMaqamat.first,
+  );
 
   static Genre genreById(String id) =>
       kGenres.firstWhere((Genre g) => g.id == id, orElse: () => kGenres.first);
@@ -521,9 +556,13 @@ class MoodComposer {
     required int seed,
     int bars = 2,
     String? kitId,
-  }) =>
-      build(moodId: moodId, genreId: genreId, seed: seed, bars: bars, kitId: kitId)
-          .pattern;
+  }) => build(
+    moodId: moodId,
+    genreId: genreId,
+    seed: seed,
+    bars: bars,
+    kitId: kitId,
+  ).pattern;
 
   /// Same as [compose], but keeps every decision the composer made so the
   /// screen can show the numbers it used.
@@ -538,16 +577,18 @@ class MoodComposer {
     final Genre genre = genreById(genreId);
     final math.Random rng = math.Random(seed);
 
-    final Maqam maqam =
-        maqamById(mood.maqamIds[rng.nextInt(mood.maqamIds.length)]);
+    final Maqam maqam = maqamById(
+      mood.maqamIds[rng.nextInt(mood.maqamIds.length)],
+    );
     final int rootMidi = 36 + <int>[0, 2, 3, 5, 7][rng.nextInt(5)];
     // Where the mood sits on the slow-to-fast scale (0..1). The genre owns
     // the actual tempo range; the mood only picks a spot inside it.
     final double moodPos = (((mood.bpmLow + mood.bpmHigh) / 2) - 64.0) / 98.0;
-    final double bpm = (genre.bpmLow +
-            (genre.bpmHigh - genre.bpmLow) * moodPos.clamp(0.0, 1.0) +
-            (rng.nextDouble() - 0.5))
-        .clamp(genre.bpmLow, genre.bpmHigh);
+    final double bpm =
+        (genre.bpmLow +
+                (genre.bpmHigh - genre.bpmLow) * moodPos.clamp(0.0, 1.0) +
+                (rng.nextDouble() - 0.5))
+            .clamp(genre.bpmLow, genre.bpmHigh);
 
     final Pattern p = Pattern(
       id: Pattern.newId(),
@@ -618,13 +659,15 @@ class MoodComposer {
 
     void addBass(int step, double midi, int length, double velocity) {
       if (step < 0 || step >= p.totalSteps) return;
-      bass.notes.add(Note(
-        step: step,
-        midi: midi.floor(),
-        cents: ((midi - midi.floorToDouble()) * 100).round(),
-        length: length,
-        velocity: velocity,
-      ));
+      bass.notes.add(
+        Note(
+          step: step,
+          midi: midi.floor(),
+          cents: ((midi - midi.floorToDouble()) * 100).round(),
+          length: length,
+          velocity: velocity,
+        ),
+      );
     }
 
     for (var bar = 0; bar < bars; bar++) {
@@ -641,8 +684,12 @@ class MoodComposer {
         case 'walk':
           final List<int> walk = <int>[0, 2, 4, 1];
           for (var beat = 0; beat < 4; beat++) {
-            addBass(base + beat * 4, degreeToMidi(walk[(beat + bar) % 4], 0), 3,
-                0.85);
+            addBass(
+              base + beat * 4,
+              degreeToMidi(walk[(beat + bar) % 4], 0),
+              3,
+              0.85,
+            );
           }
           break;
         case 'syncopated':
@@ -679,8 +726,7 @@ class MoodComposer {
       ...tekSteps,
       if (tekSteps.length < 4) ...<int>[2, 6, 10, 14],
       if (tekSteps.length < 4) ...<int>[0, 8],
-    }.toList()
-      ..sort();
+    }.toList()..sort();
     int lastDegree = 0;
     for (var bar = 0; bar < bars; bar++) {
       for (final s in leadSteps) {
@@ -690,13 +736,15 @@ class MoodComposer {
         final int move = rng.nextInt(5) - 2; // -2..+2 degrees
         lastDegree = (lastDegree + move).clamp(0, 6);
         final double midi = degreeToMidi(lastDegree, genre.leadOctave);
-        lead.notes.add(Note(
-          step: step,
-          midi: midi.floor(),
-          cents: ((midi - midi.floorToDouble()) * 100).round(),
-          length: rng.nextBool() ? 1 : 2,
-          velocity: 0.6 + rng.nextDouble() * 0.25,
-        ));
+        lead.notes.add(
+          Note(
+            step: step,
+            midi: midi.floor(),
+            cents: ((midi - midi.floorToDouble()) * 100).round(),
+            length: rng.nextBool() ? 1 : 2,
+            velocity: 0.6 + rng.nextDouble() * 0.25,
+          ),
+        );
       }
     }
 
@@ -734,7 +782,6 @@ class MoodComposer {
       seed: seed,
     );
   }
-
 }
 
 /// A composed beat plus everything the composer decided on the way.
@@ -757,26 +804,25 @@ class MoodResult {
   final Iqa? iqa;
   final int seed;
 
-  String get maqamName => iqa == null
-      ? maqam.labelAr
-      : '${maqam.labelAr} • ${iqa!.labelAr}';
+  String get maqamName =>
+      iqa == null ? maqam.labelAr : '${maqam.labelAr} • ${iqa!.labelAr}';
 
   /// Every decision, with the number behind it.
   List<MoodDecision> get decisions => <MoodDecision>[
-        MoodDecision('المزاج', '${mood.labelAr} (${mood.labelEn})'),
-        MoodDecision('النوع', '${genre.labelAr} (${genre.labelEn})'),
-        MoodDecision('المقام', '${maqam.labelAr} (${maqam.labelEn})'),
-        MoodDecision(
-            'الإيقاع',
-            iqa == null
-                ? 'قالب ${genre.labelEn}'
-                : '${iqa!.labelAr} (${iqa!.labelEn})'),
-        MoodDecision('السرعة', '${pattern.bpm.toStringAsFixed(1)} BPM'),
-        MoodDecision('السوينج', '${(pattern.swing * 100).round()}%'),
-        MoodDecision('الجذر', '$rootMidi MIDI'),
-        MoodDecision('أرباع التون',
-            '${maqam.quarterToneCount} درجة في المقام'),
-        MoodDecision('الأطوال', '${pattern.bars} بار × ${pattern.stepsPerBar}'),
-        MoodDecision('الـseed', '$seed'),
-      ];
+    MoodDecision('المزاج', '${mood.labelAr} (${mood.labelEn})'),
+    MoodDecision('النوع', '${genre.labelAr} (${genre.labelEn})'),
+    MoodDecision('المقام', '${maqam.labelAr} (${maqam.labelEn})'),
+    MoodDecision(
+      'الإيقاع',
+      iqa == null
+          ? 'قالب ${genre.labelEn}'
+          : '${iqa!.labelAr} (${iqa!.labelEn})',
+    ),
+    MoodDecision('السرعة', '${pattern.bpm.toStringAsFixed(1)} BPM'),
+    MoodDecision('السوينج', '${(pattern.swing * 100).round()}%'),
+    MoodDecision('الجذر', '$rootMidi MIDI'),
+    MoodDecision('أرباع التون', '${maqam.quarterToneCount} درجة في المقام'),
+    MoodDecision('الأطوال', '${pattern.bars} بار × ${pattern.stepsPerBar}'),
+    MoodDecision('الـseed', '$seed'),
+  ];
 }

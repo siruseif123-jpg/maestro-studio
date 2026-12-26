@@ -42,7 +42,10 @@ WavData readWavMono(String path) {
     offset = body + size + (size.isOdd ? 1 : 0);
   }
 
-  if (dataStart == null || channels == null || sampleRate == null || bits == null) {
+  if (dataStart == null ||
+      channels == null ||
+      sampleRate == null ||
+      bits == null) {
     throw const FormatException('مش قادر أقرا هيدر الـWAV');
   }
   final available = (bytes.length - dataStart).clamp(0, dataLength ?? 0);

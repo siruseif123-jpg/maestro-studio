@@ -60,17 +60,17 @@ class MixAnalysis {
   ];
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'peakDb': peakDb,
-        'truePeakDb': truePeakDb,
-        'rmsDb': rmsDb,
-        'lufs': lufs,
-        'crestDb': crestDb,
-        'bandDb': bandDb,
-        'stereoWidth': stereoWidth,
-        'clippingSamples': clippingSamples,
-        'dcOffset': dcOffset,
-        'seconds': seconds,
-      };
+    'peakDb': peakDb,
+    'truePeakDb': truePeakDb,
+    'rmsDb': rmsDb,
+    'lufs': lufs,
+    'crestDb': crestDb,
+    'bandDb': bandDb,
+    'stereoWidth': stereoWidth,
+    'clippingSamples': clippingSamples,
+    'dcOffset': dcOffset,
+    'seconds': seconds,
+  };
 }
 
 class Analyzer {

@@ -10,9 +10,17 @@ class CreditsScreen extends StatelessWidget {
   const CreditsScreen({super.key});
 
   static const List<List<String>> _packages = <List<String>>[
-    <String>['flutter_soloud', 'MIT', 'https://pub.dev/packages/flutter_soloud'],
+    <String>[
+      'flutter_soloud',
+      'MIT',
+      'https://pub.dev/packages/flutter_soloud',
+    ],
     <String>['SoLoud engine', 'zlib/libpng', 'https://soloud-audio.com'],
-    <String>['path_provider', 'BSD-3-Clause', 'https://pub.dev/packages/path_provider'],
+    <String>[
+      'path_provider',
+      'BSD-3-Clause',
+      'https://pub.dev/packages/path_provider',
+    ],
     <String>['Flutter', 'BSD-3-Clause', 'https://flutter.dev'],
   ];
 
@@ -103,9 +111,13 @@ class CreditsScreen extends StatelessWidget {
                         children: <Widget>[
                           Text(p[0], style: const TextStyle(fontSize: 13)),
                           Text(p[1], style: MT.label),
-                          Text(p[2],
-                              style: const TextStyle(
-                                  fontSize: 10, color: MColors.muted)),
+                          Text(
+                            p[2],
+                            style: const TextStyle(
+                              fontSize: 10,
+                              color: MColors.muted,
+                            ),
+                          ),
                         ],
                       ),
                     );

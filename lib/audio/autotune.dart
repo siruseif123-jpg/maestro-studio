@@ -54,12 +54,14 @@ TuneResult autotune(
 
   final frames = <double?>[];
   for (var start = 0; start + frameSize <= n; start += hop) {
-    frames.add(detectPitch(
-      Float32List.sublistView(input, start, start + frameSize),
-      sampleRate: sampleRate,
-      minHz: minHz,
-      maxHz: maxHz,
-    ));
+    frames.add(
+      detectPitch(
+        Float32List.sublistView(input, start, start + frameSize),
+        sampleRate: sampleRate,
+        minHz: minHz,
+        maxHz: maxHz,
+      ),
+    );
   }
 
   // Group consecutive voiced frames into segments.
@@ -93,10 +95,10 @@ TuneResult autotune(
 
     final targetMidi = snapToScale(hz, rootMidi, scale);
     final targetHz = midiToFreq(targetMidi);
-    final cents = centsBetween(targetHz, hz).clamp(
-      -maxShiftSemitones * 100,
-      maxShiftSemitones * 100,
-    );
+    final cents = centsBetween(
+      targetHz,
+      hz,
+    ).clamp(-maxShiftSemitones * 100, maxShiftSemitones * 100);
     final ratio = math.pow(2, (cents * strength) / 1200).toDouble();
 
     final segLen = to - from;
@@ -132,7 +134,9 @@ TuneResult autotune(
 
   final track = pitchTrack(input, sampleRate: sampleRate, hop: hop);
   final median = medianPitch(track) ?? 0;
-  final targetMidi = median > 0 ? snapToScale(median, rootMidi, scale) : rootMidi;
+  final targetMidi = median > 0
+      ? snapToScale(median, rootMidi, scale)
+      : rootMidi;
   final targetHz = midiToFreq(targetMidi);
 
   return TuneResult(

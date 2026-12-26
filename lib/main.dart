@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'state/shell.dart';
 import 'state/recorder_controller.dart';
 import 'state/studio_controller.dart';
 import 'state/tutorial_controller.dart';
@@ -90,6 +91,7 @@ class _RootShellState extends State<RootShell> {
   void initState() {
     super.initState();
     _tutorial.addListener(_onTutorial);
+    kTabRequest.addListener(_onTabRequest);
     StudioController.instance.addListener(_maybeStartTour);
     _tutorial.load().then((_) => _maybeStartTour());
   }
@@ -97,6 +99,7 @@ class _RootShellState extends State<RootShell> {
   @override
   void dispose() {
     _tutorial.removeListener(_onTutorial);
+    kTabRequest.removeListener(_onTabRequest);
     StudioController.instance.removeListener(_maybeStartTour);
     super.dispose();
   }
@@ -112,6 +115,15 @@ class _RootShellState extends State<RootShell> {
         _tutorial.start();
       }
     });
+  }
+
+  /// «سجّل» من الاستوديو بينقّل على تاب التسجيل.
+  void _onTabRequest() {
+    final int t = kTabRequest.value;
+    if (t < 0 || !mounted) return;
+    if (t != _tab) setState(() => _tab = t);
+    // نرجّعه لصفر عشان نفس الزرار يشتغل تاني بعد ما المستخدم يتنقل لغيره.
+    kTabRequest.value = -1;
   }
 
   void _onTutorial() {
@@ -252,8 +264,11 @@ class _NavRail extends StatelessWidget {
                 colors: <Color>[MColors.accent, MColors.mint],
               ),
             ),
-            child: const Icon(Icons.graphic_eq_rounded,
-                color: Colors.white, size: 22),
+            child: const Icon(
+              Icons.graphic_eq_rounded,
+              color: Colors.white,
+              size: 22,
+            ),
           ),
           const SizedBox(height: 10),
           Expanded(
@@ -273,9 +288,11 @@ class _NavRail extends StatelessWidget {
                         onTap: () => onSelect(i),
                         child: SizedBox(
                           height: 44,
-                          child: Icon(icons[i],
-                              color: active ? Colors.white : MColors.muted,
-                              size: 22),
+                          child: Icon(
+                            icons[i],
+                            color: active ? Colors.white : MColors.muted,
+                            size: 22,
+                          ),
                         ),
                       ),
                     ),
@@ -343,8 +360,7 @@ class _BootOverlayState extends State<_BootOverlay> {
                     ),
                   ),
                 if (!failed) const SizedBox(height: 16),
-                Text(c.bootLabel,
-                    style: MT.title, textAlign: TextAlign.center),
+                Text(c.bootLabel, style: MT.title, textAlign: TextAlign.center),
                 if (!failed) ...<Widget>[
                   const SizedBox(height: 4),
                   Text('$seconds ثانية', style: MT.mono),
@@ -367,9 +383,10 @@ class _BootOverlayState extends State<_BootOverlay> {
                 ],
                 const SizedBox(height: 10),
                 const Text(
-                    'مفيش أي تنزيل أوتوماتيك — التنزيل بقرارك من شاشة الأصوات',
-                    style: MT.label,
-                    textAlign: TextAlign.center),
+                  'مفيش أي تنزيل أوتوماتيك — التنزيل بقرارك من شاشة الأصوات',
+                  style: MT.label,
+                  textAlign: TextAlign.center,
+                ),
               ],
             ),
           ),

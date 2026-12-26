@@ -22,41 +22,48 @@ class PadsScreen extends StatelessWidget {
             children: <Widget>[
               const SectionTitle('درم بادز'),
               const SizedBox(height: 6),
-              Row(
-                children: <Widget>[
-                  const Text('مؤثرات أداء', style: MT.label),
-                  const SizedBox(width: 8),
-                  MChip(
-                    label: 'تايب ستوب',
-                    dense: true,
-                    selected: false,
-                    color: MColors.amber,
-                    onTap: () => c.engine.tapeStop(),
-                  ),
-                  const SizedBox(width: 4),
-                  MChip(
-                    label: 'ستاتر',
-                    dense: true,
-                    selected: false,
-                    color: MColors.accent,
-                    onTap: () => c.engine.stutter(
-                      repeats: 4,
-                      stepMs:
-                          c.pattern.stepDuration.inMilliseconds.clamp(60, 400),
+              // مؤثرات الأداء بتتسكرول أفقي على العرض الضيق بدل ما تطفح.
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    const Text('مؤثرات أداء', style: MT.label),
+                    const SizedBox(width: 8),
+                    MChip(
+                      label: 'تايب ستوب',
+                      dense: true,
+                      selected: false,
+                      color: MColors.amber,
+                      onTap: () => c.engine.tapeStop(),
                     ),
-                  ),
-                  const SizedBox(width: 4),
-                  MChip(
-                    label: 'ريفيرس',
-                    dense: true,
-                    selected: c.engine.reverseMode,
-                    onTap: () {
-                      c.engine.reverseMode = !c.engine.reverseMode;
-                      HapticFeedback.selectionClick();
-                      c.notifyNow();
-                    },
-                  ),
-                ],
+                    const SizedBox(width: 4),
+                    MChip(
+                      label: 'ستاتر',
+                      dense: true,
+                      selected: false,
+                      color: MColors.accent,
+                      onTap: () => c.engine.stutter(
+                        repeats: 4,
+                        stepMs: c.pattern.stepDuration.inMilliseconds.clamp(
+                          60,
+                          400,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    MChip(
+                      label: 'ريفيرس',
+                      dense: true,
+                      selected: c.engine.reverseMode,
+                      onTap: () {
+                        c.engine.reverseMode = !c.engine.reverseMode;
+                        HapticFeedback.selectionClick();
+                        c.notifyNow();
+                      },
+                    ),
+                  ],
+                ),
               ),
               Expanded(
                 child: Column(
@@ -67,14 +74,17 @@ class PadsScreen extends StatelessWidget {
                           padding: EdgeInsets.only(bottom: row == 0 ? 8 : 0),
                           child: Row(
                             children: <Widget>[
-                              for (final id in drumSoundIds.skip(row * 4).take(4))
+                              for (final id
+                                  in drumSoundIds.skip(row * 4).take(4))
                                 Expanded(
                                   child: Padding(
                                     padding: EdgeInsets.only(
-                                        left: id == drumSoundIds.first ||
-                                                id == drumSoundIds[4]
-                                            ? 0
-                                            : 8),
+                                      left:
+                                          id == drumSoundIds.first ||
+                                              id == drumSoundIds[4]
+                                          ? 0
+                                          : 8,
+                                    ),
                                     child: _BigPad(
                                       label: drumLabelAr(id),
                                       sub: id,
@@ -103,16 +113,19 @@ class PadsScreen extends StatelessWidget {
             children: <Widget>[
               const SectionTitle('كيبورد (الباس والليد)'),
               const SizedBox(height: 8),
-              Expanded(child: _Keyboard(voice: 'bass', label: 'باس')),
+              Expanded(
+                child: _Keyboard(voice: 'bass', label: 'باس'),
+              ),
               const SizedBox(height: 8),
-              Expanded(child: _Keyboard(voice: 'lead', label: 'ليد')),
+              Expanded(
+                child: _Keyboard(voice: 'lead', label: 'ليد'),
+              ),
             ],
           ),
         ),
       ],
     );
   }
-
 }
 
 class _BigPad extends StatefulWidget {
@@ -162,18 +175,22 @@ class _BigPadState extends State<_BigPad> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Text(widget.label,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: _down ? Colors.black : MColors.text,
-                )),
+            Text(
+              widget.label,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: _down ? Colors.black : MColors.text,
+              ),
+            ),
             const SizedBox(height: 2),
-            Text(widget.sub,
-                style: TextStyle(
-                  fontSize: 10,
-                  color: _down ? Colors.black54 : MColors.muted,
-                )),
+            Text(
+              widget.sub,
+              style: TextStyle(
+                fontSize: 10,
+                color: _down ? Colors.black54 : MColors.muted,
+              ),
+            ),
           ],
         ),
       ),
@@ -188,7 +205,19 @@ class _Keyboard extends StatelessWidget {
   final String label;
 
   static const List<int> _midis = <int>[
-    24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
   ];
 
   @override
@@ -216,7 +245,9 @@ class _Keyboard extends StatelessWidget {
                   },
                   child: Container(
                     decoration: BoxDecoration(
-                      color: m % 12 == 0 ? MColors.accentSoft : MColors.panelAlt,
+                      color: m % 12 == 0
+                          ? MColors.accentSoft
+                          : MColors.panelAlt,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: MColors.stroke),
                     ),
@@ -237,7 +268,18 @@ class _Keyboard extends StatelessWidget {
 
   String _noteName(int midi) {
     const names = <String>[
-      'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'
+      'C',
+      'C#',
+      'D',
+      'D#',
+      'E',
+      'F',
+      'F#',
+      'G',
+      'G#',
+      'A',
+      'A#',
+      'B',
     ];
     return '${names[midi % 12]}${(midi ~/ 12) - 1}';
   }

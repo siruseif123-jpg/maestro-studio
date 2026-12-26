@@ -97,9 +97,9 @@ class RecorderController extends ChangeNotifier {
     if (playBeat) {
       scheduler.start(pattern);
     }
-    _ampSub = rec
-        .onAmplitudeChanged(const Duration(milliseconds: 120))
-        .listen((Amplitude a) {
+    _ampSub = rec.onAmplitudeChanged(const Duration(milliseconds: 120)).listen((
+      Amplitude a,
+    ) {
       // dBFS (-60..0) mapped to a 0..1 meter.
       level = ((a.current + 60) / 60).clamp(0.0, 1.0).toDouble();
       history.add(level);

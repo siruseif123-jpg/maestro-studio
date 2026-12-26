@@ -87,24 +87,33 @@ class StudioController extends ChangeNotifier {
     bootStartedAt = DateTime.now().millisecondsSinceEpoch;
     notifyListeners();
     try {
-      await _bootStep('بنشغّل محرك الصوت…', engine.init,
-          const Duration(seconds: 30));
+      await _bootStep(
+        'بنشغّل محرك الصوت…',
+        engine.init,
+        const Duration(seconds: 30),
+      );
       engineReady = true;
 
       await _bootStep('بنقرا المشروع…', () async {
         pattern = await ProjectStore.ensureStarter();
       }, const Duration(seconds: 8));
 
-      await _bootStep('بنجهّز أصوات الكيت…', () => engine.useKit(pattern.kitId),
-          const Duration(seconds: 25));
+      await _bootStep(
+        'بنجهّز أصوات الكيت…',
+        () => engine.useKit(pattern.kitId),
+        const Duration(seconds: 25),
+      );
 
       await _bootStep(
-          'بنحمّل الآلات…',
-          () => _loadProjectInstruments(pattern),
-          const Duration(seconds: 12));
+        'بنحمّل الآلات…',
+        () => _loadProjectInstruments(pattern),
+        const Duration(seconds: 12),
+      );
 
       engine.applyMaster(
-          MasterPreset.byId(pattern.masterPreset), pattern.masterGain);
+        MasterPreset.byId(pattern.masterPreset),
+        pattern.masterGain,
+      );
 
       await _bootStep('بنقرا المشاريع…', () async {
         projects = await ProjectStore.list();
@@ -136,7 +145,10 @@ class StudioController extends ChangeNotifier {
   }
 
   Future<void> _bootStep(
-      String label, Future<void> Function() run, Duration limit) async {
+    String label,
+    Future<void> Function() run,
+    Duration limit,
+  ) async {
     bootStep = label;
     bootLabel = label;
     notifyListeners();
@@ -198,7 +210,10 @@ class StudioController extends ChangeNotifier {
     notifyListeners();
     await ProjectStore.save(pattern);
     await engine.useKit(pattern.kitId);
-    engine.applyMaster(MasterPreset.byId(pattern.masterPreset), pattern.masterGain);
+    engine.applyMaster(
+      MasterPreset.byId(pattern.masterPreset),
+      pattern.masterGain,
+    );
     for (final t in pattern.tracks) {
       engine.applyTrackChain(t.id, t.chain);
     }
@@ -317,7 +332,10 @@ class StudioController extends ChangeNotifier {
     notifyListeners();
     await ProjectStore.save(pattern);
     await engine.useKit(pattern.kitId);
-    engine.applyMaster(MasterPreset.byId(pattern.masterPreset), pattern.masterGain);
+    engine.applyMaster(
+      MasterPreset.byId(pattern.masterPreset),
+      pattern.masterGain,
+    );
     for (final t in pattern.tracks) {
       engine.applyTrackChain(t.id, t.chain);
     }
@@ -364,7 +382,10 @@ class StudioController extends ChangeNotifier {
 
   void setMasterGain(double v) {
     pattern.masterGain = clampGain(v);
-    engine.applyMaster(MasterPreset.byId(pattern.masterPreset), pattern.masterGain);
+    engine.applyMaster(
+      MasterPreset.byId(pattern.masterPreset),
+      pattern.masterGain,
+    );
     _touch();
   }
 
@@ -411,7 +432,9 @@ class StudioController extends ChangeNotifier {
           notifyListeners();
         },
       );
-      final bytes = pack.samplesFor(kit).fold<int>(0, (int a, PackSample s) => a + s.bytes);
+      final bytes = pack
+          .samplesFor(kit)
+          .fold<int>(0, (int a, PackSample s) => a + s.bytes);
       await PackStore.markInstalled(pack.id, kit.id, bytes, kit.voiceKit);
       KitLibrary.extraLabels[kit.id] = kit.labelAr;
       packNotice = 'اتنزّل ${files.length} صوت واتأكد من الـsha256';
@@ -495,7 +518,9 @@ class StudioController extends ChangeNotifier {
   void addNote(String trackId, int step, int midi) {
     final t = pattern.trackById(trackId);
     if (t == null || t.isDrum) return;
-    final existing = t.notes.indexWhere((n) => n.step == step && n.midi == midi);
+    final existing = t.notes.indexWhere(
+      (n) => n.step == step && n.midi == midi,
+    );
     if (existing >= 0) {
       t.notes.removeAt(existing);
     } else {
@@ -539,14 +564,23 @@ class StudioController extends ChangeNotifier {
   /// Live pad / keyboard hit, straight to the engine with no scheduler delay.
   void padHit(String soundId, {double velocity = 1.0}) {
     final t = pattern.trackById(soundId);
-    engine.playDrum(soundId,
-        velocity: velocity, volume: t?.volume ?? 0.9, pan: t?.pan ?? 0);
+    engine.playDrum(
+      soundId,
+      velocity: velocity,
+      volume: t?.volume ?? 0.9,
+      pan: t?.pan ?? 0,
+    );
   }
 
   void noteHit(String voice, int midi, {double velocity = 1.0}) {
     final t = pattern.trackById(voice);
-    engine.playNote(voice, midi,
-        velocity: velocity, volume: t?.volume ?? 0.8, pan: t?.pan ?? 0);
+    engine.playNote(
+      voice,
+      midi,
+      velocity: velocity,
+      volume: t?.volume ?? 0.8,
+      pan: t?.pan ?? 0,
+    );
   }
 
   // ---------------------------------------------------------------- projects
@@ -630,7 +664,10 @@ class StudioController extends ChangeNotifier {
     if (gain != null) pattern.masterGain = clampGain(gain);
     lastDecisions = decisions;
     engine.applyMasterChain(chain);
-    engine.applyMaster(MasterPreset.byId(pattern.masterPreset), pattern.masterGain);
+    engine.applyMaster(
+      MasterPreset.byId(pattern.masterPreset),
+      pattern.masterGain,
+    );
     notice = 'اتطبق الميكس والماستر المناسبين على الماستر';
     _touch();
   }
@@ -643,13 +680,15 @@ class StudioController extends ChangeNotifier {
     final lufsGap = -14.0 - a.lufs;
     final gainDb = lufsGap.clamp(-8.0, 6.0);
     final gain = (p.masterGain * dbToGain(gainDb)).clamp(0.05, 1.2);
-    out.add(AutoDecision(
-      title: 'مستوى الصوت',
-      reason:
-          'LUFS = ${a.lufs.toStringAsFixed(1)} • الهدف -14، فالتعديل ${gainDb.toStringAsFixed(1)} dB',
-      detail: 'الماستر جين هيبقى ${(gain * 100).round()}%',
-      suggestedGain: gain,
-    ));
+    out.add(
+      AutoDecision(
+        title: 'مستوى الصوت',
+        reason:
+            'LUFS = ${a.lufs.toStringAsFixed(1)} • الهدف -14، فالتعديل ${gainDb.toStringAsFixed(1)} dB',
+        detail: 'الماستر جين هيبقى ${(gain * 100).round()}%',
+        suggestedGain: gain,
+      ),
+    );
 
     // 2. Peaks and clipping.
     if (a.clips || a.truePeakDb > -1.0) {
@@ -657,24 +696,28 @@ class StudioController extends ChangeNotifier {
       lim.set('threshold', a.truePeakDb > 0 ? -6 : -3);
       lim.set('ceiling', -1);
       lim.set('release', 70);
-      out.add(AutoDecision(
-        title: 'ليميتر',
-        reason:
-            'true peak = ${a.truePeakDb.toStringAsFixed(1)} dBFS • clipping samples = ${a.clippingSamples}',
-        detail: 'عتبة -3 dB وسقف -1 dB عشان مفيش قص',
-        effect: lim,
-      ));
+      out.add(
+        AutoDecision(
+          title: 'ليميتر',
+          reason:
+              'true peak = ${a.truePeakDb.toStringAsFixed(1)} dBFS • clipping samples = ${a.clippingSamples}',
+          detail: 'عتبة -3 dB وسقف -1 dB عشان مفيش قص',
+          effect: lim,
+        ),
+      );
     } else {
       final lim = Effect(type: EffectType.limiter);
       lim.set('threshold', -2);
       lim.set('ceiling', -1);
-      out.add(AutoDecision(
-        title: 'ليميتر',
-        reason:
-            'true peak = ${a.truePeakDb.toStringAsFixed(1)} dBFS (آمن) — الليميتر سايب كحماية',
-        detail: 'عتبة -2 dB وسقف -1 dB',
-        effect: lim,
-      ));
+      out.add(
+        AutoDecision(
+          title: 'ليميتر',
+          reason:
+              'true peak = ${a.truePeakDb.toStringAsFixed(1)} dBFS (آمن) — الليميتر سايب كحماية',
+          detail: 'عتبة -2 dB وسقف -1 dB',
+          effect: lim,
+        ),
+      );
     }
 
     // 3. Low end balance against the mids.
@@ -684,23 +727,27 @@ class StudioController extends ChangeNotifier {
     if (lowGap > 6) {
       final eq = Effect(type: EffectType.eq);
       eq.set('low', -3);
-      out.add(AutoDecision(
-        title: 'إيكولايزر — لو',
-        reason:
-            'الباس ${low.toStringAsFixed(1)} dB أعلى من الميد ${mid.toStringAsFixed(1)} dB بفرق ${lowGap.toStringAsFixed(1)} dB',
-        detail: 'قص -3 dB على اللو',
-        effect: eq,
-      ));
+      out.add(
+        AutoDecision(
+          title: 'إيكولايزر — لو',
+          reason:
+              'الباس ${low.toStringAsFixed(1)} dB أعلى من الميد ${mid.toStringAsFixed(1)} dB بفرق ${lowGap.toStringAsFixed(1)} dB',
+          detail: 'قص -3 dB على اللو',
+          effect: eq,
+        ),
+      );
     } else if (lowGap < -8) {
       final eq = Effect(type: EffectType.eq);
       eq.set('low', 2);
-      out.add(AutoDecision(
-        title: 'إيكولايزر — لو',
-        reason:
-            'الباس ${low.toStringAsFixed(1)} dB أضعف من الميد ${mid.toStringAsFixed(1)} dB',
-        detail: 'رفع +2 dB على اللو',
-        effect: eq,
-      ));
+      out.add(
+        AutoDecision(
+          title: 'إيكولايزر — لو',
+          reason:
+              'الباس ${low.toStringAsFixed(1)} dB أضعف من الميد ${mid.toStringAsFixed(1)} dB',
+          detail: 'رفع +2 dB على اللو',
+          effect: eq,
+        ),
+      );
     }
 
     // 4. Brightness.
@@ -708,12 +755,14 @@ class StudioController extends ChangeNotifier {
     if (air < -48) {
       final eq = Effect(type: EffectType.eq);
       eq.set('high', 3);
-      out.add(AutoDecision(
-        title: 'إيكولايزر — هاي',
-        reason: 'نطاق الإير = ${air.toStringAsFixed(1)} dB (داكن)',
-        detail: 'رفع +3 dB على الهاي',
-        effect: eq,
-      ));
+      out.add(
+        AutoDecision(
+          title: 'إيكولايزر — هاي',
+          reason: 'نطاق الإير = ${air.toStringAsFixed(1)} dB (داكن)',
+          detail: 'رفع +3 dB على الهاي',
+          effect: eq,
+        ),
+      );
     }
 
     // 5. Dynamics: too flat or too spiky.
@@ -721,36 +770,44 @@ class StudioController extends ChangeNotifier {
       final comp = Effect(type: EffectType.compressor);
       comp.set('threshold', -10);
       comp.set('ratio', 2);
-      out.add(AutoDecision(
-        title: 'كومبريسر',
-        reason: 'crest factor = ${a.crestDb.toStringAsFixed(1)} dB (مضغوط)',
-        detail: 'كومبريشن خفيف 2:1 بدل الضغط الزيادة',
-        effect: comp,
-      ));
+      out.add(
+        AutoDecision(
+          title: 'كومبريسر',
+          reason: 'crest factor = ${a.crestDb.toStringAsFixed(1)} dB (مضغوط)',
+          detail: 'كومبريشن خفيف 2:1 بدل الضغط الزيادة',
+          effect: comp,
+        ),
+      );
     } else if (a.crestDb > 18) {
       final comp = Effect(type: EffectType.compressor);
       comp.set('threshold', -14);
       comp.set('ratio', 3);
       comp.set('attack', 6);
       comp.set('release', 140);
-      out.add(AutoDecision(
-        title: 'كومبريسر',
-        reason: 'crest factor = ${a.crestDb.toStringAsFixed(1)} dB (فيه قفزات)',
-        detail: 'كومبريشن 3:1 يلم القفزات',
-        effect: comp,
-      ));
+      out.add(
+        AutoDecision(
+          title: 'كومبريسر',
+          reason:
+              'crest factor = ${a.crestDb.toStringAsFixed(1)} dB (فيه قفزات)',
+          detail: 'كومبريشن 3:1 يلم القفزات',
+          effect: comp,
+        ),
+      );
     }
 
     // 6. Stereo width.
     if (a.stereoWidth < 0.05) {
       final ch = Effect(type: EffectType.chorus);
       ch.set('wet', 0.2);
-      out.add(AutoDecision(
-        title: 'كورس',
-        reason: 'العرض الستيريو = ${a.stereoWidth.toStringAsFixed(2)} (مونو تقريبًا)',
-        detail: 'كورس خفيف يفتح الصوت',
-        effect: ch,
-      ));
+      out.add(
+        AutoDecision(
+          title: 'كورس',
+          reason:
+              'العرض الستيريو = ${a.stereoWidth.toStringAsFixed(2)} (مونو تقريبًا)',
+          detail: 'كورس خفيف يفتح الصوت',
+          effect: ch,
+        ),
+      );
     }
 
     return out;
@@ -804,7 +861,10 @@ class StudioController extends ChangeNotifier {
   }
 
   void applyBuiltInPreset(
-      String targetId, int index, Map<String, double> preset) {
+    String targetId,
+    int index,
+    Map<String, double> preset,
+  ) {
     final chain = chainFor(targetId);
     if (index < 0 || index >= chain.effects.length) return;
     preset.forEach((String k, double v) => chain.effects[index].set(k, v));
@@ -815,7 +875,8 @@ class StudioController extends ChangeNotifier {
     final clean = name.trim();
     if (clean.isEmpty) return;
     await PresetStore.save(
-        ChainPreset(name: clean, chain: chainFor(targetId).copy()));
+      ChainPreset(name: clean, chain: chainFor(targetId).copy()),
+    );
     chainPresets = await PresetStore.list();
     notice = 'اتحفظت السلسلة باسم "$clean"';
     notifyListeners();
@@ -876,7 +937,10 @@ class StudioController extends ChangeNotifier {
 
   /// Exports the mix twice: the WAV master, plus an M4A made from it with
   /// Android's own AAC encoder.
-  Future<void> exportM4a({int repeats = 2, int bitRate = M4aExporter.defaultBitRate}) async {
+  Future<void> exportM4a({
+    int repeats = 2,
+    int bitRate = M4aExporter.defaultBitRate,
+  }) async {
     if (exporting) return;
     exporting = true;
     exportProgress = 0;

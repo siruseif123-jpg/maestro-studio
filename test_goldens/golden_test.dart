@@ -38,10 +38,7 @@ Widget _wrap(Widget child) {
     home: Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        body: SafeArea(
-          minimum: const EdgeInsets.all(6),
-          child: child,
-        ),
+        body: SafeArea(minimum: const EdgeInsets.all(6), child: child),
       ),
     ),
   );
@@ -53,16 +50,20 @@ void main() {
     await _loadFonts();
   });
 
+  // مقاس موبايل يوسف بالظبط: ٢٤٠٠×١٠٨٠ بكسل على dpr ٣ = ٨٠٠×٣٦٠dp.
+  // الجولدنز كانت بتترسم على ١٢٠٠×٥٤٠dp فالباجز دي مكانت بتبان.
   Future<void> shot(WidgetTester tester, Widget screen, String name) async {
     tester.view.physicalSize = const Size(2400, 1080);
-    tester.view.devicePixelRatio = 2.0;
+    tester.view.devicePixelRatio = 3.0;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     StudioController.instance.booting = false;
     await tester.pumpWidget(_wrap(screen));
     await tester.pump(const Duration(milliseconds: 250));
     await expectLater(
-        find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/$name.png'),
+    );
   }
 
   testWidgets('tour step over the studio', (WidgetTester t) async {

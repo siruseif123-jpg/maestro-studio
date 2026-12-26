@@ -7,8 +7,11 @@ void main() {
     for (final EffectType type in EffectType.values) {
       final meta = EffectMeta.byType(type);
       expect(meta.params, isNotEmpty, reason: '$type has no params');
-      expect(EffectPresets.forType(type), isNotEmpty,
-          reason: '$type has no presets');
+      expect(
+        EffectPresets.forType(type),
+        isNotEmpty,
+        reason: '$type has no presets',
+      );
       final e = Effect(type: type);
       for (final ParamSpec p in meta.params) {
         final v = e.param(p.key);
@@ -24,12 +27,17 @@ void main() {
       final meta = EffectMeta.byType(type);
       final presets = EffectPresets.forType(type);
       expect(presets.length, greaterThanOrEqualTo(2), reason: '$type');
-      for (final MapEntry<String, Map<String, double>> entry in presets.entries) {
+      for (final MapEntry<String, Map<String, double>> entry
+          in presets.entries) {
         for (final MapEntry<String, double> kv in entry.value.entries) {
-          final ParamSpec spec =
-              meta.params.firstWhere((ParamSpec p) => p.key == kv.key);
-          expect(kv.value, inInclusiveRange(spec.min, spec.max),
-              reason: '$type/${entry.key}/${kv.key}');
+          final ParamSpec spec = meta.params.firstWhere(
+            (ParamSpec p) => p.key == kv.key,
+          );
+          expect(
+            kv.value,
+            inInclusiveRange(spec.min, spec.max),
+            reason: '$type/${entry.key}/${kv.key}',
+          );
         }
       }
     }
@@ -91,11 +99,15 @@ void main() {
     p.trackById('kick')!.chain.effects.first.set('amount', 0.5);
     p.masterChain.add(EffectType.eq);
     final back = Pattern.fromJson(p.toJson());
-    expect(back.trackById('kick')!.chain.effects.single.type,
-        EffectType.saturation);
+    expect(
+      back.trackById('kick')!.chain.effects.single.type,
+      EffectType.saturation,
+    );
     expect(back.trackById('kick')!.chain.effects.single.param('amount'), 0.5);
-    expect(back.masterChain.effects.any((Effect e) => e.type == EffectType.eq),
-        isTrue);
+    expect(
+      back.masterChain.effects.any((Effect e) => e.type == EffectType.eq),
+      isTrue,
+    );
   });
 
   test('the default master chain always ends with a limiter', () {

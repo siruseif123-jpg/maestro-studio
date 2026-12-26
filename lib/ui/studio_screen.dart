@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../audio/kit_synth.dart';
 import '../model/drum_labels.dart';
 import '../model/pattern.dart';
+import '../state/shell.dart';
 import '../state/studio_controller.dart';
 import 'mood_sheet.dart';
 import 'theme.dart';
@@ -15,14 +16,23 @@ class StudioScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: const <Widget>[
-        _TransportBar(),
-        SizedBox(height: 6),
-        Expanded(child: _Sequencer()),
-        SizedBox(height: 6),
-        SizedBox(height: 104, child: _PadStrip()),
-      ],
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) {
+        // على موبايل ٣٦٠dp ارتفاع، البادز ١٠٤dp كانت بتاكل مساحة السيكوينسر
+        // فالصفوف تبقى أضيق من كلامها ويتراكب. البادز بتصغر مع الشاشة القصيرة.
+        final double padsH = (box.maxHeight * 0.20)
+            .clamp(64.0, 104.0)
+            .toDouble();
+        return Column(
+          children: <Widget>[
+            const _TransportBar(),
+            const SizedBox(height: 6),
+            const Expanded(child: _Sequencer()),
+            const SizedBox(height: 6),
+            SizedBox(height: padsH, child: const _PadStrip()),
+          ],
+        );
+      },
     );
   }
 }
@@ -45,52 +55,14 @@ class _TransportBar extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 Text(p.name, style: MT.title),
-                Text('كيت ${KitLibrary.labelFor(p.kitId)}',
-                    style: MT.label),
+                Text('كيت ${KitLibrary.labelFor(p.kitId)}', style: MT.label),
               ],
             ),
-          ),
-          const SizedBox(width: 14),
-          _bpmControl(c),
-          const SizedBox(width: 12),
-          SizedBox(
-            width: 130,
-            child: Row(
-              children: <Widget>[
-                const Text('سوينج', style: MT.label),
-                Expanded(
-                  child: Slider(
-                    value: p.swing,
-                    max: 0.6,
-                    onChanged: c.setSwing,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 6),
-          _barsControl(c),
-          const SizedBox(width: 6),
-          _stepsControl(c),
-          const Spacer(),
-          _kitButton(context, c),
-          const SizedBox(width: 6),
-          MChip(
-            label: 'تراجع',
-            dense: true,
-            selected: false,
-            color: c.canUndo ? MColors.amber : MColors.stroke,
-            onTap: c.canUndo ? c.undo : () {},
-          ),
-          const SizedBox(width: 6),
-          MChip(
-            label: 'مزاج',
-            dense: true,
-            selected: false,
-            color: MColors.mint,
-            onTap: () => showMoodSheet(context),
           ),
           const SizedBox(width: 10),
+          // شغّل + سجّل ثابتين على الشمال، والباقي بيتسكرول أفقي لو الشاشة
+          // أضيق من إنها تشيله — قبل كده كان الصف بيطلع بره الشاشة تحت شريط
+          // التنقل فزرار «+» نفسه مكانش بيتلمس.
           MIconButton(
             icon: c.playing ? Icons.stop_rounded : Icons.play_arrow_rounded,
             active: c.playing,
@@ -98,9 +70,98 @@ class _TransportBar extends StatelessWidget {
             tooltip: c.playing ? 'وقف' : 'شغّل',
             onTap: c.togglePlay,
           ),
-          const SizedBox(width: 10),
-          SizedBox(height: 40, child: LevelMeter(value: c.engine.approximateVolume)),
+          const SizedBox(width: 8),
+          _recordButton(),
+          const SizedBox(width: 8),
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  _bpmControl(c),
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    width: 130,
+                    child: Row(
+                      children: <Widget>[
+                        const Text('سوينج', style: MT.label),
+                        Expanded(
+                          child: Slider(
+                            value: p.swing,
+                            max: 0.6,
+                            onChanged: c.setSwing,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  _barsControl(c),
+                  const SizedBox(width: 6),
+                  _stepsControl(c),
+                  const SizedBox(width: 10),
+                  _kitButton(context, c),
+                  const SizedBox(width: 6),
+                  MChip(
+                    label: 'تراجع',
+                    dense: true,
+                    selected: false,
+                    color: c.canUndo ? MColors.amber : MColors.stroke,
+                    onTap: c.canUndo ? c.undo : () {},
+                  ),
+                  const SizedBox(width: 6),
+                  MChip(
+                    label: 'مزاج',
+                    dense: true,
+                    selected: false,
+                    color: MColors.mint,
+                    onTap: () => showMoodSheet(context),
+                  ),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    height: 40,
+                    child: LevelMeter(value: c.engine.approximateVolume),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
+      ),
+    );
+  }
+
+  /// التسجيل كان مخبّي في تاب في شريط التنقل، ويوسف قال إنه مش عارف يسجل.
+  /// الزرار ده على الشاشة الأولى دايماً.
+  Widget _recordButton() {
+    return GestureDetector(
+      onTap: () => goToTab(6),
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: MColors.danger,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: const Row(
+          children: <Widget>[
+            Icon(
+              Icons.fiber_manual_record_rounded,
+              color: Colors.white,
+              size: 18,
+            ),
+            SizedBox(width: 6),
+            Text(
+              'سجّل',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -121,7 +182,10 @@ class _TransportBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               Text(c.pattern.bpm.round().toString(), style: MT.mono),
-              const Text('BPM', style: TextStyle(fontSize: 9, color: MColors.muted)),
+              const Text(
+                'BPM',
+                style: TextStyle(fontSize: 9, color: MColors.muted),
+              ),
             ],
           ),
           IconButton(
@@ -251,7 +315,9 @@ class _Sequencer extends StatelessWidget {
             children: <Widget>[
               const SizedBox(height: 22),
               for (final t in p.tracks)
-                Expanded(child: _TrackHeader(track: t, controller: c)),
+                Expanded(
+                  child: _TrackHeader(track: t, controller: c),
+                ),
             ],
           ),
         ),
@@ -316,44 +382,79 @@ class _TrackHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: GestureDetector(
-              onLongPress: () => controller.clearTrack(track.id),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Text(
-                    track.isDrum ? drumLabelAr(track.id) : track.nameAr,
-                    style: const TextStyle(
-                        fontSize: 13,
-                        height: 1.1,
-                        fontWeight: FontWeight.w700,
-                        color: MColors.text),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints box) {
+          // على ارتفاع ٣٦٠dp الصف بيبقى ~٢٧dp: سطرين كلام مش بيدخلوا، فالسطر
+          // الإنجليزي بيتشال واللي فاضل بيتصغّر بدل ما يتراكب على الصف اللي تحته.
+          final bool roomForEnglish = box.maxHeight >= 26;
+          return Row(
+            children: <Widget>[
+              Expanded(
+                child: GestureDetector(
+                  onLongPress: () => controller.clearTrack(track.id),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      _fit(
+                        Text(
+                          track.isDrum ? drumLabelAr(track.id) : track.nameAr,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            height: 1.1,
+                            fontWeight: FontWeight.w700,
+                            color: MColors.text,
+                          ),
+                          maxLines: 1,
+                          softWrap: false,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      // الاسم الإنجليزي تحت العربي: «كيك» بخط القاهرة بتتشابه
+                      // مع «فيك» على الحجم الصغير، والسطر ده بيقطع الشك.
+                      if (roomForEnglish)
+                        _fit(
+                          Text(
+                            track.id,
+                            style: const TextStyle(
+                              fontSize: 9,
+                              height: 1.0,
+                              color: MColors.muted,
+                            ),
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                    ],
                   ),
-                  // الاسم الإنجليزي تحت العربي: «كيك» بخط القاهرة بتتشابه
-                  // مع «فيك» على الحجم الصغير، والسطر ده بيقطع الشك.
-                  Text(
-                    track.id,
-                    style: const TextStyle(
-                        fontSize: 9, height: 1.0, color: MColors.muted),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
-          _tiny('M', track.mute, MColors.danger, () => controller.toggleMute(track.id)),
-          _tiny('S', track.solo, MColors.mint, () => controller.toggleSolo(track.id)),
-        ],
+              _tiny(
+                'M',
+                track.mute,
+                MColors.danger,
+                () => controller.toggleMute(track.id),
+              ),
+              _tiny(
+                'S',
+                track.solo,
+                MColors.mint,
+                () => controller.toggleSolo(track.id),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
+
+  Widget _fit(Widget child) => FittedBox(
+    fit: BoxFit.scaleDown,
+    alignment: AlignmentDirectional.centerStart,
+    child: child,
+  );
 
   Widget _tiny(String label, bool on, Color color, VoidCallback tap) {
     return Padding(
@@ -398,9 +499,7 @@ class _TrackLane extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDrum = track.isDrum;
-    final noteSteps = <int>{
-      for (final n in track.notes) n.step,
-    };
+    final noteSteps = <int>{for (final n in track.notes) n.step};
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 1.5),
       child: Row(
@@ -408,10 +507,7 @@ class _TrackLane extends StatelessWidget {
           for (var i = 0; i < totalSteps; i++)
             Expanded(
               child: Padding(
-                padding: EdgeInsets.only(
-                  right: i % 4 == 3 ? 3 : 1,
-                  left: 1,
-                ),
+                padding: EdgeInsets.only(right: i % 4 == 3 ? 3 : 1, left: 1),
                 child: _cell(i, isDrum, noteSteps),
               ),
             ),
@@ -425,8 +521,7 @@ class _TrackLane extends StatelessWidget {
         ? (i < track.steps.length ? track.steps[i] : 0.0)
         : (noteSteps.contains(i) ? 1.0 : 0.0);
     final isPlayhead = i == currentStep;
-    final base =
-        i % 4 == 0 ? const Color(0xFF2A3145) : const Color(0xFF1A1F2B);
+    final base = i % 4 == 0 ? const Color(0xFF2A3145) : const Color(0xFF1A1F2B);
     Color color;
     if (on > 0) {
       color = track.solo ? MColors.mint : MColors.accent;
@@ -491,7 +586,6 @@ class _PadStrip extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _Pad extends StatefulWidget {

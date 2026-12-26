@@ -30,8 +30,7 @@ class ProjectsScreen extends StatelessWidget {
           child: c.projects.isEmpty
               ? const Center(child: Text('مفيش مشاريع', style: MT.label))
               : GridView.builder(
-                  gridDelegate:
-                      const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
                     childAspectRatio: 2.6,
                     crossAxisSpacing: 8,
@@ -52,13 +51,18 @@ class ProjectsScreen extends StatelessWidget {
                             Row(
                               children: <Widget>[
                                 Expanded(
-                                  child: Text(p.name,
-                                      style: MT.title,
-                                      overflow: TextOverflow.ellipsis),
+                                  child: Text(
+                                    p.name,
+                                    style: MT.title,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
                                 ),
                                 if (active)
-                                  const Icon(Icons.play_circle_fill_rounded,
-                                      color: MColors.mint, size: 18),
+                                  const Icon(
+                                    Icons.play_circle_fill_rounded,
+                                    color: MColors.mint,
+                                    size: 18,
+                                  ),
                               ],
                             ),
                             const SizedBox(height: 4),

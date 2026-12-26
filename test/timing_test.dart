@@ -16,8 +16,10 @@ void main() {
 
   test('loop length covers every step', () {
     final p = Pattern.starter();
-    expect(Timing.loopLength(p.bpm, p.totalSteps).inMicroseconds,
-        Timing.stepDuration(p.bpm).inMicroseconds * p.totalSteps);
+    expect(
+      Timing.loopLength(p.bpm, p.totalSteps).inMicroseconds,
+      Timing.stepDuration(p.bpm).inMicroseconds * p.totalSteps,
+    );
   });
 
   test('playhead step wraps around', () {

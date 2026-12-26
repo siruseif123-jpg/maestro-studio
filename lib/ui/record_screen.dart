@@ -73,143 +73,152 @@ class _RecordScreenState extends State<RecordScreen> {
   }
 
   Widget _transport(RecorderController r, StudioController s) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        const SectionTitle('تسجيل الصوت'),
-        const SizedBox(height: 8),
-        MPanel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      r.recording ? 'بيسجل…' : 'جاهز للتسجيل',
-                      style: MT.title,
-                    ),
-                  ),
-                  Text(
-                    _fmt(r.elapsed),
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1,
-                      color: r.recording ? MColors.danger : MColors.mint,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'البييت: ${s.pattern.bpm.round()} BPM • '
-                '${s.pattern.bars} بار • ${_kitAr(s.pattern.kitId)}',
-                style: MT.label,
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                height: 14,
-                child: LevelMeter(value: r.level, width: 260),
-              ),
-              const SizedBox(height: 12),
-              GestureDetector(
-                onTap: () async {
-                  if (r.recording) {
-                    await r.stopRecording();
-                  } else {
-                    await r.startRecording(
-                      pattern: s.pattern,
-                      scheduler: s.scheduler,
-                      playBeat: playBeat,
-                    );
-                  }
-                },
-                child: Container(
-                  height: 68,
-                  decoration: BoxDecoration(
-                    color: r.recording ? MColors.danger : MColors.accent,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Icon(
-                        r.recording
-                            ? Icons.stop_rounded
-                            : Icons.fiber_manual_record_rounded,
-                        color: Colors.white,
+    // العمود ده أطول من ٣٤٨dp على موبايل يوسف، فبيتسكرول بدل ما يطفح.
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          const SectionTitle('تسجيل الصوت'),
+          const SizedBox(height: 8),
+          MPanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        r.recording ? 'بيسجل…' : 'جاهز للتسجيل',
+                        style: MT.title,
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        r.recording ? 'وقّف التسجيل' : 'ابدأ التسجيل',
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
+                    ),
+                    Text(
+                      _fmt(r.elapsed),
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1,
+                        color: r.recording ? MColors.danger : MColors.mint,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'البييت: ${s.pattern.bpm.round()} BPM • '
+                  '${s.pattern.bars} بار • ${_kitAr(s.pattern.kitId)}',
+                  style: MT.label,
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: 14,
+                  child: LevelMeter(value: r.level, width: 260),
+                ),
+                const SizedBox(height: 12),
+                GestureDetector(
+                  onTap: () async {
+                    if (r.recording) {
+                      await r.stopRecording();
+                    } else {
+                      await r.startRecording(
+                        pattern: s.pattern,
+                        scheduler: s.scheduler,
+                        playBeat: playBeat,
+                      );
+                    }
+                  },
+                  child: Container(
+                    height: 68,
+                    decoration: BoxDecoration(
+                      color: r.recording ? MColors.danger : MColors.accent,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: <Widget>[
+                        Icon(
+                          r.recording
+                              ? Icons.stop_rounded
+                              : Icons.fiber_manual_record_rounded,
                           color: Colors.white,
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: <Widget>[
-                  MChip(
-                    label: 'البييت مع التسجيل',
-                    dense: true,
-                    selected: playBeat,
-                    onTap: () => setState(() => playBeat = !playBeat),
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      r.tuning ? 'بصجّل النغمة…' : 'سماعة = أحسن نتيجة',
-                      style: MT.label,
+                        const SizedBox(width: 8),
+                        Text(
+                          r.recording ? 'وقّف التسجيل' : 'ابدأ التسجيل',
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'المايك بعيد شوية عن بقك، وسجّل على نفس البييت كل مرة.',
-                style: MT.label,
-              ),
-              if (r.notice != null) ...<Widget>[
-                const SizedBox(height: 8),
-                Text(
-                  r.notice!,
-                  style: MT.label.copyWith(color: MColors.mint),
                 ),
+                const SizedBox(height: 10),
+                Row(
+                  children: <Widget>[
+                    MChip(
+                      label: 'البييت مع التسجيل',
+                      dense: true,
+                      selected: playBeat,
+                      onTap: () => setState(() => playBeat = !playBeat),
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        r.tuning ? 'بصجّل النغمة…' : 'سماعة = أحسن نتيجة',
+                        style: MT.label,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'المايك بعيد شوية عن بقك، وسجّل على نفس البييت كل مرة.',
+                  style: MT.label,
+                ),
+                if (r.notice != null) ...<Widget>[
+                  const SizedBox(height: 8),
+                  Text(
+                    r.notice!,
+                    style: MT.label.copyWith(color: MColors.mint),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   Widget _beatStrip(StudioController s) {
     return MPanel(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Row(
-        children: <Widget>[
-          const Icon(Icons.graphic_eq_rounded, color: MColors.mint, size: 18),
-          const SizedBox(width: 8),
-          Text('سجّل فوق البييت', style: MT.title),
-          const SizedBox(width: 14),
-          _kv('الإيقاع', '${s.pattern.bpm.round()} BPM'),
-          _kv('الأطوال', '${s.pattern.bars} بار × ${s.pattern.stepsPerBar}'),
-          _kv('الكيت', _kitAr(s.pattern.kitId)),
-          const Spacer(),
-          Text(
-            s.playing ? 'البييت شغّال' : 'البييت واقف',
-            style: MT.label.copyWith(
-              color: s.playing ? MColors.mint : MColors.muted,
+      // كل معلومات البييت مبيشيلهاش عرض ٣٨٤dp، فبتتسكرول أفقي.
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            const Icon(Icons.graphic_eq_rounded, color: MColors.mint, size: 18),
+            const SizedBox(width: 8),
+            Text('سجّل فوق البييت', style: MT.title),
+            const SizedBox(width: 14),
+            _kv('الإيقاع', '${s.pattern.bpm.round()} BPM'),
+            _kv('الأطوال', '${s.pattern.bars} بار × ${s.pattern.stepsPerBar}'),
+            _kv('الكيت', _kitAr(s.pattern.kitId)),
+            const SizedBox(width: 14),
+            Text(
+              s.playing ? 'البييت شغّال' : 'البييت واقف',
+              style: MT.label.copyWith(
+                color: s.playing ? MColors.mint : MColors.muted,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -220,9 +229,10 @@ class _RecordScreenState extends State<RecordScreen> {
       child: Row(
         children: <Widget>[
           Text('$k ', style: MT.label),
-          Text(v,
-              style: const TextStyle(
-                  fontSize: 13, fontWeight: FontWeight.w700)),
+          Text(
+            v,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          ),
         ],
       ),
     );
@@ -254,7 +264,9 @@ class _RecordScreenState extends State<RecordScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          Expanded(child: _Wave(history: r.history, live: r.recording)),
+          Expanded(
+            child: _Wave(history: r.history, live: r.recording),
+          ),
         ],
       ),
     );
@@ -271,24 +283,26 @@ class _RecordScreenState extends State<RecordScreen> {
               color: MColors.accentSoft,
               borderRadius: BorderRadius.circular(20),
             ),
-            child:
-                const Icon(Icons.mic_rounded, color: MColors.mint, size: 30),
+            child: const Icon(Icons.mic_rounded, color: MColors.mint, size: 30),
           ),
           const SizedBox(width: 16),
-          const Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text('لسه مفيش تيكات', style: MT.title),
-                SizedBox(height: 4),
-                Text(
-                  '١) دوس ابدأ التسجيل والبييت هيشتغل معاك\n'
-                  '٢) غنّي أو اعمل أدليب، وكل تيك بيتحفظ لوحده\n'
-                  '٣) بعد كده صحّح النغمة واسمعه من هنا',
-                  style: MT.label,
-                ),
-              ],
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text('لسه مفيش تيكات', style: MT.title),
+                  SizedBox(height: 4),
+                  Text(
+                    '١) دوس ابدأ التسجيل والبييت هيشتغل معاك\n'
+                    '٢) غنّي أو اعمل أدليب، وكل تيك بيتحفظ لوحده\n'
+                    '٣) بعد كده صحّح النغمة واسمعه من هنا',
+                    style: MT.label,
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -324,9 +338,13 @@ class _RecordScreenState extends State<RecordScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(t.name,
-                    style: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.w700)),
+                Text(
+                  t.name,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 Text(
                   '${(t.durationMs / 1000).toStringAsFixed(1)} ثانية'
                   '${t.detectedNote != null ? ' • ${t.detectedNote}' : ''}'
@@ -425,8 +443,10 @@ class _RecordScreenState extends State<RecordScreen> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Text('قوة التصحيح ${(strength * 100).round()}%',
-                      style: MT.label),
+                  Text(
+                    'قوة التصحيح ${(strength * 100).round()}%',
+                    style: MT.label,
+                  ),
                   Slider(
                     value: strength,
                     onChanged: (double v) => setState(() => strength = v),
@@ -436,12 +456,18 @@ class _RecordScreenState extends State<RecordScreen> {
             ),
             actions: <Widget>[
               TextButton(
-                  onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('إلغاء'),
+              ),
               FilledButton(
                 onPressed: () {
                   Navigator.pop(ctx);
-                  r.applyAutotune(take,
-                      rootMidi: root, scale: scale, strength: strength);
+                  r.applyAutotune(
+                    take,
+                    rootMidi: root,
+                    scale: scale,
+                    strength: strength,
+                  );
                 },
                 child: const Text('صحّح'),
               ),

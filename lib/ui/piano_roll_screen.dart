@@ -108,8 +108,10 @@ class _PianoRollScreenState extends State<PianoRollScreen> {
                               for (var s = 0; s < p.totalSteps; s++)
                                 Expanded(
                                   child: _Cell(
-                                    on: (track?.notes ?? <Note>[]).any((Note n) =>
-                                        n.step == s && n.midi == low + r),
+                                    on: (track?.notes ?? <Note>[]).any(
+                                      (Note n) =>
+                                          n.step == s && n.midi == low + r,
+                                    ),
                                     beat: s % 4 == 0,
                                     playhead: s == c.currentStep,
                                     onTap: () {
@@ -139,7 +141,18 @@ class _PianoRollScreenState extends State<PianoRollScreen> {
 
   String _noteName(int midi) {
     const names = <String>[
-      'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'
+      'C',
+      'C#',
+      'D',
+      'D#',
+      'E',
+      'F',
+      'F#',
+      'G',
+      'G#',
+      'A',
+      'A#',
+      'B',
     ];
     return '${names[midi % 12]}${(midi ~/ 12) - 1}';
   }

@@ -40,7 +40,12 @@ GeneratedKit generateKit(String kitId) {
     for (var midi = kMidiLow; midi <= kMidiHigh; midi++) {
       final hz = midiToHz(midi);
       final buf = voice == 'bass'
-          ? renderBass(hz, kSampleRate, decay: spec.bassDecay, drive: spec.bassDrive)
+          ? renderBass(
+              hz,
+              kSampleRate,
+              decay: spec.bassDecay,
+              drive: spec.bassDrive,
+            )
           : renderLead(hz, kSampleRate, brightness: spec.leadBright);
       map[midi] = wavMono(buf, kSampleRate);
     }
@@ -109,22 +114,21 @@ class MaestroEngine {
     // the next, plainer configuration instead of freezing the boot screen.
     Object? lastError;
     final List<Future<void> Function()> attempts = <Future<void> Function()>[
-      () => _so.init(
+      () => _so
+          .init(
             sampleRate: kSampleRate,
             bufferSize: 2048,
             lowLatency: true,
             devicePeriodFrames: 512,
             renderAheadFrames: 1536,
-          ).timeout(const Duration(seconds: 5)),
-      () => _so.init(
-            sampleRate: kSampleRate,
-            bufferSize: 2048,
-            lowLatency: false,
-          ).timeout(const Duration(seconds: 6)),
-      () => _so.init(
-            sampleRate: kSampleRate,
-            bufferSize: 4096,
-          ).timeout(const Duration(seconds: 8)),
+          )
+          .timeout(const Duration(seconds: 5)),
+      () => _so
+          .init(sampleRate: kSampleRate, bufferSize: 2048, lowLatency: false)
+          .timeout(const Duration(seconds: 6)),
+      () => _so
+          .init(sampleRate: kSampleRate, bufferSize: 4096)
+          .timeout(const Duration(seconds: 8)),
     ];
     for (final attempt in attempts) {
       try {
@@ -218,15 +222,22 @@ class MaestroEngine {
     }
     _revDrums.clear();
     for (final entry in generated.drums.entries) {
-      _drums[entry.key] = await _so.loadMem('${kitId}_${entry.key}.wav', entry.value);
+      _drums[entry.key] = await _so.loadMem(
+        '${kitId}_${entry.key}.wav',
+        entry.value,
+      );
       _revDrums[entry.key] = await _so.loadMem(
-          '${kitId}_${entry.key}_rev.wav', reverseWav16Mono(entry.value));
+        '${kitId}_${entry.key}_rev.wav',
+        reverseWav16Mono(entry.value),
+      );
     }
     for (final entry in generated.voices.entries) {
       final map = <int, AudioSource>{};
       for (final note in entry.value.entries) {
         map[note.key] = await _so.loadMem(
-            '${kitId}_${entry.key}_${note.key}.wav', note.value);
+          '${kitId}_${entry.key}_${note.key}.wav',
+          note.value,
+        );
       }
       _voices[entry.key] = map;
     }
@@ -254,8 +265,10 @@ class MaestroEngine {
     _voices.clear();
     for (final entry in generated.drums.entries) {
       if (drumFiles.containsKey(entry.key)) continue;
-      _drums[entry.key] =
-          await _so.loadMem('${kitId}_${entry.key}.wav', entry.value);
+      _drums[entry.key] = await _so.loadMem(
+        '${kitId}_${entry.key}.wav',
+        entry.value,
+      );
     }
     for (final entry in drumFiles.entries) {
       _drums[entry.key] = await _so.loadFile(entry.value);
@@ -264,7 +277,9 @@ class MaestroEngine {
       final map = <int, AudioSource>{};
       for (final note in entry.value.entries) {
         map[note.key] = await _so.loadMem(
-            '${kitId}_${entry.key}_${note.key}.wav', note.value);
+          '${kitId}_${entry.key}_${note.key}.wav',
+          note.value,
+        );
       }
       _voices[entry.key] = map;
     }
@@ -320,7 +335,9 @@ class MaestroEngine {
     final map = <int, AudioSource>{};
     for (final entry in notes.entries) {
       map[entry.key] = await _so.loadMem(
-          '${kitId}_${voice}_${entry.key}.wav', entry.value);
+        '${kitId}_${voice}_${entry.key}.wav',
+        entry.value,
+      );
     }
     _voices[voice] = map;
   }
@@ -355,7 +372,10 @@ class MaestroEngine {
     if (!_ready) return;
     final src = (reverseMode ? _revDrums[soundId] : null) ?? _drums[soundId];
     if (src == null) return;
-    final v = (velocity.clamp(0.0, 1.0) * volume.clamp(0.0, 1.5)).clamp(0.0, 2.0);
+    final v = (velocity.clamp(0.0, 1.0) * volume.clamp(0.0, 1.5)).clamp(
+      0.0,
+      2.0,
+    );
     if (v <= 0.0001) return;
     final p = pan.clamp(-1.0, 1.0);
     final bus = busIdFor(soundId);
@@ -424,16 +444,27 @@ class MaestroEngine {
     final nearest = _nearestMidi(map, midi);
     final src = map[nearest];
     if (src == null) return;
-    final v = (velocity.clamp(0.0, 1.0) * volume.clamp(0.0, 1.5)).clamp(0.0, 2.0);
+    final v = (velocity.clamp(0.0, 1.0) * volume.clamp(0.0, 1.5)).clamp(
+      0.0,
+      2.0,
+    );
     if (v <= 0.0001) return;
     final p = pan.clamp(-1.0, 1.0);
     // A sparse real-instrument map plays the nearest recorded note and shifts
     // its speed by the exact interval, so the pitch is right to the cent.
-    final speed = math.pow(2.0, (midi - nearest) / 12.0).toDouble() *
-        centsToSpeed(cents);
+    final speed =
+        math.pow(2.0, (midi - nearest) / 12.0).toDouble() * centsToSpeed(cents);
     final when = at ?? now;
-    _track(_so.playScheduled(src, when,
-        volume: v, pan: p, scale: speed, busId: busIdFor(voice)));
+    _track(
+      _so.playScheduled(
+        src,
+        when,
+        volume: v,
+        pan: p,
+        scale: speed,
+        busId: busIdFor(voice),
+      ),
+    );
   }
 
   void applyMaster(MasterPreset preset, double masterGain) {
@@ -457,7 +488,8 @@ class MaestroEngine {
   double get approximateVolume {
     if (!_ready) return 0;
     try {
-      return ((_so.getApproximateVolume(0) + _so.getApproximateVolume(1)) / 2).clamp(0.0, 1.0);
+      return ((_so.getApproximateVolume(0) + _so.getApproximateVolume(1)) / 2)
+          .clamp(0.0, 1.0);
     } catch (_) {
       return 0;
     }
@@ -470,20 +502,20 @@ class MaestroEngine {
   void applyTrackChain(String trackId, EffectChain chain) {
     if (!_ready) return;
     try {
-    final bus = _buses[trackId];
-    if (bus == null) return;
-    final f = bus.filters;
-    for (final filter in _busFilters(f)) {
-      if (filter.isActive) filter.deactivate();
-    }
-    // Some plugins take more than one native filter slot (a doubler is a
-    // short echo plus a detune), so each activation reports what it used.
-    var slot = 0;
-    for (final e in chain.effects) {
-      if (!e.enabled) continue;
-      if (slot >= 8) break; // SoLoud gives a bus eight filter slots
-      slot += _activateOnBus(f, e, slot);
-    }
+      final bus = _buses[trackId];
+      if (bus == null) return;
+      final f = bus.filters;
+      for (final filter in _busFilters(f)) {
+        if (filter.isActive) filter.deactivate();
+      }
+      // Some plugins take more than one native filter slot (a doubler is a
+      // short echo plus a detune), so each activation reports what it used.
+      var slot = 0;
+      for (final e in chain.effects) {
+        if (!e.enabled) continue;
+        if (slot >= 8) break; // SoLoud gives a bus eight filter slots
+        slot += _activateOnBus(f, e, slot);
+      }
     } catch (e) {
       // A filter that refuses to load must never take the app down.
       debugPrint('applyTrackChain($trackId) failed: $e');
@@ -495,26 +527,26 @@ class MaestroEngine {
   void applyMasterChain(EffectChain chain) {
     if (!_ready) return;
     try {
-    final f = _so.filters;
-    for (final filter in _globalFilters(f)) {
-      if (filter.isActive) filter.deactivate();
-    }
-    var slot = 0;
-    var hasLimiter = false;
-    for (final e in chain.effects) {
-      if (!e.enabled) continue;
-      if (e.type == EffectType.limiter) hasLimiter = true;
-      if (slot >= 8) break;
-      slot += _activateOnGlobal(f, e, slot);
-    }
-    if (!hasLimiter) {
-      final limiter = f.limiterFilter;
-      if (!limiter.isActive) limiter.activate();
-      limiter.threshold.value = -3;
-      limiter.outputCeiling.value = -1;
-      limiter.attackTime.value = 2;
-      limiter.releaseTime.value = 80;
-    }
+      final f = _so.filters;
+      for (final filter in _globalFilters(f)) {
+        if (filter.isActive) filter.deactivate();
+      }
+      var slot = 0;
+      var hasLimiter = false;
+      for (final e in chain.effects) {
+        if (!e.enabled) continue;
+        if (e.type == EffectType.limiter) hasLimiter = true;
+        if (slot >= 8) break;
+        slot += _activateOnGlobal(f, e, slot);
+      }
+      if (!hasLimiter) {
+        final limiter = f.limiterFilter;
+        if (!limiter.isActive) limiter.activate();
+        limiter.threshold.value = -3;
+        limiter.outputCeiling.value = -1;
+        limiter.attackTime.value = 2;
+        limiter.releaseTime.value = 80;
+      }
     } catch (e) {
       debugPrint('applyMasterChain failed: $e');
     }
@@ -536,36 +568,36 @@ class MaestroEngine {
   }
 
   List<FilterBase> _busFilters(FiltersSingle f) => <FilterBase>[
-        f.biquadResonantFilter,
-        f.echoFilter,
-        f.lofiFilter,
-        f.flangerFilter,
-        f.bassBoostFilter,
-        f.waveShaperFilter,
-        f.robotizeFilter,
-        f.freeverbFilter,
-        f.pitchShiftFilter,
-        f.limiterFilter,
-        f.compressorFilter,
-        f.parametricEqFilter,
-        f.amplitudeModulatorFilter,
-      ];
+    f.biquadResonantFilter,
+    f.echoFilter,
+    f.lofiFilter,
+    f.flangerFilter,
+    f.bassBoostFilter,
+    f.waveShaperFilter,
+    f.robotizeFilter,
+    f.freeverbFilter,
+    f.pitchShiftFilter,
+    f.limiterFilter,
+    f.compressorFilter,
+    f.parametricEqFilter,
+    f.amplitudeModulatorFilter,
+  ];
 
   List<FilterBase> _globalFilters(FiltersGlobal f) => <FilterBase>[
-        f.biquadResonantFilter,
-        f.echoFilter,
-        f.lofiFilter,
-        f.flangerFilter,
-        f.bassBoostFilter,
-        f.waveShaperFilter,
-        f.robotizeFilter,
-        f.freeverbFilter,
-        f.pitchShiftFilter,
-        f.limiterFilter,
-        f.compressorFilter,
-        f.parametricEqFilter,
-        f.amplitudeModulatorFilter,
-      ];
+    f.biquadResonantFilter,
+    f.echoFilter,
+    f.lofiFilter,
+    f.flangerFilter,
+    f.bassBoostFilter,
+    f.waveShaperFilter,
+    f.robotizeFilter,
+    f.freeverbFilter,
+    f.pitchShiftFilter,
+    f.limiterFilter,
+    f.compressorFilter,
+    f.parametricEqFilter,
+    f.amplitudeModulatorFilter,
+  ];
 
   int _activateOnBus(FiltersSingle f, Effect e, int index) {
     switch (e.type) {
@@ -793,7 +825,6 @@ class MaestroEngine {
         return 2;
     }
     return 1;
-
   }
 
   AudioSource? _takeSource;

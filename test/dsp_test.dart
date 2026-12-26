@@ -17,15 +17,35 @@ void main() {
         for (final id in drumSoundIds) {
           final recipe = kit.drums[id]!;
           final buf = renderDrum(recipe, sr);
-          expect(buf.length, greaterThan(sr ~/ 20), reason: '${kit.id}/$id too short');
-          expect(hasNonFinite(buf), isFalse, reason: '${kit.id}/$id has NaN/Inf');
+          expect(
+            buf.length,
+            greaterThan(sr ~/ 20),
+            reason: '${kit.id}/$id too short',
+          );
+          expect(
+            hasNonFinite(buf),
+            isFalse,
+            reason: '${kit.id}/$id has NaN/Inf',
+          );
           final peak = peakOf(buf);
           expect(peak, lessThanOrEqualTo(0.96), reason: '${kit.id}/$id clips');
           expect(peak, greaterThan(0.2), reason: '${kit.id}/$id is silent');
-          expect(rmsOf(buf), greaterThan(0.001), reason: '${kit.id}/$id is too quiet');
+          expect(
+            rmsOf(buf),
+            greaterThan(0.001),
+            reason: '${kit.id}/$id is too quiet',
+          );
           // Edge fades: first and last sample must be near zero (no click).
-          expect(buf.first.abs(), lessThan(0.02), reason: '${kit.id}/$id start click');
-          expect(buf.last.abs(), lessThan(0.02), reason: '${kit.id}/$id end click');
+          expect(
+            buf.first.abs(),
+            lessThan(0.02),
+            reason: '${kit.id}/$id start click',
+          );
+          expect(
+            buf.last.abs(),
+            lessThan(0.02),
+            reason: '${kit.id}/$id end click',
+          );
         }
       }
     });
@@ -84,8 +104,11 @@ void performanceFxTests() {
     expect(ramp.first, lessThan(1.0));
     expect(ramp.last, closeTo(0.05, 1e-9));
     for (var i = 1; i < ramp.length; i++) {
-      expect(ramp[i], lessThanOrEqualTo(ramp[i - 1]),
-          reason: 'the speed must only fall');
+      expect(
+        ramp[i],
+        lessThanOrEqualTo(ramp[i - 1]),
+        reason: 'the speed must only fall',
+      );
     }
     expect(tapeStopRamp(0), <double>[0.05]);
   });

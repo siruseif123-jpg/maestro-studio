@@ -20,8 +20,10 @@ Float32List tone(double hz, int n, {double amp = 0.4}) {
 
 double measure(Float32List x) {
   final start = x.length ~/ 3;
-  return detectPitch(Float32List.sublistView(x, start, start + 4096),
-          sampleRate: sr) ??
+  return detectPitch(
+        Float32List.sublistView(x, start, start + 4096),
+        sampleRate: sr,
+      ) ??
       -1;
 }
 

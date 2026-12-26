@@ -21,8 +21,14 @@ enum EffectType {
 }
 
 class ParamSpec {
-  const ParamSpec(this.key, this.labelAr, this.min, this.max, this.def,
-      {this.unit = ''});
+  const ParamSpec(
+    this.key,
+    this.labelAr,
+    this.min,
+    this.max,
+    this.def, {
+    this.unit = '',
+  });
 
   final String key;
   final String labelAr;
@@ -76,9 +82,7 @@ class EffectMeta {
       labelAr: 'ساتشوريشن',
       labelEn: 'Saturation',
       icon: 'sat',
-      params: <ParamSpec>[
-        ParamSpec('amount', 'الشدة', 0, 1, 0.3),
-      ],
+      params: <ParamSpec>[ParamSpec('amount', 'الشدة', 0, 1, 0.3)],
     ),
     EffectMeta(
       type: EffectType.reverb,
@@ -207,35 +211,40 @@ class EffectMeta {
 
 class Effect {
   Effect({required this.type, Map<String, double>? params, this.enabled = true})
-      : params = params ?? <String, double>{
-          for (final ParamSpec p in EffectMeta.byType(type).params) p.key: p.def,
-        };
+    : params =
+          params ??
+          <String, double>{
+            for (final ParamSpec p in EffectMeta.byType(type).params)
+              p.key: p.def,
+          };
 
   final EffectType type;
   bool enabled;
   final Map<String, double> params;
 
   double param(String key) {
-    final spec = EffectMeta.byType(type)
-        .params
+    final spec = EffectMeta.byType(type).params
         .firstWhere((ParamSpec p) => p.key == key);
     return (params[key] ?? spec.def).clamp(spec.min, spec.max);
   }
 
   void set(String key, double v) {
-    final spec = EffectMeta.byType(type)
-        .params
+    final spec = EffectMeta.byType(type).params
         .firstWhere((ParamSpec p) => p.key == key);
     params[key] = v.clamp(spec.min, spec.max);
   }
 
-  Effect copy() => Effect(type: type, enabled: enabled, params: Map<String, double>.from(params));
+  Effect copy() => Effect(
+    type: type,
+    enabled: enabled,
+    params: Map<String, double>.from(params),
+  );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'type': type.name,
-        'enabled': enabled,
-        'params': params,
-      };
+    'type': type.name,
+    'enabled': enabled,
+    'params': params,
+  };
 
   static Effect fromJson(Map<String, dynamic> j) {
     final type = EffectType.values.firstWhere(
@@ -283,10 +292,10 @@ class EffectChain {
       effects.map((Effect e) => e.toJson()).toList();
 
   static EffectChain fromJson(List<dynamic>? list) => EffectChain(
-        effects: (list ?? <dynamic>[])
-            .map((dynamic e) => Effect.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
+    effects: (list ?? <dynamic>[])
+        .map((dynamic e) => Effect.fromJson(e as Map<String, dynamic>))
+        .toList(),
+  );
 }
 
 class ChainPreset {
@@ -296,14 +305,14 @@ class ChainPreset {
   final EffectChain chain;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'name': name,
-        'chain': chain.toJson(),
-      };
+    'name': name,
+    'chain': chain.toJson(),
+  };
 
   static ChainPreset fromJson(Map<String, dynamic> j) => ChainPreset(
-        name: j['name'] as String? ?? 'بريست',
-        chain: EffectChain.fromJson(j['chain'] as List<dynamic>?),
-      );
+    name: j['name'] as String? ?? 'بريست',
+    chain: EffectChain.fromJson(j['chain'] as List<dynamic>?),
+  );
 }
 
 /// dB to linear gain (the parametric EQ wants a linear band gain).
@@ -312,96 +321,116 @@ double dbToGain(double db) => math.pow(10, db / 20).toDouble();
 /// Ready-made settings for each plugin, so a user can start from something
 /// that already sounds right instead of a flat default.
 class EffectPresets {
-  static const Map<String, Map<String, double>> _eq = <String, Map<String, double>>{
-    'دافي': <String, double>{'low': 3, 'mid': -1, 'high': 1},
-    'هواء': <String, double>{'low': -1, 'mid': 1, 'high': 4},
-    'تليفون': <String, double>{'low': -10, 'mid': 6, 'high': -9},
-    'نضيف': <String, double>{'low': 1, 'mid': -2, 'high': 2},
-  };
+  static const Map<String, Map<String, double>> _eq =
+      <String, Map<String, double>>{
+        'دافي': <String, double>{'low': 3, 'mid': -1, 'high': 1},
+        'هواء': <String, double>{'low': -1, 'mid': 1, 'high': 4},
+        'تليفون': <String, double>{'low': -10, 'mid': 6, 'high': -9},
+        'نضيف': <String, double>{'low': 1, 'mid': -2, 'high': 2},
+      };
 
   static const Map<String, Map<String, double>> _compressor =
       <String, Map<String, double>>{
-    'غنا': <String, double>{'threshold': -18, 'ratio': 3.5, 'attack': 8, 'release': 140},
-    'درمز': <String, double>{'threshold': -14, 'ratio': 4, 'attack': 2, 'release': 80},
-    'باس': <String, double>{'threshold': -16, 'ratio': 5, 'attack': 6, 'release': 120},
-  };
+        'غنا': <String, double>{
+          'threshold': -18,
+          'ratio': 3.5,
+          'attack': 8,
+          'release': 140,
+        },
+        'درمز': <String, double>{
+          'threshold': -14,
+          'ratio': 4,
+          'attack': 2,
+          'release': 80,
+        },
+        'باس': <String, double>{
+          'threshold': -16,
+          'ratio': 5,
+          'attack': 6,
+          'release': 120,
+        },
+      };
 
   static const Map<String, Map<String, double>> _saturation =
       <String, Map<String, double>>{
-    'دفا': <String, double>{'amount': 0.25},
-    'خشن': <String, double>{'amount': 0.6},
-    'راديو': <String, double>{'amount': 0.85},
-  };
+        'دفا': <String, double>{'amount': 0.25},
+        'خشن': <String, double>{'amount': 0.6},
+        'راديو': <String, double>{'amount': 0.85},
+      };
 
   static const Map<String, Map<String, double>> _reverb =
       <String, Map<String, double>>{
-    'أوضة': <String, double>{'room': 0.35, 'damp': 0.6, 'wet': 0.18},
-    'قاعة': <String, double>{'room': 0.8, 'damp': 0.4, 'wet': 0.3},
-    'بلاطة': <String, double>{'room': 0.6, 'damp': 0.2, 'wet': 0.35},
-  };
+        'أوضة': <String, double>{'room': 0.35, 'damp': 0.6, 'wet': 0.18},
+        'قاعة': <String, double>{'room': 0.8, 'damp': 0.4, 'wet': 0.3},
+        'بلاطة': <String, double>{'room': 0.6, 'damp': 0.2, 'wet': 0.35},
+      };
 
   static const Map<String, Map<String, double>> _delay =
       <String, Map<String, double>>{
-    'سلاپ': <String, double>{'time': 0.09, 'feedback': 0.15, 'wet': 0.22},
-    'ربع': <String, double>{'time': 0.3, 'feedback': 0.4, 'wet': 0.3},
-    'دب': <String, double>{'time': 0.45, 'feedback': 0.7, 'wet': 0.35},
-  };
+        'سلاپ': <String, double>{'time': 0.09, 'feedback': 0.15, 'wet': 0.22},
+        'ربع': <String, double>{'time': 0.3, 'feedback': 0.4, 'wet': 0.3},
+        'دب': <String, double>{'time': 0.45, 'feedback': 0.7, 'wet': 0.35},
+      };
 
   static const Map<String, Map<String, double>> _filter =
       <String, Map<String, double>>{
-    'لوباس': <String, double>{'mode': 0, 'freq': 900, 'res': 2},
-    'هايباس': <String, double>{'mode': 1, 'freq': 400, 'res': 1.5},
-    'وسط': <String, double>{'mode': 2, 'freq': 1600, 'res': 3},
-  };
+        'لوباس': <String, double>{'mode': 0, 'freq': 900, 'res': 2},
+        'هايباس': <String, double>{'mode': 1, 'freq': 400, 'res': 1.5},
+        'وسط': <String, double>{'mode': 2, 'freq': 1600, 'res': 3},
+      };
 
   static const Map<String, Map<String, double>> _chorus =
       <String, Map<String, double>>{
-    'واسع': <String, double>{'rate': 0.35, 'depth': 0.02, 'wet': 0.45},
-    'خفيف': <String, double>{'rate': 0.9, 'depth': 0.008, 'wet': 0.25},
-  };
+        'واسع': <String, double>{'rate': 0.35, 'depth': 0.02, 'wet': 0.45},
+        'خفيف': <String, double>{'rate': 0.9, 'depth': 0.008, 'wet': 0.25},
+      };
 
   static const Map<String, Map<String, double>> _bitcrush =
       <String, Map<String, double>>{
-    'تليفون': <String, double>{'rate': 6000, 'bits': 8},
-    'مكسّر': <String, double>{'rate': 3000, 'bits': 4},
-  };
+        'تليفون': <String, double>{'rate': 6000, 'bits': 8},
+        'مكسّر': <String, double>{'rate': 3000, 'bits': 4},
+      };
 
   static const Map<String, Map<String, double>> _limiter =
       <String, Map<String, double>>{
-    'آمن': <String, double>{'threshold': -3, 'ceiling': -1, 'release': 80},
-    'عالي': <String, double>{'threshold': -8, 'ceiling': -0.5, 'release': 60},
-  };
+        'آمن': <String, double>{'threshold': -3, 'ceiling': -1, 'release': 80},
+        'عالي': <String, double>{
+          'threshold': -8,
+          'ceiling': -0.5,
+          'release': 60,
+        },
+      };
 
   static const Map<String, Map<String, double>> _flanger =
       <String, Map<String, double>>{
-    'خفيف': <String, double>{'rate': 0.4, 'depth': 4, 'wet': 0.3},
-    'واسع': <String, double>{'rate': 1.6, 'depth': 9, 'wet': 0.55},
-  };
+        'خفيف': <String, double>{'rate': 0.4, 'depth': 4, 'wet': 0.3},
+        'واسع': <String, double>{'rate': 1.6, 'depth': 9, 'wet': 0.55},
+      };
 
   static const Map<String, Map<String, double>> _harmonizer =
       <String, Map<String, double>>{
-    'خامسة': <String, double>{'shift': 7, 'wet': 0.35},
-    'أوكتاف': <String, double>{'shift': 12, 'wet': 0.3},
-    'تحت': <String, double>{'shift': -12, 'wet': 0.25},
-  };
+        'خامسة': <String, double>{'shift': 7, 'wet': 0.35},
+        'أوكتاف': <String, double>{'shift': 12, 'wet': 0.3},
+        'تحت': <String, double>{'shift': -12, 'wet': 0.25},
+      };
 
   static const Map<String, Map<String, double>> _doubler =
       <String, Map<String, double>>{
-    'قريب': <String, double>{'time': 9, 'detune': 8, 'wet': 0.35},
-    'واسع': <String, double>{'time': 22, 'detune': 18, 'wet': 0.5},
-  };
+        'قريب': <String, double>{'time': 9, 'detune': 8, 'wet': 0.35},
+        'واسع': <String, double>{'time': 22, 'detune': 18, 'wet': 0.5},
+      };
 
   static const Map<String, Map<String, double>> _glitch =
       <String, Map<String, double>>{
-    'تقطيع': <String, double>{'rate': 16, 'bits': 8, 'wet': 0.8},
-    'مكسّر': <String, double>{'rate': 28, 'bits': 4, 'wet': 0.9},
-  };
+        'تقطيع': <String, double>{'rate': 16, 'bits': 8, 'wet': 0.8},
+        'مكسّر': <String, double>{'rate': 28, 'bits': 4, 'wet': 0.9},
+      };
 
   static const Map<String, Map<String, double>> _grossBeat =
       <String, Map<String, double>>{
-    'نص': <String, double>{'gate': 6, 'bits': 14, 'wet': 0.7},
-    'سريع': <String, double>{'gate': 14, 'bits': 10, 'wet': 0.8},
-  };
+        'نص': <String, double>{'gate': 6, 'bits': 14, 'wet': 0.7},
+        'سريع': <String, double>{'gate': 14, 'bits': 10, 'wet': 0.8},
+      };
 
   static Map<String, Map<String, double>> forType(EffectType type) {
     switch (type) {

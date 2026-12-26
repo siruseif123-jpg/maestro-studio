@@ -50,6 +50,7 @@ class PresetStore {
   static Future<void> _write(List<ChainPreset> all) async {
     final f = await file();
     await f.writeAsString(
-        jsonEncode(all.map((ChainPreset p) => p.toJson()).toList()));
+      jsonEncode(all.map((ChainPreset p) => p.toJson()).toList()),
+    );
   }
 }

@@ -34,7 +34,9 @@ class PackStore {
   /// The drum files of an installed kit, keyed by drum id. Empty when the kit
   /// is not installed.
   static Future<Map<String, String>> drumFiles(
-      String packId, String kitId) async {
+    String packId,
+    String kitId,
+  ) async {
     final d = await kitDir(packId, kitId);
     final out = <String, String>{};
     if (!d.existsSync()) return out;
@@ -85,7 +87,9 @@ class PackStore {
         final bytes = await _download(http, s.url);
         final got = sha256.convert(bytes).toString();
         if (got != s.sha256) {
-          throw StateError('الملف ${s.name} نزل ناقص أو اتغير (sha256 مش مطابق)');
+          throw StateError(
+            'الملف ${s.name} نزل ناقص أو اتغير (sha256 مش مطابق)',
+          );
         }
         target.writeAsBytesSync(bytes, flush: true);
         out[s.drumId] = target.path;
@@ -112,7 +116,9 @@ class PackStore {
   }
 
   static Future<Directory> instrumentDir(
-      String packId, String instrumentId) async {
+    String packId,
+    String instrumentId,
+  ) async {
     final root = await dir();
     final d = Directory('${root.path}/$packId/inst_$instrumentId');
     if (!d.existsSync()) d.createSync(recursive: true);
@@ -158,7 +164,9 @@ class PackStore {
 
   /// The stored notes of an installed instrument, keyed by MIDI number.
   static Future<Map<int, String>> instrumentFiles(
-      String packId, String instrumentId) async {
+    String packId,
+    String instrumentId,
+  ) async {
     final d = await instrumentDir(packId, instrumentId);
     final out = <int, String>{};
     if (!d.existsSync()) return out;
@@ -171,7 +179,9 @@ class PackStore {
   }
 
   static Future<bool> instrumentInstalled(
-      String packId, String instrumentId) async {
+    String packId,
+    String instrumentId,
+  ) async {
     final files = await instrumentFiles(packId, instrumentId);
     return files.isNotEmpty;
   }
@@ -191,7 +201,11 @@ class PackStore {
   }
 
   static Future<void> markInstalled(
-      String packId, String kitId, int bytes, String voiceKit) async {
+    String packId,
+    String kitId,
+    int bytes,
+    String voiceKit,
+  ) async {
     final f = await installedIndex();
     List<dynamic> all;
     try {
@@ -199,8 +213,9 @@ class PackStore {
     } catch (_) {
       all = <dynamic>[];
     }
-    all.removeWhere((dynamic e) =>
-        e is Map && e['packId'] == packId && e['kitId'] == kitId);
+    all.removeWhere(
+      (dynamic e) => e is Map && e['packId'] == packId && e['kitId'] == kitId,
+    );
     all.add(<String, dynamic>{
       'packId': packId,
       'kitId': kitId,

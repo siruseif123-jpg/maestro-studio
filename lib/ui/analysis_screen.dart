@@ -59,25 +59,48 @@ class AnalysisScreen extends StatelessWidget {
                         spacing: 8,
                         runSpacing: 8,
                         children: <Widget>[
-                          _metric('LUFS', a.lufs.toStringAsFixed(1),
-                              a.lufs > -9 ? MColors.danger : MColors.mint),
-                          _metric('True peak',
-                              '${a.truePeakDb.toStringAsFixed(1)} dB',
-                              a.truePeakDb > -1 ? MColors.danger : MColors.mint),
-                          _metric('Peak', '${a.peakDb.toStringAsFixed(1)} dB',
-                              MColors.text),
-                          _metric('RMS', '${a.rmsDb.toStringAsFixed(1)} dB',
-                              MColors.text),
-                          _metric('Crest', '${a.crestDb.toStringAsFixed(1)} dB',
-                              MColors.amber),
-                          _metric('Stereo width',
-                              a.stereoWidth.toStringAsFixed(2), MColors.text),
-                          _metric('Clipping', '${a.clippingSamples}',
-                              a.clippingSamples > 0
-                                  ? MColors.danger
-                                  : MColors.mint),
-                          _metric('DC offset',
-                              a.dcOffset.toStringAsFixed(4), MColors.text),
+                          _metric(
+                            'LUFS',
+                            a.lufs.toStringAsFixed(1),
+                            a.lufs > -9 ? MColors.danger : MColors.mint,
+                          ),
+                          _metric(
+                            'True peak',
+                            '${a.truePeakDb.toStringAsFixed(1)} dB',
+                            a.truePeakDb > -1 ? MColors.danger : MColors.mint,
+                          ),
+                          _metric(
+                            'Peak',
+                            '${a.peakDb.toStringAsFixed(1)} dB',
+                            MColors.text,
+                          ),
+                          _metric(
+                            'RMS',
+                            '${a.rmsDb.toStringAsFixed(1)} dB',
+                            MColors.text,
+                          ),
+                          _metric(
+                            'Crest',
+                            '${a.crestDb.toStringAsFixed(1)} dB',
+                            MColors.amber,
+                          ),
+                          _metric(
+                            'Stereo width',
+                            a.stereoWidth.toStringAsFixed(2),
+                            MColors.text,
+                          ),
+                          _metric(
+                            'Clipping',
+                            '${a.clippingSamples}',
+                            a.clippingSamples > 0
+                                ? MColors.danger
+                                : MColors.mint,
+                          ),
+                          _metric(
+                            'DC offset',
+                            a.dcOffset.toStringAsFixed(4),
+                            MColors.text,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 12),
@@ -114,17 +137,24 @@ class AnalysisScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
-                                Text(d.title,
-                                    style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w800)),
+                                Text(
+                                  d.title,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
                                 const SizedBox(height: 2),
                                 Text(d.reason, style: MT.label),
                                 if (d.detail != null) ...<Widget>[
                                   const SizedBox(height: 2),
-                                  Text(d.detail!,
-                                      style: const TextStyle(
-                                          fontSize: 11, color: MColors.mint)),
+                                  Text(
+                                    d.detail!,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: MColors.mint,
+                                    ),
+                                  ),
                                 ],
                               ],
                             ),
@@ -159,9 +189,14 @@ class AnalysisScreen extends StatelessWidget {
         children: <Widget>[
           Text(label, style: MT.label),
           const SizedBox(height: 2),
-          Text(value,
-              style: TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.w800, color: color)),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
+          ),
         ],
       ),
     );
@@ -174,10 +209,7 @@ class AnalysisScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         children: <Widget>[
-          SizedBox(
-            width: 64,
-            child: Text(name, style: MT.label),
-          ),
+          SizedBox(width: 64, child: Text(name, style: MT.label)),
           Expanded(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(6),
@@ -192,8 +224,11 @@ class AnalysisScreen extends StatelessWidget {
           const SizedBox(width: 8),
           SizedBox(
             width: 56,
-            child: Text('${db.toStringAsFixed(1)} dB',
-                style: MT.mono, textAlign: TextAlign.left),
+            child: Text(
+              '${db.toStringAsFixed(1)} dB',
+              style: MT.mono,
+              textAlign: TextAlign.left,
+            ),
           ),
         ],
       ),

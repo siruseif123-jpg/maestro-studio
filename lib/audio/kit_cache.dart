@@ -58,12 +58,7 @@ class KitCache {
   /// already playable while this runs.
   static Future<void> save(String dirPath, GeneratedKit kit) async {
     try {
-      await compute(_write, <Object>[
-        dirPath,
-        kit.drums,
-        kit.voices,
-        _stamp(),
-      ]);
+      await compute(_write, <Object>[dirPath, kit.drums, kit.voices, _stamp()]);
     } catch (_) {
       // A cache that cannot be written only costs time next launch.
     }
@@ -90,13 +85,11 @@ class KitCache {
     // A cached kit is about 4 MB. Keep the four most recent ones and drop the
     // rest, so switching kits cannot quietly fill the phone.
     try {
-      final dirs = Directory(dirPath)
-          .parent
-          .listSync()
-          .whereType<Directory>()
-          .toList()
-        ..sort((a, b) =>
-            b.statSync().modified.compareTo(a.statSync().modified));
+      final dirs =
+          Directory(dirPath).parent.listSync().whereType<Directory>().toList()
+            ..sort(
+              (a, b) => b.statSync().modified.compareTo(a.statSync().modified),
+            );
       for (final d in dirs.skip(4)) {
         try {
           d.deleteSync(recursive: true);

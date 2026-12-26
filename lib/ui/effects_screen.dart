@@ -30,24 +30,37 @@ class _EffectsScreenState extends State<EffectsScreen> {
       children: <Widget>[
         Row(
           children: <Widget>[
-            const Expanded(child: SectionTitle('بلاجنز')),
+            const SizedBox(width: 96, child: SectionTitle('بلاجنز')),
             const SizedBox(width: 10),
-            MChip(
-              label: 'ماستر',
-              selected: isMaster,
-              onTap: () => setState(() => _target = StudioController.masterTarget),
-            ),
-            const SizedBox(width: 6),
-            for (final Track t in c.pattern.tracks)
-              Padding(
-                padding: const EdgeInsets.only(left: 4),
-                child: MChip(
-                  label: t.nameAr,
-                  dense: true,
-                  selected: _target == t.id,
-                  onTap: () => setState(() => _target = t.id),
+            // ١٠ قنوات + الماستر مبيشيلهمش عرض ٧١٦dp، فالقنوات بتتسكرول.
+            Expanded(
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    MChip(
+                      label: 'ماستر',
+                      selected: isMaster,
+                      onTap: () => setState(
+                        () => _target = StudioController.masterTarget,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    for (final Track t in c.pattern.tracks)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4),
+                        child: MChip(
+                          label: t.nameAr,
+                          dense: true,
+                          selected: _target == t.id,
+                          onTap: () => setState(() => _target = t.id),
+                        ),
+                      ),
+                  ],
                 ),
               ),
+            ),
           ],
         ),
         const SizedBox(height: 6),
@@ -71,8 +84,7 @@ class _EffectsScreenState extends State<EffectsScreen> {
                       child: Row(
                         children: <Widget>[
                           Expanded(child: Text(p.name)),
-                          Text('${p.chain.effects.length}',
-                              style: MT.label),
+                          Text('${p.chain.effects.length}', style: MT.label),
                         ],
                       ),
                     ),
@@ -95,8 +107,7 @@ class _EffectsScreenState extends State<EffectsScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      const Text('مفيش بلاجنز على التراك ده',
-                          style: MT.label),
+                      const Text('مفيش بلاجنز على التراك ده', style: MT.label),
                       const SizedBox(height: 10),
                       _addButton(c),
                     ],
@@ -183,7 +194,9 @@ class _EffectsScreenState extends State<EffectsScreen> {
         ),
         actions: <Widget>[
           TextButton(
-              onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('إلغاء'),
+          ),
           FilledButton(
             onPressed: () {
               c.saveChainPreset(ctrl.text, _target);
@@ -288,7 +301,10 @@ class _EffectCard extends StatelessWidget {
         color: MColors.panel,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-            color: effect.enabled ? color.withValues(alpha: 0.55) : MColors.stroke),
+          color: effect.enabled
+              ? color.withValues(alpha: 0.55)
+              : MColors.stroke,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -301,9 +317,13 @@ class _EffectCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(meta.labelAr,
-                        style: const TextStyle(
-                            fontSize: 13, fontWeight: FontWeight.w800)),
+                    Text(
+                      meta.labelAr,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                     Text(meta.labelEn, style: MT.label),
                   ],
                 ),
@@ -333,11 +353,19 @@ class _EffectCard extends StatelessWidget {
           const SizedBox(height: 4),
           Row(
             children: <Widget>[
-              _mini(Icons.arrow_back_rounded, () => controller.moveEffect(target, index, 1)),
-              _mini(Icons.arrow_forward_rounded, () => controller.moveEffect(target, index, -1)),
+              _mini(
+                Icons.arrow_back_rounded,
+                () => controller.moveEffect(target, index, 1),
+              ),
+              _mini(
+                Icons.arrow_forward_rounded,
+                () => controller.moveEffect(target, index, -1),
+              ),
               const Spacer(),
-              _mini(Icons.delete_outline_rounded,
-                  () => controller.removeEffect(target, index)),
+              _mini(
+                Icons.delete_outline_rounded,
+                () => controller.removeEffect(target, index),
+              ),
             ],
           ),
           const Divider(color: MColors.stroke, height: 12),
@@ -378,7 +406,10 @@ class _EffectCard extends StatelessWidget {
                       selected: false,
                       color: color,
                       onTap: () => controller.applyBuiltInPreset(
-                          target, index, presets[name]!),
+                        target,
+                        index,
+                        presets[name]!,
+                      ),
                     ),
                   ),
               ],

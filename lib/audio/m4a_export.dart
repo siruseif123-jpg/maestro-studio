@@ -10,14 +10,11 @@ class M4aExporter {
   /// 192 kbps keeps a beat clean on a phone and still small enough to send.
   static const int defaultBitRate = 192000;
 
-  static Future<File> encode(
-    File wav, {
-    int bitRate = defaultBitRate,
-  }) async {
-    final result = await _channel.invokeMapMethod<String, dynamic>('encode', <String, dynamic>{
-      'wavPath': wav.path,
-      'bitRate': bitRate,
-    });
+  static Future<File> encode(File wav, {int bitRate = defaultBitRate}) async {
+    final result = await _channel.invokeMapMethod<String, dynamic>(
+      'encode',
+      <String, dynamic>{'wavPath': wav.path, 'bitRate': bitRate},
+    );
     final path = result?['path'] as String?;
     if (path == null) {
       throw StateError('الترميز مرجعش ملف');
@@ -29,13 +26,17 @@ class M4aExporter {
 /// Sizes shown on the export screen before anything is written, so the user
 /// knows what they are about to get.
 class ExportEstimate {
-  const ExportEstimate(this.duration, {this.bitRate = M4aExporter.defaultBitRate});
+  const ExportEstimate(
+    this.duration, {
+    this.bitRate = M4aExporter.defaultBitRate,
+  });
 
   final Duration duration;
   final int bitRate;
 
   int get wavBytes => (44100 * 2 * 2 * duration.inMilliseconds / 1000).round();
-  int get m4aBytes => (bitRate / 8.0 * (duration.inMilliseconds / 1000.0)).round();
+  int get m4aBytes =>
+      (bitRate / 8.0 * (duration.inMilliseconds / 1000.0)).round();
 
   String get wavLabel => _label(wavBytes);
   String get m4aLabel => _label(m4aBytes);

@@ -59,7 +59,8 @@ class BeatScheduler {
       final step = _index % p.totalSteps;
       final swingOffset = step.isOdd
           ? Duration(
-              microseconds: (stepDur.inMicroseconds * p.swing * 0.5).round())
+              microseconds: (stepDur.inMicroseconds * p.swing * 0.5).round(),
+            )
           : Duration.zero;
       _trigger(p, step, _nextHit + swingOffset);
       currentStep = step;
@@ -78,17 +79,25 @@ class BeatScheduler {
         if (step >= t.steps.length) continue;
         final v = t.steps[step];
         if (v <= 0) continue;
-        engine.playDrum(t.id,
-            velocity: v, volume: t.volume, pan: t.pan, at: at);
+        engine.playDrum(
+          t.id,
+          velocity: v,
+          volume: t.volume,
+          pan: t.pan,
+          at: at,
+        );
       } else {
         for (final n in t.notes) {
           if (n.step != step) continue;
-          engine.playNote(t.id, n.midi,
-              velocity: n.velocity,
-              volume: t.volume,
-              pan: t.pan,
-              cents: n.cents.toDouble(),
-              at: at);
+          engine.playNote(
+            t.id,
+            n.midi,
+            velocity: n.velocity,
+            volume: t.volume,
+            pan: t.pan,
+            cents: n.cents.toDouble(),
+            at: at,
+          );
         }
       }
     }

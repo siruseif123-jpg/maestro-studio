@@ -41,7 +41,9 @@ class ProjectStore {
   static Future<File> save(Pattern p) async {
     final d = await dir();
     final f = File('${d.path}/${p.id}.json');
-    await f.writeAsString(const JsonEncoder.withIndent('  ').convert(p.toJson()));
+    await f.writeAsString(
+      const JsonEncoder.withIndent('  ').convert(p.toJson()),
+    );
     return f;
   }
 

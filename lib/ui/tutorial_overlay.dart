@@ -28,70 +28,88 @@ const List<TutorialStep> kTutorialSteps = <TutorialStep>[
     tab: 0,
     part: TutorialPart.rail,
     title: 'ده شريط التنقل',
-    body: 'من هنا تتنقل بين الاستوديو والبادز والميكس والبلاجنز والتحليل والتصدير والأصوات. '
+    body:
+        'من هنا تتنقل بين الاستوديو والبادز والميكس والبلاجنز والتحليل والتصدير والأصوات. '
         'إحنا هنلف عليهم كلهم في دقيقة.',
   ),
   TutorialStep(
     tab: 0,
     part: TutorialPart.transport,
     title: 'شريط التشغيل',
-    body: 'دوس ▶ تسمع البيت. جنبه سرعة البيت (BPM) والسوينج وعدد الخطوات. '
-        '«تراجع» بيرجّع أي حاجة مسحتها بالغلط.',
+    body:
+        'دوس ▶ تسمع البيت. جنبه سرعة البيت (BPM) والسوينج وعدد الخطوات. '
+        '«تراجع» بيرجّع أي حاجة مسحتها بالغلط، وزرار «سجّل» الأحمر بينقلك على شاشة التسجيل.',
   ),
   TutorialStep(
     tab: 0,
     part: TutorialPart.sequencer,
     title: 'السيكوينسر',
-    body: 'كل صف آلة وكل مربع خطوة. دوس على المربع يشغّل الصوت في الوقت ده، '
+    body:
+        'كل صف آلة وكل مربع خطوة. دوس على المربع يشغّل الصوت في الوقت ده، '
         'ودوس مطوّل على اسم الصف يمسح الصف كله.',
   ),
   TutorialStep(
     tab: 0,
     part: TutorialPart.moodChip,
     title: 'المزاج',
-    body: 'دوس «مزاج» تقوله إحساسك (حزين، فرحان، طاقة…) وهو يطلعلك بيت جاهز بمقام شرقي. '
+    body:
+        'دوس «مزاج» تقوله إحساسك (حزين، فرحان، طاقة…) وهو يطلعلك بيت جاهز بمقام شرقي. '
         '«شكل تاني» بيديك بيت جديد بنفس المزاج.',
   ),
   TutorialStep(
     tab: 1,
     part: TutorialPart.content,
     title: 'البادز',
-    body: '٨ بادز كبيرة تتعزف بإيد واحدة، وتحتها كيبورد الباس والليد. '
+    body:
+        '٨ بادز كبيرة تتعزف بإيد واحدة، وتحتها كيبورد الباس والليد. '
         'تحت العنوان في «مؤثرات أداء»: تايب ستوب وستاتر وريفيرس.',
   ),
   TutorialStep(
     tab: 5,
     part: TutorialPart.content,
     title: 'الميكس والماستر',
-    body: 'لكل قناة مستواها وجنبها الفوليوم وزر الكتم والسولو. '
+    body:
+        'لكل قناة مستواها وجنبها الفوليوم وزر الكتم والسولو. '
         'الماستر على الشمال: بريسيتس جاهزة، جين، وليميتر شغال على آخر السلسلة.',
   ),
   TutorialStep(
     tab: 3,
     part: TutorialPart.content,
     title: 'البلاجنز',
-    body: 'ريفيرب وديلي وكومبريسر وإيكو وساتشوريش وغيرهم. '
+    body:
+        'ريفيرب وديلي وكومبريسر وإيكو وساتشوريش وغيرهم. '
         'تركّب أكتر من بلاجن على نفس القناة، وتحفظ السلسلة باسم ترجعله بعدين.',
   ),
   TutorialStep(
     tab: 4,
     part: TutorialPart.content,
     title: 'التحليل',
-    body: 'بيقرا صوت الماستر نفسه ويقولك الأرقام: الطيف، أعلى نقطة (true peak)، والليدنس. '
+    body:
+        'بيقرا صوت الماستر نفسه ويقولك الأرقام: الطيف، أعلى نقطة (true peak)، والليدنس. '
         'كل قرار بيظهر جنبه الرقم اللي بنى عليه.',
+  ),
+  TutorialStep(
+    tab: 6,
+    part: TutorialPart.content,
+    title: 'التسجيل',
+    body:
+        'من هنا تسجّل صوتك فوق البييت: دوس «ابدأ التسجيل» والبييت هيشتغل معاك، '
+        'وكل تيك بيتحفظ لوحده. بعد كده صحّح النغمة واسمع التيك من نفس الشاشة.',
   ),
   TutorialStep(
     tab: 7,
     part: TutorialPart.content,
     title: 'التصدير',
-    body: 'WAV جودة كاملة، أو M4A حجم صغير للمشاركة. التطبيق بيقولك حجم الملف المتوقع '
+    body:
+        'WAV جودة كاملة، أو M4A حجم صغير للمشاركة. التطبيق بيقولك حجم الملف المتوقع '
         'قبل ما تصدّر، والتسجيل اللي سجلته بيتحط في الميكس.',
   ),
   TutorialStep(
     tab: 9,
     part: TutorialPart.content,
     title: 'الأصوات',
-    body: 'مكتبة أصوات حقيقية برخصة CC0 بتنزّلها بنفسك. مفيش أي تنزيل أوتوماتيك — '
+    body:
+        'مكتبة أصوات حقيقية برخصة CC0 بتنزّلها بنفسك. مفيش أي تنزيل أوتوماتيك — '
         'كل تنزيل بقرارك من هنا، والتطبيق بيتأكد من الملف بعد ما ينزل.',
   ),
 ];
@@ -148,18 +166,23 @@ class TutorialOverlay extends StatelessWidget {
                     constraints: const BoxConstraints(maxWidth: 620),
                     child: MPanel(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 16),
+                        horizontal: 20,
+                        vertical: 16,
+                      ),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Row(
                             children: <Widget>[
-                              Text('${i + 1}/${kTutorialSteps.length}',
-                                  style: MT.mono),
+                              Text(
+                                '${i + 1}/${kTutorialSteps.length}',
+                                style: MT.mono,
+                              ),
                               const SizedBox(width: 10),
                               Expanded(
-                                  child: Text(step.title, style: MT.title)),
+                                child: Text(step.title, style: MT.title),
+                              ),
                             ],
                           ),
                           const SizedBox(height: 8),
@@ -210,7 +233,9 @@ class _Spotlight extends CustomPainter {
       Path()..addRRect(rrect),
     );
     canvas.drawPath(
-        path, Paint()..color = Colors.black.withValues(alpha: 0.84));
+      path,
+      Paint()..color = Colors.black.withValues(alpha: 0.84),
+    );
     canvas.drawRRect(
       rrect,
       Paint()

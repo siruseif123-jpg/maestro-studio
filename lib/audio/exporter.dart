@@ -57,7 +57,8 @@ class Exporter {
     while (sw.elapsedMicroseconds < totalUs) {
       await Future<void>.delayed(const Duration(milliseconds: 120));
       onProgress?.call(
-          (sw.elapsedMicroseconds / totalUs).clamp(0.0, 1.0).toDouble());
+        (sw.elapsedMicroseconds / totalUs).clamp(0.0, 1.0).toDouble(),
+      );
     }
 
     scheduler.stop();

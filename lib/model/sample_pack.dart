@@ -26,14 +26,14 @@ class PackSample {
   final int bytes;
 
   factory PackSample.fromJson(Map<String, dynamic> j) => PackSample(
-        drumId: j['drumId'] as String,
-        variant: (j['variant'] as num).toInt(),
-        name: j['name'] as String,
-        sourcePath: j['sourcePath'] as String? ?? '',
-        url: j['url'] as String,
-        sha256: j['sha256'] as String,
-        bytes: (j['bytes'] as num).toInt(),
-      );
+    drumId: j['drumId'] as String,
+    variant: (j['variant'] as num).toInt(),
+    name: j['name'] as String,
+    sourcePath: j['sourcePath'] as String? ?? '',
+    url: j['url'] as String,
+    sha256: j['sha256'] as String,
+    bytes: (j['bytes'] as num).toInt(),
+  );
 }
 
 /// A kit built from real recorded samples, with its provenance attached.
@@ -57,12 +57,12 @@ class PackKit {
   final String voiceKit;
 
   factory PackKit.fromJson(Map<String, dynamic> j) => PackKit(
-        id: j['id'] as String,
-        labelAr: j['labelAr'] as String,
-        labelEn: j['labelEn'] as String? ?? '',
-        variant: (j['variant'] as num).toInt(),
-        voiceKit: j['voiceKit'] as String? ?? 'trap808',
-      );
+    id: j['id'] as String,
+    labelAr: j['labelAr'] as String,
+    labelEn: j['labelEn'] as String? ?? '',
+    variant: (j['variant'] as num).toInt(),
+    voiceKit: j['voiceKit'] as String? ?? 'trap808',
+  );
 }
 
 /// MIDI number for a note name like `C4`, `A#3` or `Bb2`.
@@ -137,14 +137,15 @@ class PackInstrument {
       notes.map((PackInstrumentNote n) => n.midi).reduce(math.max);
 
   factory PackInstrument.fromJson(Map<String, dynamic> j) => PackInstrument(
-        id: j['id'] as String,
-        labelAr: j['labelAr'] as String,
-        labelEn: j['labelEn'] as String? ?? '',
-        notes: (j['notes'] as List<dynamic>? ?? <dynamic>[])
-            .map((dynamic e) =>
-                PackInstrumentNote.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
+    id: j['id'] as String,
+    labelAr: j['labelAr'] as String,
+    labelEn: j['labelEn'] as String? ?? '',
+    notes: (j['notes'] as List<dynamic>? ?? <dynamic>[])
+        .map(
+          (dynamic e) => PackInstrumentNote.fromJson(e as Map<String, dynamic>),
+        )
+        .toList(),
+  );
 }
 
 /// A sound pack: licence, source, files and the kits it unlocks.
@@ -188,26 +189,25 @@ class SamplePack {
   }
 
   factory SamplePack.fromJson(Map<String, dynamic> j) => SamplePack(
-        id: j['id'] as String,
-        nameAr: j['nameAr'] as String,
-        nameEn: j['nameEn'] as String? ?? '',
-        author: j['author'] as String? ?? '',
-        licence: j['licence'] as String,
-        licenceUrl: j['licenceUrl'] as String? ?? '',
-        sourceUrl: j['sourceUrl'] as String? ?? '',
-        noteAr: j['noteAr'] as String? ?? '',
-        kits: (j['kits'] as List<dynamic>? ?? <dynamic>[])
-            .map((dynamic e) => PackKit.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        samples: (j['samples'] as List<dynamic>? ?? <dynamic>[])
-            .map((dynamic e) => PackSample.fromJson(e as Map<String, dynamic>))
-            .toList(),
-        totalBytes: (j['totalBytes'] as num?)?.toInt() ?? 0,
-        instruments: (j['instruments'] as List<dynamic>? ?? <dynamic>[])
-            .map((dynamic e) =>
-                PackInstrument.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
+    id: j['id'] as String,
+    nameAr: j['nameAr'] as String,
+    nameEn: j['nameEn'] as String? ?? '',
+    author: j['author'] as String? ?? '',
+    licence: j['licence'] as String,
+    licenceUrl: j['licenceUrl'] as String? ?? '',
+    sourceUrl: j['sourceUrl'] as String? ?? '',
+    noteAr: j['noteAr'] as String? ?? '',
+    kits: (j['kits'] as List<dynamic>? ?? <dynamic>[])
+        .map((dynamic e) => PackKit.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    samples: (j['samples'] as List<dynamic>? ?? <dynamic>[])
+        .map((dynamic e) => PackSample.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    totalBytes: (j['totalBytes'] as num?)?.toInt() ?? 0,
+    instruments: (j['instruments'] as List<dynamic>? ?? <dynamic>[])
+        .map((dynamic e) => PackInstrument.fromJson(e as Map<String, dynamic>))
+        .toList(),
+  );
 
   static SamplePack parse(String raw) =>
       SamplePack.fromJson(jsonDecode(raw) as Map<String, dynamic>);
