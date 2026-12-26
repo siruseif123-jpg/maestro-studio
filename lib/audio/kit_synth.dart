@@ -282,6 +282,14 @@ class KitLibrary {
     sha3bi,
   ];
 
+  /// Labels for kits that come from a downloaded sample pack: they have no
+  /// synthesized recipe, only a name and files.
+  static final Map<String, String> extraLabels = <String, String>{};
+
+  /// The Arabic label for any kit id, pack kits included.
+  static String labelFor(String id) =>
+      extraLabels[id] ?? byId(id).labelAr;
+
   static KitSpec byId(String id) {
     for (final k in all) {
       if (k.id == id) return k;

@@ -13,6 +13,7 @@ import 'ui/pads_screen.dart';
 import 'ui/piano_roll_screen.dart';
 import 'ui/projects_screen.dart';
 import 'ui/record_screen.dart';
+import 'ui/sounds_screen.dart';
 import 'ui/studio_screen.dart';
 import 'ui/theme.dart';
 import 'ui/widgets.dart';
@@ -90,6 +91,7 @@ class _RootShellState extends State<RootShell> {
     'التسجيل',
     'التصدير',
     'المشاريع',
+    'الأصوات',
     'عن التطبيق',
   ];
 
@@ -103,6 +105,7 @@ class _RootShellState extends State<RootShell> {
     Icons.mic_rounded,
     Icons.ios_share_rounded,
     Icons.folder_copy_rounded,
+    Icons.library_music_rounded,
     Icons.info_outline_rounded,
   ];
 
@@ -125,6 +128,8 @@ class _RootShellState extends State<RootShell> {
       case 8:
         return const ProjectsScreen();
       case 9:
+        return const SoundsScreen();
+      case 10:
         return const CreditsScreen();
       case 0:
       default:

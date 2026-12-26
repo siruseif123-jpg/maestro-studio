@@ -1,0 +1,275 @@
+{
+  "generatedFrom": "https://github.com/stargatedaw/stargate-sample-pack",
+  "licence": "CC0 1.0 Universal",
+  "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "note": "كل ملف في التطبيق متسجل هنا بالمسار الأصلي والهاش. لو الهاش مش مطابق، الملف مايتستخدمش.",
+  "packs": [
+    {
+      "id": "stargate_cc0_drums",
+      "nameAr": "درامز ستارجيت (CC0)",
+      "nameEn": "Stargate CC0 Drums",
+      "author": "Stargate DAW community (Fugue State Audio + Freesound contributors)",
+      "licence": "CC0 1.0 Universal",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceUrl": "https://github.com/stargatedaw/stargate-sample-pack",
+      "files": [
+        {
+          "drumId": "kick",
+          "variant": 0,
+          "name": "347166__dvbeats__kick-drum-1.wav",
+          "sourcePath": "stargate-sample-pack/freesound/drums/kick/347166__dvbeats__kick-drum-1.wav",
+          "sha256": "00cbd023a37dd364e8a8143910d41eca177e3b68ef3be5b6b134ede9940cf24f",
+          "bytes": 44452
+        },
+        {
+          "drumId": "kick",
+          "variant": 1,
+          "name": "sdbkit-kick.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/kicks/sdbkit-kick.wav",
+          "sha256": "ae1694fbba73717d459009283c1c942d07d3db46d84358282175ecec060d8fd1",
+          "bytes": 52742
+        },
+        {
+          "drumId": "kick",
+          "variant": 2,
+          "name": "266764__hard3eat__synth-kick-3.wav",
+          "sourcePath": "stargate-sample-pack/freesound/drums/kick/266764__hard3eat__synth-kick-3.wav",
+          "sha256": "7bb46cc16b084db18bfcfc231f8c8e87ebfa4f4e0f4000d4f2caaab719ef495b",
+          "bytes": 86534
+        },
+        {
+          "drumId": "kick",
+          "variant": 3,
+          "name": "x0xproc1-kick.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/kicks/x0xproc1-kick.wav",
+          "sha256": "debd64498f2912701f9d7b1948a00840a5ca3ee424111945d2be5601c7cf735e",
+          "bytes": 110636
+        },
+        {
+          "drumId": "snare",
+          "variant": 0,
+          "name": "387186__alexiero-1__ai-snare-20.wav",
+          "sourcePath": "stargate-sample-pack/freesound/drums/snare/387186__alexiero-1__ai-snare-20.wav",
+          "sha256": "55aca22829d6a54590e54be9c44040689427239d8e874e9242e30ee455125e0c",
+          "bytes": 56846
+        },
+        {
+          "drumId": "snare",
+          "variant": 1,
+          "name": "212233__alexthegr81__tapesnare-5.wav",
+          "sourcePath": "stargate-sample-pack/freesound/drums/snare/212233__alexthegr81__tapesnare-5.wav",
+          "sha256": "ee993d97df9e4cec6f21dd305b007287f8b6cd7f32d68b67cc747d245a238b13",
+          "bytes": 57182
+        },
+        {
+          "drumId": "snare",
+          "variant": 2,
+          "name": "synthkit-snare.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/snares/synthkit-snare.wav",
+          "sha256": "177549cd845ecccef1a4a8d89bfa0ff3df7279e1e6016ff05534db0b3e1f541e",
+          "bytes": 61952
+        },
+        {
+          "drumId": "snare",
+          "variant": 3,
+          "name": "distkit-snare.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/snares/distkit-snare.wav",
+          "sha256": "bca873444c1a07f1aaaa79ed304faf593d375a4330c73b2aaadb563947fe4422",
+          "bytes": 68840
+        },
+        {
+          "drumId": "clap",
+          "variant": 0,
+          "name": "448221__toxicfilmzsrsounds__hip-hop-clap.wav",
+          "sourcePath": "stargate-sample-pack/freesound/drums/clap/448221__toxicfilmzsrsounds__hip-hop-clap.wav",
+          "sha256": "24605b629a4f0d5a68f0aa245ad26671e11a7ef16cc3ef742840fb9275b542f3",
+          "bytes": 27236
+        },
+        {
+          "drumId": "clap",
+          "variant": 1,
+          "name": "distkit-clap.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/claps/distkit-clap.wav",
+          "sha256": "cce0b2d65bcde1c0444408cb7e6a4d34b3a42583d5dce24141e62671fb0cbba4",
+          "bytes": 51122
+        },
+        {
+          "drumId": "clap",
+          "variant": 2,
+          "name": "synthkit-clap.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/claps/synthkit-clap.wav",
+          "sha256": "460a3df47807708de89e8f9a7f845993e05dfec9f16416b1f86603301067bd06",
+          "bytes": 55676
+        },
+        {
+          "drumId": "clap",
+          "variant": 3,
+          "name": "509526__synthnisse__claps.wav",
+          "sourcePath": "stargate-sample-pack/freesound/drums/clap/509526__synthnisse__claps.wav",
+          "sha256": "560f9a1e417d854d78c8be87285c02d33f7d5944ede91d5702921af821d9dec7",
+          "bytes": 58096
+        },
+        {
+          "drumId": "hat",
+          "variant": 0,
+          "name": "439766__twentytwentymusic__electronic-closed-hat-9.wav",
+          "sourcePath": "stargate-sample-pack/freesound/drums/cymbal/closed/439766__twentytwentymusic__electronic-closed-hat-9.wav",
+          "sha256": "a48ab57d2d8c228f3cff35f3c35e034e7bc548755402f173d80ec733d6f58ba2",
+          "bytes": 21138
+        },
+        {
+          "drumId": "hat",
+          "variant": 1,
+          "name": "x0xproc2-hatclsd.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/hihats/x0xproc2-hatclsd.wav",
+          "sha256": "49e1268f26e2a90c492049a5d89e85478e03419fb166bb11b751a8ba4c2c196e",
+          "bytes": 33236
+        },
+        {
+          "drumId": "hat",
+          "variant": 2,
+          "name": "x0xproc1-hatclsd.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/hihats/x0xproc1-hatclsd.wav",
+          "sha256": "a43d2df5a21845c5256fb09ff3f1b97105514ef18b2a57bbc33d80c8892efc11",
+          "bytes": 51644
+        },
+        {
+          "drumId": "hat",
+          "variant": 3,
+          "name": "sdbkit-hatclsd.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/hihats/sdbkit-hatclsd.wav",
+          "sha256": "f85a1a670067253f86bcd33a190242a95b474a9973f716d031e8a704cd40744a",
+          "bytes": 53558
+        },
+        {
+          "drumId": "openhat",
+          "variant": 0,
+          "name": "439820__twentytwentymusic__electronic-open-hat-7.wav",
+          "sourcePath": "stargate-sample-pack/freesound/drums/cymbal/open/439820__twentytwentymusic__electronic-open-hat-7.wav",
+          "sha256": "0ff46842faba2cd0ebd334578f6c28ab3fccd526a3de109f457c5566fdcf3739",
+          "bytes": 22108
+        },
+        {
+          "drumId": "openhat",
+          "variant": 1,
+          "name": "165028__rodrigo-the-mad__mini-909ish-open-hat.wav",
+          "sourcePath": "stargate-sample-pack/freesound/drums/cymbal/open/165028__rodrigo-the-mad__mini-909ish-open-hat.wav",
+          "sha256": "f494749990dd40a4918bfc0e66a7df5e29aba03819d985918d2cafb16b2adc1c",
+          "bytes": 36452
+        },
+        {
+          "drumId": "openhat",
+          "variant": 2,
+          "name": "165027__rodrigo-the-mad__mini-open-hihat.wav",
+          "sourcePath": "stargate-sample-pack/freesound/drums/cymbal/open/165027__rodrigo-the-mad__mini-open-hihat.wav",
+          "sha256": "5f5ff5b42db635da420e5f098160ade2c157f300a63b5c48dbbfaee6b92aa55d",
+          "bytes": 42462
+        },
+        {
+          "drumId": "openhat",
+          "variant": 3,
+          "name": "x0xproc1-hatopen.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/hihats/x0xproc1-hatopen.wav",
+          "sha256": "c6a17e715380911a708f6a2ce9b15dea5eac78a3a2ffc89404dfd04aef9e1c05",
+          "bytes": 140126
+        },
+        {
+          "drumId": "perc",
+          "variant": 0,
+          "name": "distkit-claves.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/percussion/distkit-claves.wav",
+          "sha256": "3be640e2234b19464afadcfe76101bd7e38e1a7edab5faeae454d0ab205e3e11",
+          "bytes": 8072
+        },
+        {
+          "drumId": "perc",
+          "variant": 1,
+          "name": "x0xproc2-maracas.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/percussion/x0xproc2-maracas.wav",
+          "sha256": "4730d893f35c3699f0d1a3b3cf379d11353a23bd42c3c4758e864bb358599bd4",
+          "bytes": 20024
+        },
+        {
+          "drumId": "perc",
+          "variant": 2,
+          "name": "x0xproc2-claves.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/percussion/x0xproc2-claves.wav",
+          "sha256": "5b29e8fc66ea6253bf54602178d96743a70108f47e5eb9fb2cc1ea16fd4c56a3",
+          "bytes": 27794
+        },
+        {
+          "drumId": "perc",
+          "variant": 3,
+          "name": "sdbkit-fmperc.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/percussion/sdbkit-fmperc.wav",
+          "sha256": "4525380378a65866f917185b8f4d2ea9910bc7212799b740a4febf572562435d",
+          "bytes": 117296
+        },
+        {
+          "drumId": "tom",
+          "variant": 0,
+          "name": "x0xproc2-hitom.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/toms/x0xproc2-hitom.wav",
+          "sha256": "35dc012905e980babca66c5d8af395b192bdc17ac5803aadf130b205ac4f1628",
+          "bytes": 100334
+        },
+        {
+          "drumId": "tom",
+          "variant": 1,
+          "name": "x0xproc2-midtom.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/toms/x0xproc2-midtom.wav",
+          "sha256": "1f6a79bdedc4f438d4875d267e530eed0cc4c197607c4349f951df87ab7ca6af",
+          "bytes": 128444
+        },
+        {
+          "drumId": "tom",
+          "variant": 2,
+          "name": "sdbkit-midtom.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/toms/sdbkit-midtom.wav",
+          "sha256": "9848e353e6f21047f578baf4b4f4eab5e92835d6237a26cd03122c8f8107f911",
+          "bytes": 155390
+        },
+        {
+          "drumId": "tom",
+          "variant": 3,
+          "name": "synthkit-hitom.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/toms/synthkit-hitom.wav",
+          "sha256": "2c6966492d2bf868e24abac0af4f5fcb025b59b2d9023cbb0134392fbd535fc6",
+          "bytes": 155624
+        },
+        {
+          "drumId": "rim",
+          "variant": 0,
+          "name": "x0xproc2-rimshot.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/percussion/x0xproc2-rimshot.wav",
+          "sha256": "7c4ba10005d5e73dd9055b6c9aeea53b3cfbd57def961cf591a9638591cf7dae",
+          "bytes": 14588
+        },
+        {
+          "drumId": "rim",
+          "variant": 1,
+          "name": "511382__pjhedman__se1-rim.wav",
+          "sourcePath": "stargate-sample-pack/freesound/drums/rimshot/511382__pjhedman__se1-rim.wav",
+          "sha256": "8364abdae3e1c0a01a87359a6fe5cd080ffdb3dd475f901a9580c6fca6bc9aab",
+          "bytes": 29792
+        },
+        {
+          "drumId": "rim",
+          "variant": 2,
+          "name": "x0xproc1-rimshot.wav",
+          "sourcePath": "stargate-sample-pack/fugue-state-audio/drums/percussion/x0xproc1-rimshot.wav",
+          "sha256": "eb6206d6b5a510121f45091fa7a5b87a5c968c0db97fa514c05cee1ba62b5413",
+          "bytes": 39548
+        },
+        {
+          "drumId": "rim",
+          "variant": 3,
+          "name": "455640__uberproduktion__fd808a-rimshot.wav",
+          "sourcePath": "stargate-sample-pack/freesound/drums/rimshot/455640__uberproduktion__fd808a-rimshot.wav",
+          "sha256": "60d51e18ab1d2f06a04dde5c60b472d4358e974b5d20abce043a8ea42d2bf556",
+          "bytes": 52964
+        }
+      ]
+    }
+  ]
+}

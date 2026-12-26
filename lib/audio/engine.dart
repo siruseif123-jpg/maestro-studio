@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 
+import '../state/pack_store.dart';
+
 import '../model/pattern.dart';
 import '../model/effects.dart';
 import 'dsp.dart';
@@ -120,6 +122,26 @@ class MaestroEngine {
   Future<void> useKit(String kitId) async {
     if (!_ready) await init();
     if (_kitId == kitId) return;
+    // A downloaded pack kit keeps its pack and kit id in the pattern, so a
+    // saved project reopens on the same samples.
+    if (kitId.startsWith('pack:')) {
+      final parts = kitId.split(':');
+      if (parts.length == 3) {
+        final files = await PackStore.drumFiles(parts[1], parts[2]);
+        if (files.isNotEmpty) {
+          var voice = 'trap808';
+          for (final r in await PackStore.installedRecords()) {
+            if (r['packId'] == parts[1] &&
+                r['kitId'] == parts[2] &&
+                r['voiceKit'] is String) {
+              voice = r['voiceKit'] as String;
+            }
+          }
+          await useSampleKit(kitId, files, voiceKit: voice);
+          return;
+        }
+      }
+    }
     _kitId = kitId;
     final generated = await compute(generateKit, kitId);
 
@@ -136,6 +158,44 @@ class MaestroEngine {
 
     for (final entry in generated.drums.entries) {
       _drums[entry.key] = await _so.loadMem('${kitId}_${entry.key}.wav', entry.value);
+    }
+    for (final entry in generated.voices.entries) {
+      final map = <int, AudioSource>{};
+      for (final note in entry.value.entries) {
+        map[note.key] = await _so.loadMem(
+            '${kitId}_${entry.key}_${note.key}.wav', note.value);
+      }
+      _voices[entry.key] = map;
+    }
+  }
+
+  /// Loads a kit made of real recorded samples. Melodic voices still come from
+  /// the synthesized kit, so a pack only needs the eight drum sounds.
+  Future<void> useSampleKit(
+    String kitId,
+    Map<String, String> drumFiles, {
+    String voiceKit = 'trap808',
+  }) async {
+    if (!_ready) await init();
+    _kitId = kitId;
+    final generated = await compute(generateKit, voiceKit);
+    for (final src in _drums.values) {
+      await _so.disposeSource(src);
+    }
+    for (final map in _voices.values) {
+      for (final src in map.values) {
+        await _so.disposeSource(src);
+      }
+    }
+    _drums.clear();
+    _voices.clear();
+    for (final entry in generated.drums.entries) {
+      if (drumFiles.containsKey(entry.key)) continue;
+      _drums[entry.key] =
+          await _so.loadMem('${kitId}_${entry.key}.wav', entry.value);
+    }
+    for (final entry in drumFiles.entries) {
+      _drums[entry.key] = await _so.loadFile(entry.value);
     }
     for (final entry in generated.voices.entries) {
       final map = <int, AudioSource>{};

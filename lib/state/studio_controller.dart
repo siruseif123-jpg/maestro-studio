@@ -7,6 +7,8 @@ import '../audio/engine.dart';
 import '../audio/exporter.dart';
 import '../audio/analysis.dart';
 import '../audio/kit_synth.dart';
+import '../model/sample_pack.dart';
+import 'pack_store.dart';
 import '../audio/mix_capture.dart';
 import '../audio/scheduler.dart';
 import '../model/effects.dart';
@@ -159,11 +161,56 @@ class StudioController extends ChangeNotifier {
     _touch();
   }
 
+  // ---- sample packs ------------------------------------------------------
+
+  bool packBusy = false;
+  double packProgress = 0;
+  String packLabel = '';
+  String? packNotice;
+
+  /// Downloads a pack kit (verifying every file) and switches the pattern to it.
+  Future<void> installPackKit(SamplePack pack, PackKit kit) async {
+    if (packBusy) return;
+    packBusy = true;
+    packProgress = 0;
+    packNotice = null;
+    packLabel = 'بننزّل ${kit.labelAr}…';
+    notifyListeners();
+    try {
+      final files = await PackStore.install(
+        pack,
+        kit,
+        onProgress: (double p, String label) {
+          packProgress = p;
+          packLabel = 'بننزّل: $label';
+          notifyListeners();
+        },
+      );
+      final bytes = pack.samplesFor(kit).fold<int>(0, (int a, PackSample s) => a + s.bytes);
+      await PackStore.markInstalled(pack.id, kit.id, bytes, kit.voiceKit);
+      KitLibrary.extraLabels[kit.id] = kit.labelAr;
+      packNotice = 'اتنزّل ${files.length} صوت واتأكد من الـsha256';
+      packBusy = false;
+      notifyListeners();
+      await setKit('pack:${pack.id}:${kit.id}');
+    } catch (e) {
+      packBusy = false;
+      packNotice = 'النزول وقف: $e';
+      notifyListeners();
+    }
+  }
+
+  Future<void> removePackKit(SamplePack pack, PackKit kit) async {
+    await PackStore.remove(pack.id, kit.id);
+    packNotice = 'اتمسح من الموبايل';
+    notifyListeners();
+  }
+
   Future<void> setKit(String kitId) async {
     if (pattern.kitId == kitId) return;
     pattern.kitId = kitId;
     booting = true;
-    bootLabel = 'بنجهّز كيت ${KitLibrary.byId(kitId).labelAr}…';
+    bootLabel = 'بنجهّز كيت ${KitLibrary.labelFor(kitId)}…';
     notifyListeners();
     await engine.useKit(kitId);
     booting = false;

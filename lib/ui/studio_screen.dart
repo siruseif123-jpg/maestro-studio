@@ -42,7 +42,7 @@ class _TransportBar extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 Text(p.name, style: MT.title),
-                Text('كيت ${KitLibrary.byId(p.kitId).labelAr}',
+                Text('كيت ${KitLibrary.labelFor(p.kitId)}',
                     style: MT.label),
               ],
             ),
@@ -180,7 +180,7 @@ class _TransportBar extends StatelessWidget {
           ),
       ],
       child: MChip(
-        label: 'الكيت: ${KitLibrary.byId(c.pattern.kitId).labelAr}',
+        label: 'الكيت: ${KitLibrary.labelFor(c.pattern.kitId)}',
         selected: false,
         onTap: () {},
       ),
