@@ -82,6 +82,7 @@ class StudioController extends ChangeNotifier {
     bootLabel = 'بنجهّز أصوات الكيت…';
     notifyListeners();
     await engine.useKit(pattern.kitId);
+    await _loadProjectInstruments(pattern);
     engine.applyMaster(MasterPreset.byId(pattern.masterPreset), pattern.masterGain);
 
     projects = await ProjectStore.list();
