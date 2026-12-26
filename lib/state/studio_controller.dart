@@ -125,6 +125,39 @@ class StudioController extends ChangeNotifier {
     return pattern.kitId.startsWith('pack:') ? pattern.kitId : null;
   }
 
+  // ------------------------------------------------------------------ undo
+
+  /// Snapshots of the pattern before anything destructive, newest last. A
+  /// cleared track is one tap away from coming back.
+  final List<Pattern> _undo = <Pattern>[];
+
+  bool get canUndo => _undo.isNotEmpty;
+
+  void _snapshot() {
+    _undo.add(pattern.copy());
+    if (_undo.length > 20) _undo.removeAt(0);
+  }
+
+  Future<void> undo() async {
+    if (_undo.isEmpty) return;
+    stop();
+    pattern = _undo.removeLast();
+    booting = true;
+    bootLabel = 'برجّع اللي قبله…';
+    notifyListeners();
+    await ProjectStore.save(pattern);
+    await engine.useKit(pattern.kitId);
+    engine.applyMaster(MasterPreset.byId(pattern.masterPreset), pattern.masterGain);
+    for (final t in pattern.tracks) {
+      engine.applyTrackChain(t.id, t.chain);
+    }
+    engine.applyMasterChain(pattern.masterChain);
+    await _loadProjectInstruments(pattern);
+    booting = false;
+    notice = 'رجّعت الخطوة اللي قبل كده';
+    notifyListeners();
+  }
+
   // ------------------------------------------------------------ instruments
 
   bool instrumentBusy = false;
@@ -211,6 +244,7 @@ class StudioController extends ChangeNotifier {
     int bars = 2,
   }) async {
     stop();
+    _snapshot();
     if (mood != null) moodId = mood;
     if (genre != null) genreId = genre;
     if (seed != null) moodSeed = seed;
@@ -426,6 +460,7 @@ class StudioController extends ChangeNotifier {
   void clearTrack(String trackId) {
     final t = pattern.trackById(trackId);
     if (t == null) return;
+    _snapshot();
     if (t.isDrum) {
       for (var i = 0; i < t.steps.length; i++) {
         t.steps[i] = 0;
@@ -437,6 +472,7 @@ class StudioController extends ChangeNotifier {
   }
 
   void clearAll() {
+    _snapshot();
     for (final t in pattern.tracks) {
       if (t.isDrum) {
         for (var i = 0; i < t.steps.length; i++) {
@@ -466,6 +502,7 @@ class StudioController extends ChangeNotifier {
 
   Future<void> newProject({String? name}) async {
     stop();
+    _snapshot();
     final p = Pattern.starter(name: name ?? 'بيت ${projects.length + 1}');
     await ProjectStore.save(p);
     pattern = p;

@@ -75,6 +75,14 @@ class _TransportBar extends StatelessWidget {
           _kitButton(context, c),
           const SizedBox(width: 6),
           MChip(
+            label: 'تراجع',
+            dense: true,
+            selected: false,
+            color: c.canUndo ? MColors.amber : MColors.stroke,
+            onTap: c.canUndo ? c.undo : () {},
+          ),
+          const SizedBox(width: 6),
+          MChip(
             label: 'مزاج',
             dense: true,
             selected: false,
