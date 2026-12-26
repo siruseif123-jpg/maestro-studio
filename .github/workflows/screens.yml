@@ -30,7 +30,7 @@ jobs:
           git config user.email ci@maestro.local
           git config user.name maestro-ci
           git checkout -B screens
-          git add -f test/goldens
+          git add -f test_goldens/goldens test/goldens 2>/dev/null || git add -f test_goldens/goldens
           git commit -q -m "screens ${GITHUB_SHA}" || echo "no changes"
           git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" screens
         env:
