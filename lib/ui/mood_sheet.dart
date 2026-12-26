@@ -162,6 +162,8 @@ class _MoodSheetState extends State<MoodSheet> {
                     seed: _seed,
                     bars: _bars,
                   );
+                  // A new beat should be heard, not just drawn.
+                  if (!c.playing) c.togglePlay();
                   await widget.onApply?.call(_result);
                   if (context.mounted) Navigator.pop(context);
                 },
