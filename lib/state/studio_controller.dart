@@ -7,8 +7,10 @@ import '../audio/engine.dart';
 import '../audio/exporter.dart';
 import '../audio/kit_synth.dart';
 import '../audio/scheduler.dart';
+import '../model/effects.dart';
 import '../model/pattern.dart';
 import '../model/store.dart';
+import 'presets_store.dart';
 
 /// Single source of truth for the studio UI.
 class StudioController extends ChangeNotifier {
@@ -35,6 +37,10 @@ class StudioController extends ChangeNotifier {
   bool _booted = false;
   Timer? _saveDebounce;
 
+  List<ChainPreset> chainPresets = <ChainPreset>[];
+
+  static const String masterTarget = 'master';
+
   Future<void> boot() async {
     if (_booted) return;
     _booted = true;
@@ -52,6 +58,11 @@ class StudioController extends ChangeNotifier {
     engine.applyMaster(MasterPreset.byId(pattern.masterPreset), pattern.masterGain);
 
     projects = await ProjectStore.list();
+    chainPresets = await PresetStore.list();
+    for (final t in pattern.tracks) {
+      engine.applyTrackChain(t.id, t.chain);
+    }
+    engine.applyMasterChain(pattern.masterChain);
     scheduler.onStep = (s) {
       currentStep = s;
       notifyListeners();
@@ -261,7 +272,96 @@ class StudioController extends ChangeNotifier {
     notifyListeners();
     await engine.useKit(p.kitId);
     engine.applyMaster(MasterPreset.byId(p.masterPreset), p.masterGain);
+    for (final t in p.tracks) {
+      engine.applyTrackChain(t.id, t.chain);
+    }
+    engine.applyMasterChain(p.masterChain);
     booting = false;
+    notifyListeners();
+  }
+
+  // ---------------------------------------------------------------- effects
+
+  EffectChain chainFor(String targetId) => targetId == masterTarget
+      ? pattern.masterChain
+      : (pattern.trackById(targetId)?.chain ?? EffectChain());
+
+  void _syncChain(String targetId) {
+    if (targetId == masterTarget) {
+      engine.applyMasterChain(pattern.masterChain);
+    } else {
+      final t = pattern.trackById(targetId);
+      if (t != null) engine.applyTrackChain(t.id, t.chain);
+    }
+    _touch();
+  }
+
+  void addEffect(String targetId, EffectType type) {
+    final chain = chainFor(targetId);
+    if (chain.effects.length >= 6) return;
+    chain.add(type);
+    _syncChain(targetId);
+  }
+
+  void removeEffect(String targetId, int index) {
+    chainFor(targetId).removeAt(index);
+    _syncChain(targetId);
+  }
+
+  void moveEffect(String targetId, int index, int delta) {
+    chainFor(targetId).move(index, index + delta);
+    _syncChain(targetId);
+  }
+
+  void toggleEffect(String targetId, int index) {
+    final chain = chainFor(targetId);
+    if (index < 0 || index >= chain.effects.length) return;
+    chain.effects[index].enabled = !chain.effects[index].enabled;
+    _syncChain(targetId);
+  }
+
+  void setEffectParam(String targetId, int index, String key, double value) {
+    final chain = chainFor(targetId);
+    if (index < 0 || index >= chain.effects.length) return;
+    chain.effects[index].set(key, value);
+    _syncChain(targetId);
+  }
+
+  void applyBuiltInPreset(
+      String targetId, int index, Map<String, double> preset) {
+    final chain = chainFor(targetId);
+    if (index < 0 || index >= chain.effects.length) return;
+    preset.forEach((String k, double v) => chain.effects[index].set(k, v));
+    _syncChain(targetId);
+  }
+
+  Future<void> saveChainPreset(String name, String targetId) async {
+    final clean = name.trim();
+    if (clean.isEmpty) return;
+    await PresetStore.save(
+        ChainPreset(name: clean, chain: chainFor(targetId).copy()));
+    chainPresets = await PresetStore.list();
+    notice = 'اتحفظت السلسلة باسم "$clean"';
+    notifyListeners();
+  }
+
+  Future<void> applyChainPreset(String name, String targetId) async {
+    for (final p in chainPresets) {
+      if (p.name != name) continue;
+      final target = chainFor(targetId);
+      target.effects
+        ..clear()
+        ..addAll(p.chain.effects.map((Effect e) => e.copy()));
+      _syncChain(targetId);
+      notice = 'اتطبقت السلسلة "$name"';
+      notifyListeners();
+      return;
+    }
+  }
+
+  Future<void> deleteChainPreset(String name) async {
+    await PresetStore.delete(name);
+    chainPresets = await PresetStore.list();
     notifyListeners();
   }
 

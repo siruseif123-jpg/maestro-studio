@@ -4,6 +4,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'state/studio_controller.dart';
 import 'ui/credits_screen.dart';
+import 'ui/effects_screen.dart';
 import 'ui/export_screen.dart';
 import 'ui/mixer_screen.dart';
 import 'ui/pads_screen.dart';
@@ -79,6 +80,7 @@ class _RootShellState extends State<RootShell> {
     'الاستوديو',
     'البادز',
     'البيانو',
+    'البلاجنز',
     'الميكس',
     'التصدير',
     'المشاريع',
@@ -90,6 +92,7 @@ class _RootShellState extends State<RootShell> {
     Icons.apps_rounded,
     Icons.piano_rounded,
     Icons.tune_rounded,
+    Icons.graphic_eq_rounded,
     Icons.ios_share_rounded,
     Icons.folder_copy_rounded,
     Icons.info_outline_rounded,
@@ -102,12 +105,14 @@ class _RootShellState extends State<RootShell> {
       case 2:
         return const PianoRollScreen();
       case 3:
-        return const MixerScreen();
+        return const EffectsScreen();
       case 4:
-        return const ExportScreen();
+        return const MixerScreen();
       case 5:
-        return const ProjectsScreen();
+        return const ExportScreen();
       case 6:
+        return const ProjectsScreen();
+      case 7:
         return const CreditsScreen();
       case 0:
       default:

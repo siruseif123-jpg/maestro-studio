@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_soloud/flutter_soloud.dart';
 
 import '../model/pattern.dart';
+import '../model/effects.dart';
 import 'dsp.dart';
 import 'kit_synth.dart';
 
@@ -67,6 +68,21 @@ class MaestroEngine {
   final Map<String, Map<int, AudioSource>> _voices =
       <String, Map<int, AudioSource>>{};
 
+  /// One mixing bus per track: that is where each channel's effect chain
+  /// lives, so the filters run on the engine's own audio thread.
+  final Map<String, Bus> _buses = <String, Bus>{};
+
+  static const List<String> chainTrackIds = <String>[
+    'kick',
+    'snare',
+    'clap',
+    'hat',
+    'openhat',
+    'perc',
+    'bass',
+    'lead',
+  ];
+
   Future<void> init() async {
     if (_ready) return;
     try {
@@ -87,7 +103,19 @@ class MaestroEngine {
     }
     _ready = true;
     _applyMaster(MasterPreset.byId('balanced'), 0.9);
+    _ensureBuses();
   }
+
+  void _ensureBuses() {
+    for (final id in chainTrackIds) {
+      if (_buses.containsKey(id)) continue;
+      final bus = _so.createMixingBus(name: 'track_$id');
+      bus.playOnEngine();
+      _buses[id] = bus;
+    }
+  }
+
+  int busIdFor(String trackId) => _buses[trackId]?.busId ?? 0;
 
   Future<void> useKit(String kitId) async {
     if (!_ready) await init();
@@ -156,11 +184,8 @@ class MaestroEngine {
     final v = (velocity.clamp(0.0, 1.0) * volume.clamp(0.0, 1.5)).clamp(0.0, 2.0);
     if (v <= 0.0001) return;
     final p = pan.clamp(-1.0, 1.0);
-    if (at == null) {
-      _so.playScheduled(src, now, volume: v, pan: p);
-    } else {
-      _so.playScheduled(src, at, volume: v, pan: p);
-    }
+    final bus = busIdFor(soundId);
+    _so.playScheduled(src, at ?? now, volume: v, pan: p, busId: bus);
   }
 
   void playNote(
@@ -179,7 +204,8 @@ class MaestroEngine {
     final p = pan.clamp(-1.0, 1.0);
     final speed = speedFor(midi);
     final when = at ?? now;
-    _so.playScheduled(src, when, volume: v, pan: p, scale: speed);
+    _so.playScheduled(src, when,
+        volume: v, pan: p, scale: speed, busId: busIdFor(voice));
   }
 
   void applyMaster(MasterPreset preset, double masterGain) {
@@ -204,6 +230,218 @@ class MaestroEngine {
       return ((_so.getApproximateVolume(0) + _so.getApproximateVolume(1)) / 2).clamp(0.0, 1.0);
     } catch (_) {
       return 0;
+    }
+  }
+
+  // ----------------------------------------------------------- effect chains
+
+  /// Rebuilds one track's chain on its bus. Only parameters and filter order
+  /// change, so nothing is allocated on the audio thread.
+  void applyTrackChain(String trackId, EffectChain chain) {
+    if (!_ready) return;
+    final bus = _buses[trackId];
+    if (bus == null) return;
+    final f = bus.filters;
+    for (final filter in _busFilters(f)) {
+      if (filter.isActive) filter.deactivate();
+    }
+    var index = 0;
+    for (final e in chain.effects) {
+      if (!e.enabled) continue;
+      _activateOnBus(f, e, index);
+      index++;
+    }
+  }
+
+  /// The master chain lives on the engine's global filter chain. The limiter
+  /// is always kept last so the output can never clip.
+  void applyMasterChain(EffectChain chain) {
+    if (!_ready) return;
+    final f = _so.filters;
+    for (final filter in _globalFilters(f)) {
+      if (filter.isActive) filter.deactivate();
+    }
+    var index = 0;
+    var hasLimiter = false;
+    for (final e in chain.effects) {
+      if (!e.enabled) continue;
+      if (e.type == EffectType.limiter) hasLimiter = true;
+      _activateOnGlobal(f, e, index);
+      index++;
+    }
+    if (!hasLimiter) {
+      final limiter = f.limiterFilter;
+      limiter.activate();
+      limiter.threshold.value = -3;
+      limiter.outputCeiling.value = -1;
+      limiter.attackTime.value = 2;
+      limiter.releaseTime.value = 80;
+    }
+  }
+
+  List<FilterBase> _busFilters(FiltersSingle f) => <FilterBase>[
+        f.biquadResonantFilter,
+        f.echoFilter,
+        f.lofiFilter,
+        f.flangerFilter,
+        f.bassBoostFilter,
+        f.waveShaperFilter,
+        f.robotizeFilter,
+        f.freeverbFilter,
+        f.pitchShiftFilter,
+        f.limiterFilter,
+        f.compressorFilter,
+        f.parametricEqFilter,
+        f.amplitudeModulatorFilter,
+      ];
+
+  List<FilterBase> _globalFilters(FiltersGlobal f) => <FilterBase>[
+        f.biquadResonantFilter,
+        f.echoFilter,
+        f.lofiFilter,
+        f.flangerFilter,
+        f.bassBoostFilter,
+        f.waveShaperFilter,
+        f.robotizeFilter,
+        f.freeverbFilter,
+        f.pitchShiftFilter,
+        f.limiterFilter,
+        f.compressorFilter,
+        f.parametricEqFilter,
+        f.amplitudeModulatorFilter,
+      ];
+
+  void _activateOnBus(FiltersSingle f, Effect e, int index) {
+    switch (e.type) {
+      case EffectType.eq:
+        final eq = f.parametricEqFilter;
+        eq.activate(index: index);
+        eq.numBands().value = 3;
+        eq.bandGain(0).value = dbToGain(e.param('low')).clamp(0.0, 4.0);
+        eq.bandGain(1).value = dbToGain(e.param('mid')).clamp(0.0, 4.0);
+        eq.bandGain(2).value = dbToGain(e.param('high')).clamp(0.0, 4.0);
+        break;
+      case EffectType.compressor:
+        final c = f.compressorFilter;
+        c.activate(index: index);
+        c.threshold().value = e.param('threshold');
+        c.ratio().value = e.param('ratio');
+        c.attackTime().value = e.param('attack');
+        c.releaseTime().value = e.param('release');
+        break;
+      case EffectType.saturation:
+        final w = f.waveShaperFilter;
+        w.activate(index: index);
+        w.amount().value = (e.param('amount') * 0.95).clamp(-1.0, 1.0);
+        break;
+      case EffectType.reverb:
+        final r = f.freeverbFilter;
+        r.activate(index: index);
+        r.roomSize().value = e.param('room');
+        r.damp().value = e.param('damp');
+        r.wet().value = e.param('wet');
+        break;
+      case EffectType.delay:
+        final d = f.echoFilter;
+        d.activate(index: index);
+        d.delay().value = e.param('time');
+        d.decay().value = e.param('feedback');
+        d.wet().value = e.param('wet');
+        break;
+      case EffectType.filter:
+        final b = f.biquadResonantFilter;
+        b.activate(index: index);
+        b.type().value = e.param('mode');
+        b.frequency().value = e.param('freq');
+        b.resonance().value = e.param('res');
+        break;
+      case EffectType.chorus:
+        final fl = f.flangerFilter;
+        fl.activate(index: index);
+        fl.delay().value = e.param('depth');
+        fl.freq().value = e.param('rate');
+        fl.wet().value = e.param('wet');
+        break;
+      case EffectType.bitcrush:
+        final l = f.lofiFilter;
+        l.activate(index: index);
+        l.samplerate().value = e.param('rate');
+        l.bitdepth().value = e.param('bits');
+        break;
+      case EffectType.limiter:
+        final li = f.limiterFilter;
+        li.activate(index: index);
+        li.threshold().value = e.param('threshold');
+        li.outputCeiling().value = e.param('ceiling');
+        li.releaseTime().value = e.param('release');
+        break;
+    }
+  }
+
+  void _activateOnGlobal(FiltersGlobal f, Effect e, int index) {
+    switch (e.type) {
+      case EffectType.eq:
+        final eq = f.parametricEqFilter;
+        eq.activate(index: index);
+        eq.numBands.value = 3;
+        eq.bandGain(0).value = dbToGain(e.param('low')).clamp(0.0, 4.0);
+        eq.bandGain(1).value = dbToGain(e.param('mid')).clamp(0.0, 4.0);
+        eq.bandGain(2).value = dbToGain(e.param('high')).clamp(0.0, 4.0);
+        break;
+      case EffectType.compressor:
+        final c = f.compressorFilter;
+        c.activate(index: index);
+        c.threshold.value = e.param('threshold');
+        c.ratio.value = e.param('ratio');
+        c.attackTime.value = e.param('attack');
+        c.releaseTime.value = e.param('release');
+        break;
+      case EffectType.saturation:
+        final w = f.waveShaperFilter;
+        w.activate(index: index);
+        w.amount.value = (e.param('amount') * 0.95).clamp(-1.0, 1.0);
+        break;
+      case EffectType.reverb:
+        final r = f.freeverbFilter;
+        r.activate(index: index);
+        r.roomSize.value = e.param('room');
+        r.damp.value = e.param('damp');
+        r.wet.value = e.param('wet');
+        break;
+      case EffectType.delay:
+        final d = f.echoFilter;
+        d.activate(index: index);
+        d.delay.value = e.param('time');
+        d.decay.value = e.param('feedback');
+        d.wet.value = e.param('wet');
+        break;
+      case EffectType.filter:
+        final b = f.biquadResonantFilter;
+        b.activate(index: index);
+        b.type.value = e.param('mode');
+        b.frequency.value = e.param('freq');
+        b.resonance.value = e.param('res');
+        break;
+      case EffectType.chorus:
+        final fl = f.flangerFilter;
+        fl.activate(index: index);
+        fl.delay.value = e.param('depth');
+        fl.freq.value = e.param('rate');
+        fl.wet.value = e.param('wet');
+        break;
+      case EffectType.bitcrush:
+        final l = f.lofiFilter;
+        l.activate(index: index);
+        l.samplerate.value = e.param('rate');
+        l.bitdepth.value = e.param('bits');
+        break;
+      case EffectType.limiter:
+        final li = f.limiterFilter;
+        li.activate(index: index);
+        li.threshold.value = e.param('threshold');
+        li.outputCeiling.value = e.param('ceiling');
+        li.releaseTime.value = e.param('release');
+        break;
     }
   }
 

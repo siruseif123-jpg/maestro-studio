@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maestro/state/studio_controller.dart';
 import 'package:maestro/ui/credits_screen.dart';
+import 'package:maestro/ui/effects_screen.dart';
 import 'package:maestro/ui/export_screen.dart';
 import 'package:maestro/ui/mixer_screen.dart';
 import 'package:maestro/ui/pads_screen.dart';
@@ -65,6 +66,10 @@ void main() {
 
   testWidgets('piano roll screen', (WidgetTester t) async {
     await shot(t, const PianoRollScreen(), 'piano');
+  });
+
+  testWidgets('effects screen', (WidgetTester t) async {
+    await shot(t, const EffectsScreen(), 'effects');
   });
 
   testWidgets('mixer screen', (WidgetTester t) async {

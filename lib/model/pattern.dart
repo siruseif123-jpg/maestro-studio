@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'effects.dart';
+
 /// Drum/percussion tracks ship with every project; melodic tracks carry notes.
 enum TrackKind { drums, melodic }
 
@@ -53,6 +55,9 @@ class Track {
   /// Melodic tracks: notes placed on the piano roll.
   final List<Note> notes;
 
+  /// This channel's own effect chain (runs on the track's mixing bus).
+  final EffectChain chain;
+
   Track({
     required this.id,
     required this.nameAr,
@@ -63,8 +68,10 @@ class Track {
     this.solo = false,
     List<double>? steps,
     List<Note>? notes,
+    EffectChain? chain,
   })  : steps = steps ?? <double>[],
-        notes = notes ?? <Note>[];
+        notes = notes ?? <Note>[],
+        chain = chain ?? EffectChain();
 
   bool get isDrum => kind == TrackKind.drums;
 
@@ -78,6 +85,7 @@ class Track {
         solo: solo,
         steps: List<double>.from(steps),
         notes: notes.map((n) => n.copy()).toList(),
+        chain: chain.copy(),
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -90,6 +98,7 @@ class Track {
         'solo': solo,
         'steps': steps,
         'notes': notes.map((n) => n.toJson()).toList(),
+        'chain': chain.toJson(),
       };
 
   static Track fromJson(Map<String, dynamic> j) {
@@ -111,6 +120,7 @@ class Track {
       notes: (j['notes'] as List<dynamic>? ?? <dynamic>[])
           .map((e) => Note.fromJson(e as Map<String, dynamic>))
           .toList(),
+      chain: EffectChain.fromJson(j['chain'] as List<dynamic>?),
     );
   }
 }
@@ -128,6 +138,9 @@ class Pattern {
   String masterPreset;
   List<Track> tracks;
 
+  /// Master bus chain: EQ/compressor/saturation/limiter across the whole mix.
+  EffectChain masterChain;
+
   Pattern({
     required this.id,
     required this.name,
@@ -139,7 +152,10 @@ class Pattern {
     this.masterGain = 0.9,
     this.masterPreset = 'balanced',
     List<Track>? tracks,
-  }) : tracks = tracks ?? <Track>[];
+    EffectChain? masterChain,
+  })  : tracks = tracks ?? <Track>[],
+        masterChain = masterChain ??
+            EffectChain(effects: <Effect>[Effect(type: EffectType.limiter)]);
 
   int get totalSteps => bars * stepsPerBar;
 
@@ -187,6 +203,7 @@ class Pattern {
         masterGain: masterGain,
         masterPreset: masterPreset,
         tracks: tracks.map((t) => t.copy()).toList(),
+        masterChain: masterChain.copy(),
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -201,6 +218,7 @@ class Pattern {
         'masterGain': masterGain,
         'masterPreset': masterPreset,
         'tracks': tracks.map((t) => t.toJson()).toList(),
+        'masterChain': masterChain.toJson(),
       };
 
   static Pattern fromJson(Map<String, dynamic> j) {
@@ -217,6 +235,9 @@ class Pattern {
       tracks: (j['tracks'] as List<dynamic>? ?? <dynamic>[])
           .map((e) => Track.fromJson(e as Map<String, dynamic>))
           .toList(),
+      masterChain: j['masterChain'] == null
+          ? null
+          : EffectChain.fromJson(j['masterChain'] as List<dynamic>),
     );
     if (p.tracks.isEmpty) {
       p.tracks = defaultTracks(p.totalSteps);
