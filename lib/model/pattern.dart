@@ -117,7 +117,11 @@ class Track {
     );
     return Track(
       id: j['id'] as String,
-      nameAr: j['nameAr'] as String? ?? j['id'] as String,
+      // الدرم بياخد اسمه من القائمة المشتركة، عشان مشروع قديم محفوظ
+      // بأسماء قديمة يتصلح لوحده لما يتفتح.
+      nameAr: kind == TrackKind.drums
+          ? drumLabelAr(j['id'] as String)
+          : (j['nameAr'] as String? ?? j['id'] as String),
       kind: kind,
       volume: (j['volume'] as num?)?.toDouble() ?? 0.85,
       pan: (j['pan'] as num?)?.toDouble() ?? 0,
