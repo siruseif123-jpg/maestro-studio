@@ -30,6 +30,10 @@ class RecorderController extends ChangeNotifier {
   bool recording = false;
   bool playing = false;
   double level = 0;
+
+  /// Rolling meter history so the record screen can draw a live waveform.
+  /// Newest value last; capped so the list never grows without bound.
+  final List<double> history = <double>[];
   Duration elapsed = Duration.zero;
   List<Take> takes = <Take>[];
   String? notice;
@@ -82,6 +86,7 @@ class RecorderController extends ChangeNotifier {
     recording = true;
     elapsed = Duration.zero;
     level = 0;
+    history.clear();
     _startedAt = DateTime.now();
     _scheduler = scheduler;
     if (playBeat) {
@@ -92,6 +97,8 @@ class RecorderController extends ChangeNotifier {
         .listen((Amplitude a) {
       // dBFS (-60..0) mapped to a 0..1 meter.
       level = ((a.current + 60) / 60).clamp(0.0, 1.0).toDouble();
+      history.add(level);
+      if (history.length > 72) history.removeAt(0);
       notifyListeners();
     });
     _timer = Timer.periodic(const Duration(milliseconds: 200), (_) {
