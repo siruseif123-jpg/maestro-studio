@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../model/pattern.dart';
 import 'scheduler.dart';
+import 'timing.dart';
 
 /// Renders the current pattern to a real WAV file by capturing the engine's own
 /// master output: the file is the exact mix the user heard, limiter included.
