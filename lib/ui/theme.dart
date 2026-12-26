@@ -28,7 +28,7 @@ ThemeData buildMaestroTheme() {
     textTheme: base.textTheme.apply(
       bodyColor: MColors.text,
       displayColor: MColors.text,
-      fontFamily: 'Roboto',
+      fontFamily: 'Cairo',
     ),
     sliderTheme: base.sliderTheme.copyWith(
       activeTrackColor: MColors.accent,

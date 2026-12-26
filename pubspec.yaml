@@ -22,6 +22,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo.ttf
 
 # Shrink the binary: Maestro only plays WAV it generates itself, so the
 # Ogg/Opus/Vorbis/FLAC decoders are dead weight.

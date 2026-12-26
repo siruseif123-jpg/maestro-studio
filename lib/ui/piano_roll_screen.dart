@@ -31,7 +31,7 @@ class _PianoRollScreenState extends State<PianoRollScreen> {
       children: <Widget>[
         Row(
           children: <Widget>[
-            const SectionTitle('بيانو رول'),
+            const Expanded(child: SectionTitle('بيانو رول')),
             const SizedBox(width: 12),
             MChip(
               label: 'باس',

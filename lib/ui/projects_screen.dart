@@ -16,7 +16,7 @@ class ProjectsScreen extends StatelessWidget {
       children: <Widget>[
         Row(
           children: <Widget>[
-            const SectionTitle('المشاريع'),
+            const Expanded(child: SectionTitle('المشاريع')),
             const SizedBox(width: 12),
             FilledButton.icon(
               onPressed: () => c.newProject(),
