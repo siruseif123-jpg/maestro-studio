@@ -40,14 +40,6 @@ class ExportScreen extends StatelessWidget {
                           icon: const Icon(Icons.ios_share_rounded, size: 18),
                           label: const Text('صدّر WAV'),
                         ),
-                        const SizedBox(width: 10),
-                        OutlinedButton.icon(
-                          onPressed: c.exporting
-                              ? null
-                              : () => c.exportMp3(bitRate: 320),
-                          icon: const Icon(Icons.music_note_rounded, size: 18),
-                          label: const Text('صدّر MP3'),
-                        ),
                         const SizedBox(width: 12),
                         const Expanded(
                           child: Text(
@@ -79,7 +71,7 @@ class ExportScreen extends StatelessWidget {
                     ],
                     const SizedBox(height: 12),
                     const Text(
-                      'WAV هو الماستر بدون أي خسارة. MP3 بيطلع 320 كيلوبت/ثانية من نفس الماستر وبيسيب الـWAV جنبه.',
+                      'MP3 في المرحلة الجاية: محتاج مكتبة ترميز، والـWAV هو الماستر الأصلي بدون أي خسارة.',
                       style: MT.label,
                     ),
                   ],
