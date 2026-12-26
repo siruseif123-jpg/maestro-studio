@@ -168,7 +168,8 @@ class Genre {
     required this.openhat,
     this.perc = const <int>[],
     this.iqa,
-    this.bpmDelta = 0,
+    this.bpmLow = 100,
+    this.bpmHigh = 112,
     this.swing = 0,
     this.kitId = 'trap808',
     this.eastern = false,
@@ -190,7 +191,12 @@ class Genre {
 
   /// When set, the drums follow this iqa' instead of the western template.
   final String? iqa;
-  final double bpmDelta;
+
+  /// The tempo range this genre really lives in. The mood only decides where
+  /// inside the range the beat sits, so a genre can never drift out of its
+  /// own tempo (house stays house, mahraganat stays mahraganat).
+  final double bpmLow;
+  final double bpmHigh;
   final double swing;
   final String kitId;
   final bool eastern;
@@ -219,7 +225,7 @@ const List<Genre> kGenres = <Genre>[
     clap: <int>[12],
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[14],
-    bpmDelta: -6,
+    bpmLow: 102, bpmHigh: 114,
     bassStyle: 'sustain', hatRoll: true, leadOctave: 1
   ),
   Genre(
@@ -231,7 +237,7 @@ const List<Genre> kGenres = <Genre>[
     clap: <int>[4, 12],
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[15],
-    bpmDelta: -8,
+    bpmLow: 100, bpmHigh: 112,
     bassStyle: 'sustain', hatRoll: true, leadOctave: 1
   ),
   Genre(
@@ -244,7 +250,7 @@ const List<Genre> kGenres = <Genre>[
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[7],
     perc: <int>[2, 5, 9, 13],
-    bpmDelta: -4,
+    bpmLow: 105, bpmHigh: 113,
     bassStyle: 'syncopated', leadOctave: 1
   ),
   Genre(
@@ -257,7 +263,7 @@ const List<Genre> kGenres = <Genre>[
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[15],
     perc: <int>[4, 10],
-    bpmDelta: -2,
+    bpmLow: 92, bpmHigh: 102,
     bassStyle: 'tumbao', leadOctave: 1
   ),
   Genre(
@@ -269,7 +275,7 @@ const List<Genre> kGenres = <Genre>[
     clap: <int>[12],
     hat: <int>[2, 6, 10, 14],
     openhat: <int>[14],
-    bpmDelta: 4,
+    bpmLow: 100, bpmHigh: 118,
     bassStyle: 'offbeat', leadOctave: 2
   ),
   Genre(
@@ -281,7 +287,7 @@ const List<Genre> kGenres = <Genre>[
     clap: <int>[],
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[14],
-    bpmDelta: 8,
+    bpmLow: 108, bpmHigh: 128,
     kitId: 'electro',
     bassStyle: 'root', fill: true, leadOctave: 1
   ),
@@ -296,7 +302,7 @@ const List<Genre> kGenres = <Genre>[
     openhat: <int>[6, 14],
     perc: <int>[2, 10],
     swing: 0.12,
-    bpmDelta: -6,
+    bpmLow: 96, bpmHigh: 132,
     kitId: 'boombap',
     bassStyle: 'walk', fill: true, leadOctave: 2
   ),
@@ -310,7 +316,7 @@ const List<Genre> kGenres = <Genre>[
     hat: <int>[2, 6, 10, 14],
     openhat: <int>[7],
     swing: 0.16,
-    bpmDelta: -14,
+    bpmLow: 70, bpmHigh: 84,
     kitId: 'boombap',
     bassStyle: 'sustain', fill: false, leadOctave: 1
   ),
@@ -323,7 +329,7 @@ const List<Genre> kGenres = <Genre>[
     clap: <int>[4, 12],
     hat: <int>[2, 6, 10, 14],
     openhat: <int>[2, 6, 10, 14],
-    bpmDelta: 26,
+    bpmLow: 121, bpmHigh: 128,
     kitId: 'electro',
     bassStyle: 'offbeat', hatRoll: false, leadOctave: 1
   ),
@@ -337,7 +343,7 @@ const List<Genre> kGenres = <Genre>[
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[7, 15],
     perc: <int>[5, 13],
-    bpmDelta: 18,
+    bpmLow: 104, bpmHigh: 112,
     kitId: 'sha3bi',
     bassStyle: 'syncopated', hatRoll: true, leadOctave: 1
   ),
@@ -351,7 +357,7 @@ const List<Genre> kGenres = <Genre>[
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[15],
     iqa: 'baladi',
-    bpmDelta: 10,
+    bpmLow: 96, bpmHigh: 108,
     kitId: 'sha3bi',
     eastern: true,
     bassStyle: 'sustain', fill: true, leadOctave: 1
@@ -366,6 +372,7 @@ const List<Genre> kGenres = <Genre>[
     hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
     openhat: <int>[],
     iqa: 'maqsum',
+    bpmLow: 88, bpmHigh: 104,
     kitId: 'sha3bi',
     eastern: true,
     bassStyle: 'sustain', fill: true, leadOctave: 1
@@ -534,10 +541,13 @@ class MoodComposer {
     final Maqam maqam =
         maqamById(mood.maqamIds[rng.nextInt(mood.maqamIds.length)]);
     final int rootMidi = 36 + <int>[0, 2, 3, 5, 7][rng.nextInt(5)];
-    final double bpm =
-        (mood.bpmLow + (mood.bpmHigh - mood.bpmLow) * rng.nextDouble() +
-                genre.bpmDelta)
-            .clamp(60.0, 180.0);
+    // Where the mood sits on the slow-to-fast scale (0..1). The genre owns
+    // the actual tempo range; the mood only picks a spot inside it.
+    final double moodPos = (((mood.bpmLow + mood.bpmHigh) / 2) - 64.0) / 98.0;
+    final double bpm = (genre.bpmLow +
+            (genre.bpmHigh - genre.bpmLow) * moodPos.clamp(0.0, 1.0) +
+            (rng.nextDouble() - 0.5))
+        .clamp(genre.bpmLow, genre.bpmHigh);
 
     final Pattern p = Pattern(
       id: Pattern.newId(),
@@ -587,13 +597,13 @@ class MoodComposer {
       put(clap, genre.clap, 0.6);
       put(perc, genre.perc, 0.45);
     }
-    put(hat, genre.hat, 0.5);
-    put(openhat, genre.openhat, 0.45);
+    put(hat, genre.hat, 0.36);
+    put(openhat, genre.openhat, 0.32);
 
     // Density adds hats and ghost hits, always from the same seeded stream.
     for (var i = 0; i < p.totalSteps; i++) {
       if (hat.steps[i] == 0 && rng.nextDouble() < mood.density * 0.35) {
-        hat.steps[i] = 0.3;
+        hat.steps[i] = 0.22;
       }
       if (snare.steps[i] == 0 && rng.nextDouble() < mood.density * 0.12) {
         snare.steps[i] = 0.25;

@@ -47,6 +47,10 @@ void main() {
         final Pattern p =
             MoodComposer.compose(moodId: m.id, genreId: g.id, seed: 3);
         expect(p.bpm, inInclusiveRange(60, 180), reason: '${m.id}/${g.id}');
+        // The genre owns the tempo: a mood can only move the beat inside the
+        // genre's real range, never outside it.
+        expect(p.bpm, inInclusiveRange(g.bpmLow, g.bpmHigh),
+            reason: '${m.id}/${g.id} left the genre tempo range');
         expect(p.swing, inInclusiveRange(0, 0.4));
         expect(p.tracks.length, 10);
         for (final Track t in p.tracks) {
