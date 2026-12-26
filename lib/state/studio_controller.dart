@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../audio/engine.dart';
 import '../audio/exporter.dart';
+import '../audio/mp3_export.dart';
 import '../audio/analysis.dart';
 import '../audio/kit_synth.dart';
 import '../audio/mood_composer.dart';
@@ -770,6 +771,41 @@ class StudioController extends ChangeNotifier {
   }
 
   // ------------------------------------------------------------------ export
+
+  /// Exports the mix as MP3 (320 kbps) and keeps the WAV master next to it.
+  Future<void> exportMp3({int repeats = 2, int bitRate = 320}) async {
+    if (exporting) return;
+    exporting = true;
+    exportProgress = 0;
+    stop();
+    notifyListeners();
+    try {
+      final wav = await Exporter.exportWav(
+        pattern: pattern,
+        scheduler: scheduler,
+        repeats: repeats,
+        onProgress: (double p) {
+          exportProgress = p * 0.6;
+          notifyListeners();
+        },
+      );
+      final mp3 = await Mp3Exporter.encode(
+        wav,
+        bitRate: bitRate,
+        onProgress: (double p) {
+          exportProgress = 0.6 + p * 0.4;
+          notifyListeners();
+        },
+      );
+      lastExportPath = mp3.path;
+      notice = 'التراك اتصدّر MP3: ${mp3.path.split('/').last}';
+    } catch (e) {
+      notice = 'التصدير وقع: $e';
+    } finally {
+      exporting = false;
+      notifyListeners();
+    }
+  }
 
   Future<void> exportWav({int repeats = 2}) async {
     if (exporting) return;
