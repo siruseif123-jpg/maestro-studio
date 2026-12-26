@@ -86,6 +86,23 @@ class KitCache {
     }
     // Written last: the stamp only exists once every sample is on disk.
     File('$dirPath/version.txt').writeAsStringSync(stamp);
+
+    // A cached kit is about 4 MB. Keep the four most recent ones and drop the
+    // rest, so switching kits cannot quietly fill the phone.
+    try {
+      final dirs = Directory(dirPath)
+          .parent
+          .listSync()
+          .whereType<Directory>()
+          .toList()
+        ..sort((a, b) =>
+            b.statSync().modified.compareTo(a.statSync().modified));
+      for (final d in dirs.skip(4)) {
+        try {
+          d.deleteSync(recursive: true);
+        } catch (_) {}
+      }
+    } catch (_) {}
   }
 
   /// Removes every cached kit. Used by tests and when a user clears data.
