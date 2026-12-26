@@ -321,15 +321,30 @@ class _TrackHeader extends StatelessWidget {
           Expanded(
             child: GestureDetector(
               onLongPress: () => controller.clearTrack(track.id),
-              child: Text(
-                track.isDrum ? drumLabelAr(track.id) : track.nameAr,
-                style: const TextStyle(
-                    fontSize: 13,
-                    height: 1.1,
-                    fontWeight: FontWeight.w700,
-                    color: MColors.text),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Text(
+                    track.isDrum ? drumLabelAr(track.id) : track.nameAr,
+                    style: const TextStyle(
+                        fontSize: 13,
+                        height: 1.1,
+                        fontWeight: FontWeight.w700,
+                        color: MColors.text),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  // الاسم الإنجليزي تحت العربي: «كيك» بخط القاهرة بتتشابه
+                  // مع «فيك» على الحجم الصغير، والسطر ده بيقطع الشك.
+                  Text(
+                    track.id,
+                    style: const TextStyle(
+                        fontSize: 9, height: 1.0, color: MColors.muted),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
               ),
             ),
           ),
