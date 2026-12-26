@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maestro/model/effects.dart';
+import 'package:maestro/model/take.dart';
+import 'package:maestro/state/recorder_controller.dart';
 import 'package:maestro/state/studio_controller.dart';
 import 'package:maestro/ui/analysis_screen.dart';
 import 'package:maestro/ui/credits_screen.dart';
@@ -95,6 +97,47 @@ void main() {
 
   testWidgets('record screen', (WidgetTester t) async {
     await shot(t, const RecordScreen(), 'record');
+  });
+
+  testWidgets('record screen mid session', (WidgetTester t) async {
+    // A real session: two takes, one already tuned, live input on the meter.
+    final r = RecorderController.instance;
+    r.takes = <Take>[
+      Take(
+        id: 'take_a',
+        name: 'تيك ١',
+        path: '/tmp/take_a.wav',
+        createdAt: DateTime(2026, 12, 26, 10, 2),
+        durationMs: 12400,
+        correctedPath: '/tmp/take_a_tuned.wav',
+        detectedNote: 'A3',
+        correctionCents: -12,
+      ),
+      Take(
+        id: 'take_b',
+        name: 'تيك ٢',
+        path: '/tmp/take_b.wav',
+        createdAt: DateTime(2026, 12, 26, 10, 5),
+        durationMs: 8200,
+        detectedNote: 'C4',
+        correctionCents: 34,
+      ),
+    ];
+    r.history
+      ..clear()
+      ..addAll(<double>[
+        for (int i = 0; i < 66; i++)
+          (0.12 + 0.72 * ((i * 37) % 11) / 11).clamp(0.0, 1.0),
+      ]);
+    r.level = 0.58;
+    r.elapsed = const Duration(seconds: 37);
+    r.recording = true;
+    await shot(t, const RecordScreen(), 'record_takes');
+    r.takes = <Take>[];
+    r.history.clear();
+    r.level = 0;
+    r.elapsed = Duration.zero;
+    r.recording = false;
   });
 
   testWidgets('export screen', (WidgetTester t) async {

@@ -329,7 +329,8 @@ class _RecordScreenState extends State<RecordScreen> {
                         fontSize: 13, fontWeight: FontWeight.w700)),
                 Text(
                   '${(t.durationMs / 1000).toStringAsFixed(1)} ثانية'
-                  '${t.detectedNote != null ? ' • ${t.detectedNote}' : ''}',
+                  '${t.detectedNote != null ? ' • ${t.detectedNote}' : ''}'
+                  '${t.correctionCents != null ? ' • كان فارق ${t.correctionCents!.abs().toStringAsFixed(0)} سنت' : ''}',
                   style: MT.label,
                 ),
               ],
