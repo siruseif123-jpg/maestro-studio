@@ -1,3 +1,4 @@
+// goldens: record screen
 import 'package:flutter/material.dart';
 
 import '../audio/pitch.dart';
