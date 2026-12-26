@@ -67,3 +67,5 @@ class MT {
       color: MColors.mint,
       letterSpacing: 0.4);
 }
+
+// Screenshot harness trigger: the golden set renders every screen.
