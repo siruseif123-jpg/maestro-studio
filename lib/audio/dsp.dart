@@ -225,3 +225,12 @@ Float32List finishSample(Float32List buf, int sampleRate, double peak) {
   normalizePeak(buf, peak);
   return buf;
 }
+
+
+/// Playback speed for a detune in cents. 50 cents (a quarter tone) is x1.0293,
+/// which shortens a 0.5 s note by 14 ms: far inside one 16th step, so the
+/// rhythm never moves.
+double centsToSpeed(double cents) {
+  if (cents == 0) return 1.0;
+  return math.pow(2.0, cents / 1200.0).toDouble();
+}

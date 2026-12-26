@@ -7,6 +7,7 @@ import '../audio/engine.dart';
 import '../audio/exporter.dart';
 import '../audio/analysis.dart';
 import '../audio/kit_synth.dart';
+import '../audio/mood_composer.dart';
 import '../model/sample_pack.dart';
 import 'pack_store.dart';
 import '../audio/mix_capture.dart';
@@ -98,6 +99,49 @@ class StudioController extends ChangeNotifier {
       notifyListeners();
     };
 
+    booting = false;
+    notifyListeners();
+  }
+
+  // ------------------------------------------------------------------ moods
+
+  MoodResult? lastMood;
+  String moodId = 'sad';
+  String genreId = 'oriental';
+  int moodSeed = 1;
+
+  /// Builds a beat from the mood and genre the user picked and makes it the
+  /// current project. Same mood + genre + seed always gives the same beat.
+  Future<void> applyMood({
+    String? mood,
+    String? genre,
+    int? seed,
+    int bars = 2,
+  }) async {
+    stop();
+    if (mood != null) moodId = mood;
+    if (genre != null) genreId = genre;
+    if (seed != null) moodSeed = seed;
+    final result = MoodComposer.build(
+      moodId: moodId,
+      genreId: genreId,
+      seed: moodSeed,
+      bars: bars,
+      kitId: pattern.kitId.startsWith('pack:') ? pattern.kitId : null,
+    );
+    pattern = result.pattern;
+    lastMood = result;
+    booting = true;
+    bootLabel = 'بنجهّز كيت ${KitLibrary.labelFor(pattern.kitId)}…';
+    notifyListeners();
+    await ProjectStore.save(pattern);
+    await engine.useKit(pattern.kitId);
+    engine.applyMaster(MasterPreset.byId(pattern.masterPreset), pattern.masterGain);
+    for (final t in pattern.tracks) {
+      engine.applyTrackChain(t.id, t.chain);
+    }
+    engine.applyMasterChain(pattern.masterChain);
+    projects = await ProjectStore.list();
     booting = false;
     notifyListeners();
   }

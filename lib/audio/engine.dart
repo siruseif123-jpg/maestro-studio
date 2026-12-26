@@ -254,6 +254,7 @@ class MaestroEngine {
     double velocity = 1.0,
     double volume = 1.0,
     double pan = 0,
+    double cents = 0,
     Duration? at,
   }) {
     if (!_ready) return;
@@ -262,7 +263,7 @@ class MaestroEngine {
     final v = (velocity.clamp(0.0, 1.0) * volume.clamp(0.0, 1.5)).clamp(0.0, 2.0);
     if (v <= 0.0001) return;
     final p = pan.clamp(-1.0, 1.0);
-    final speed = speedFor(midi);
+    final speed = speedFor(midi) * centsToSpeed(cents);
     final when = at ?? now;
     _so.playScheduled(src, when,
         volume: v, pan: p, scale: speed, busId: busIdFor(voice));

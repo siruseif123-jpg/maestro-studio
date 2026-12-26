@@ -87,6 +87,7 @@ class BeatScheduler {
               velocity: n.velocity,
               volume: t.volume,
               pan: t.pan,
+              cents: n.cents.toDouble(),
               at: at);
         }
       }

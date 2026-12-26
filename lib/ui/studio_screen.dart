@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../audio/kit_synth.dart';
 import '../model/pattern.dart';
 import '../state/studio_controller.dart';
+import 'mood_sheet.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -71,6 +72,14 @@ class _TransportBar extends StatelessWidget {
           _stepsControl(c),
           const Spacer(),
           _kitButton(context, c),
+          const SizedBox(width: 6),
+          MChip(
+            label: 'مزاج',
+            dense: true,
+            selected: false,
+            color: MColors.mint,
+            onTap: () => showMoodSheet(context),
+          ),
           const SizedBox(width: 10),
           MIconButton(
             icon: c.playing ? Icons.stop_rounded : Icons.play_arrow_rounded,

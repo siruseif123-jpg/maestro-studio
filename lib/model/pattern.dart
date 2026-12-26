@@ -11,11 +11,16 @@ class Note {
   int length;
   double velocity;
 
+  /// Detune in cents. Arabic maqamat need quarter tones (50 cents), which the
+  /// engine plays by shifting the sample's speed by 2^(cents/1200).
+  int cents;
+
   Note({
     required this.step,
     required this.midi,
     this.length = 1,
     this.velocity = 1.0,
+    this.cents = 0,
   });
 
   Note copy() => Note(
@@ -23,6 +28,7 @@ class Note {
         midi: midi,
         length: length,
         velocity: velocity,
+        cents: cents,
       );
 
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -30,6 +36,7 @@ class Note {
         'midi': midi,
         'length': length,
         'velocity': velocity,
+        'cents': cents,
       };
 
   static Note fromJson(Map<String, dynamic> j) => Note(
@@ -37,6 +44,7 @@ class Note {
         midi: (j['midi'] as num).toInt(),
         length: (j['length'] as num?)?.toInt() ?? 1,
         velocity: (j['velocity'] as num?)?.toDouble() ?? 1.0,
+        cents: (j['cents'] as num?)?.toInt() ?? 0,
       );
 }
 

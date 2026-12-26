@@ -1,0 +1,671 @@
+import 'dart:math' as math;
+
+import '../model/pattern.dart';
+
+/// A maqam as the intervals it uses, in semitones from its root. A `.5` is a
+/// half-flat (quarter tone): the note is played 50 cents below the semitone,
+/// which the engine does by detuning the sample's playback speed.
+class Maqam {
+  const Maqam({
+    required this.id,
+    required this.labelAr,
+    required this.labelEn,
+    required this.degrees,
+  });
+
+  final String id;
+  final String labelAr;
+  final String labelEn;
+
+  /// Seven degrees plus the octave.
+  final List<double> degrees;
+
+  /// How many degrees of this maqam carry a quarter tone.
+  int get quarterToneCount =>
+      degrees.where((double d) => d - d.floorToDouble() > 0.01).length;
+}
+
+/// The eight maqamat the composer writes in.
+const List<Maqam> kMaqamat = <Maqam>[
+  Maqam(
+    id: 'ajam',
+    labelAr: 'عجم',
+    labelEn: 'Ajam (major)',
+    degrees: <double>[0, 2, 4, 5, 7, 9, 11, 12],
+  ),
+  Maqam(
+    id: 'nahawand',
+    labelAr: 'نهاوند',
+    labelEn: 'Nahawand (minor)',
+    degrees: <double>[0, 2, 3, 5, 7, 8, 10, 12],
+  ),
+  Maqam(
+    id: 'kurd',
+    labelAr: 'كرد',
+    labelEn: 'Kurd',
+    degrees: <double>[0, 1, 3, 5, 7, 8, 10, 12],
+  ),
+  Maqam(
+    id: 'hijaz',
+    labelAr: 'حجاز',
+    labelEn: 'Hijaz',
+    degrees: <double>[0, 1, 4, 5, 7, 8, 10, 12],
+  ),
+  Maqam(
+    id: 'bayati',
+    labelAr: 'بياتي',
+    labelEn: 'Bayati',
+    degrees: <double>[0, 1.5, 3, 5, 7, 8, 10, 12],
+  ),
+  Maqam(
+    id: 'saba',
+    labelAr: 'صبا',
+    labelEn: 'Saba',
+    degrees: <double>[0, 1.5, 3, 4, 6, 8, 10, 12],
+  ),
+  Maqam(
+    id: 'rast',
+    labelAr: 'راست',
+    labelEn: 'Rast',
+    degrees: <double>[0, 2, 3.5, 5, 7, 9, 10.5, 12],
+  ),
+  Maqam(
+    id: 'sikah',
+    labelAr: 'سيكاه',
+    labelEn: 'Sikah',
+    degrees: <double>[0, 1.5, 3.5, 5, 7, 8.5, 10, 12],
+  ),
+];
+
+/// An iqa' (rhythm) as 16-step doum/tek templates. Doum is the low hit, tek
+/// the high one, so a template says what the darbuka player does on each step.
+class Iqa {
+  const Iqa({
+    required this.id,
+    required this.labelAr,
+    required this.labelEn,
+    required this.doum,
+    required this.tek,
+  });
+
+  final String id;
+  final String labelAr;
+  final String labelEn;
+  final List<int> doum;
+  final List<int> tek;
+}
+
+const List<Iqa> kIqaat = <Iqa>[
+  Iqa(
+    id: 'maqsum',
+    labelAr: 'مقسوم',
+    labelEn: 'Maqsum',
+    doum: <int>[0, 6],
+    tek: <int>[2, 4, 8, 12],
+  ),
+  Iqa(
+    id: 'baladi',
+    labelAr: 'بلدي',
+    labelEn: 'Baladi',
+    doum: <int>[0, 2, 8],
+    tek: <int>[4, 6, 12],
+  ),
+  Iqa(
+    id: 'saidi',
+    labelAr: 'سعيدي',
+    labelEn: 'Saidi',
+    doum: <int>[0, 4, 6],
+    tek: <int>[2, 8, 12],
+  ),
+  Iqa(
+    id: 'malfuf',
+    labelAr: 'ملفوف',
+    labelEn: 'Malfuf',
+    doum: <int>[0, 8],
+    tek: <int>[2, 4, 6, 10, 12, 14],
+  ),
+  Iqa(
+    id: 'masmoudi',
+    labelAr: 'مسموعي',
+    labelEn: 'Masmoudi',
+    doum: <int>[0, 2, 8],
+    tek: <int>[6, 12],
+  ),
+  Iqa(
+    id: 'dabke',
+    labelAr: 'دابكة',
+    labelEn: 'Dabke',
+    doum: <int>[0, 6, 8],
+    tek: <int>[4, 12],
+  ),
+  Iqa(
+    id: 'shaabi',
+    labelAr: 'شعبي',
+    labelEn: 'Shaabi',
+    doum: <int>[0, 6],
+    tek: <int>[2, 8, 12],
+  ),
+  Iqa(
+    id: 'fox',
+    labelAr: 'فوكس',
+    labelEn: 'Fox',
+    doum: <int>[0, 8],
+    tek: <int>[4, 12],
+  ),
+];
+
+/// A western/urban genre: its own 16-step drum template plus the tempo it
+/// usually sits at.
+class Genre {
+  const Genre({
+    required this.id,
+    required this.labelAr,
+    required this.labelEn,
+    required this.kick,
+    required this.snare,
+    required this.clap,
+    required this.hat,
+    required this.openhat,
+    this.perc = const <int>[],
+    this.iqa,
+    this.bpmDelta = 0,
+    this.swing = 0,
+    this.kitId = 'trap808',
+    this.eastern = false,
+  });
+
+  final String id;
+  final String labelAr;
+  final String labelEn;
+  final List<int> kick;
+  final List<int> snare;
+  final List<int> clap;
+  final List<int> hat;
+  final List<int> openhat;
+  final List<int> perc;
+
+  /// When set, the drums follow this iqa' instead of the western template.
+  final String? iqa;
+  final double bpmDelta;
+  final double swing;
+  final String kitId;
+  final bool eastern;
+}
+
+const List<Genre> kGenres = <Genre>[
+  Genre(
+    id: 'trap',
+    labelAr: 'تراب',
+    labelEn: 'Trap',
+    kick: <int>[0, 6, 10],
+    snare: <int>[4, 12],
+    clap: <int>[12],
+    hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
+    openhat: <int>[14],
+    bpmDelta: -6,
+  ),
+  Genre(
+    id: 'drill',
+    labelAr: 'دريل',
+    labelEn: 'Drill',
+    kick: <int>[0, 3, 8, 11],
+    snare: <int>[4, 12],
+    clap: <int>[4, 12],
+    hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
+    openhat: <int>[15],
+    bpmDelta: -8,
+  ),
+  Genre(
+    id: 'afro',
+    labelAr: 'أفرو',
+    labelEn: 'Afro',
+    kick: <int>[0, 6, 10, 14],
+    snare: <int>[4, 12],
+    clap: <int>[3, 11],
+    hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
+    openhat: <int>[7],
+    perc: <int>[2, 5, 9, 13],
+    bpmDelta: -4,
+  ),
+  Genre(
+    id: 'latin',
+    labelAr: 'لاتين',
+    labelEn: 'Latin',
+    kick: <int>[0, 8],
+    snare: <int>[3, 11],
+    clap: <int>[6, 14],
+    hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
+    openhat: <int>[15],
+    perc: <int>[4, 10],
+    bpmDelta: -2,
+  ),
+  Genre(
+    id: 'pop',
+    labelAr: 'بوب',
+    labelEn: 'Pop',
+    kick: <int>[0, 8],
+    snare: <int>[4, 12],
+    clap: <int>[12],
+    hat: <int>[2, 6, 10, 14],
+    openhat: <int>[14],
+    bpmDelta: 4,
+  ),
+  Genre(
+    id: 'rock',
+    labelAr: 'روك',
+    labelEn: 'Rock',
+    kick: <int>[0, 8, 10],
+    snare: <int>[4, 12],
+    clap: <int>[],
+    hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
+    openhat: <int>[14],
+    bpmDelta: 8,
+    kitId: 'electro',
+  ),
+  Genre(
+    id: 'jazz',
+    labelAr: 'چاز',
+    labelEn: 'Jazz',
+    kick: <int>[0, 10],
+    snare: <int>[6, 14],
+    clap: <int>[],
+    hat: <int>[0, 4, 8, 12],
+    openhat: <int>[6, 14],
+    perc: <int>[2, 10],
+    swing: 0.12,
+    bpmDelta: -6,
+    kitId: 'boombap',
+  ),
+  Genre(
+    id: 'lofi',
+    labelAr: 'لوفي',
+    labelEn: 'Lo-fi',
+    kick: <int>[0, 10],
+    snare: <int>[4, 12],
+    clap: <int>[],
+    hat: <int>[2, 6, 10, 14],
+    openhat: <int>[7],
+    swing: 0.16,
+    bpmDelta: -14,
+    kitId: 'boombap',
+  ),
+  Genre(
+    id: 'house',
+    labelAr: 'هاوس',
+    labelEn: 'House',
+    kick: <int>[0, 4, 8, 12],
+    snare: <int>[],
+    clap: <int>[4, 12],
+    hat: <int>[2, 6, 10, 14],
+    openhat: <int>[2, 6, 10, 14],
+    bpmDelta: 26,
+    kitId: 'electro',
+  ),
+  Genre(
+    id: 'mahraganat',
+    labelAr: 'مهرجانات',
+    labelEn: 'Mahraganat',
+    kick: <int>[0, 4, 8, 12],
+    snare: <int>[],
+    clap: <int>[3, 11],
+    hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
+    openhat: <int>[7, 15],
+    perc: <int>[5, 13],
+    bpmDelta: 18,
+    kitId: 'sha3bi',
+  ),
+  Genre(
+    id: 'sha3bi',
+    labelAr: 'شعبي مصري',
+    labelEn: 'Egyptian shaabi',
+    kick: <int>[],
+    snare: <int>[],
+    clap: <int>[],
+    hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
+    openhat: <int>[15],
+    iqa: 'baladi',
+    bpmDelta: 10,
+    kitId: 'sha3bi',
+    eastern: true,
+  ),
+  Genre(
+    id: 'oriental',
+    labelAr: 'شرقي',
+    labelEn: 'Oriental',
+    kick: <int>[],
+    snare: <int>[],
+    clap: <int>[],
+    hat: <int>[0, 2, 4, 6, 8, 10, 12, 14],
+    openhat: <int>[],
+    iqa: 'maqsum',
+    kitId: 'sha3bi',
+    eastern: true,
+  ),
+];
+
+/// A mood: the tempo, groove and maqamat that fit it. This is the only place
+/// in the app where randomness is allowed, and it is seeded, so the same mood,
+/// genre and seed always produce exactly the same beat.
+class Mood {
+  const Mood({
+    required this.id,
+    required this.labelAr,
+    required this.labelEn,
+    required this.bpmLow,
+    required this.bpmHigh,
+    required this.maqamIds,
+    required this.density,
+    required this.swing,
+  });
+
+  final String id;
+  final String labelAr;
+  final String labelEn;
+  final double bpmLow;
+  final double bpmHigh;
+  final List<String> maqamIds;
+
+  /// How busy the melody and the ghost notes are, 0..1.
+  final double density;
+  final double swing;
+}
+
+const List<Mood> kMoods = <Mood>[
+  Mood(
+    id: 'sad',
+    labelAr: 'حزين',
+    labelEn: 'Sad',
+    bpmLow: 68,
+    bpmHigh: 84,
+    maqamIds: <String>['nahawand', 'kurd', 'bayati', 'saba'],
+    density: 0.35,
+    swing: 0.06,
+  ),
+  Mood(
+    id: 'happy',
+    labelAr: 'فرحان',
+    labelEn: 'Happy',
+    bpmLow: 100,
+    bpmHigh: 118,
+    maqamIds: <String>['ajam', 'rast', 'nahawand'],
+    density: 0.6,
+    swing: 0.04,
+  ),
+  Mood(
+    id: 'energy',
+    labelAr: 'طاقة',
+    labelEn: 'Energy',
+    bpmLow: 126,
+    bpmHigh: 150,
+    maqamIds: <String>['hijaz', 'rast', 'sikah'],
+    density: 0.78,
+    swing: 0,
+  ),
+  Mood(
+    id: 'calm',
+    labelAr: 'هادي',
+    labelEn: 'Calm',
+    bpmLow: 64,
+    bpmHigh: 78,
+    maqamIds: <String>['rast', 'bayati', 'ajam'],
+    density: 0.3,
+    swing: 0.08,
+  ),
+  Mood(
+    id: 'romantic',
+    labelAr: 'رومانسي',
+    labelEn: 'Romantic',
+    bpmLow: 78,
+    bpmHigh: 92,
+    maqamIds: <String>['nahawand', 'kurd', 'bayati'],
+    density: 0.42,
+    swing: 0.06,
+  ),
+  Mood(
+    id: 'angry',
+    labelAr: 'غاضب',
+    labelEn: 'Angry',
+    bpmLow: 140,
+    bpmHigh: 162,
+    maqamIds: <String>['hijaz', 'saba', 'kurd'],
+    density: 0.85,
+    swing: 0,
+  ),
+  Mood(
+    id: 'longing',
+    labelAr: 'حنين',
+    labelEn: 'Longing',
+    bpmLow: 84,
+    bpmHigh: 100,
+    maqamIds: <String>['bayati', 'saba', 'sikah'],
+    density: 0.5,
+    swing: 0.07,
+  ),
+  Mood(
+    id: 'epic',
+    labelAr: 'ملحمي',
+    labelEn: 'Epic',
+    bpmLow: 90,
+    bpmHigh: 110,
+    maqamIds: <String>['hijaz', 'rast', 'nahawand'],
+    density: 0.65,
+    swing: 0.02,
+  ),
+];
+
+/// One decision the composer made, with the number behind it.
+class MoodDecision {
+  const MoodDecision(this.labelAr, this.value);
+  final String labelAr;
+  final String value;
+}
+
+class MoodComposer {
+  static Maqam maqamById(String id) =>
+      kMaqamat.firstWhere((Maqam m) => m.id == id, orElse: () => kMaqamat.first);
+
+  static Genre genreById(String id) =>
+      kGenres.firstWhere((Genre g) => g.id == id, orElse: () => kGenres.first);
+
+  static Mood moodById(String id) =>
+      kMoods.firstWhere((Mood m) => m.id == id, orElse: () => kMoods.first);
+
+  static Iqa iqaById(String id) =>
+      kIqaat.firstWhere((Iqa i) => i.id == id, orElse: () => kIqaat.first);
+
+  /// The seed a fresh press of "شكل تاني" uses. Stored in the project, so a
+  /// beat can always be rebuilt exactly.
+  static int nextSeed(int previous) => previous + 1;
+
+  /// Builds a pattern. Deterministic: the same mood, genre, seed and bar count
+  /// always give the same notes, the same velocities and the same tempo.
+  static Pattern compose({
+    required String moodId,
+    required String genreId,
+    required int seed,
+    int bars = 2,
+    String? kitId,
+  }) =>
+      build(moodId: moodId, genreId: genreId, seed: seed, bars: bars, kitId: kitId)
+          .pattern;
+
+  /// Same as [compose], but keeps every decision the composer made so the
+  /// screen can show the numbers it used.
+  static MoodResult build({
+    required String moodId,
+    required String genreId,
+    required int seed,
+    int bars = 2,
+    String? kitId,
+  }) {
+    final Mood mood = moodById(moodId);
+    final Genre genre = genreById(genreId);
+    final math.Random rng = math.Random(seed);
+
+    final Maqam maqam =
+        maqamById(mood.maqamIds[rng.nextInt(mood.maqamIds.length)]);
+    final int rootMidi = 36 + <int>[0, 2, 3, 5, 7][rng.nextInt(5)];
+    final double bpm =
+        (mood.bpmLow + (mood.bpmHigh - mood.bpmLow) * rng.nextDouble() +
+                genre.bpmDelta)
+            .clamp(60.0, 180.0);
+
+    final Pattern p = Pattern(
+      id: Pattern.newId(),
+      name: '${mood.labelAr} • ${genre.labelAr}',
+      bpm: bpm,
+      swing: (mood.swing + genre.swing).clamp(0.0, 0.4),
+      bars: bars,
+      stepsPerBar: 16,
+      kitId: kitId ?? genre.kitId,
+    );
+    p.tracks = Pattern.defaultTracks(p.totalSteps);
+
+    final Track kick = p.trackById('kick')!;
+    final Track snare = p.trackById('snare')!;
+    final Track clap = p.trackById('clap')!;
+    final Track hat = p.trackById('hat')!;
+    final Track openhat = p.trackById('openhat')!;
+    final Track perc = p.trackById('perc')!;
+    final Track bass = p.trackById('bass')!;
+    final Track lead = p.trackById('lead')!;
+
+    void put(Track t, List<int> steps, double velocity) {
+      for (var bar = 0; bar < bars; bar++) {
+        for (final s in steps) {
+          final i = bar * 16 + s;
+          if (i < 0 || i >= p.totalSteps) continue;
+          t.steps[i] = velocity;
+        }
+      }
+    }
+
+    // ---- drums: an iqa' for eastern genres, a western template otherwise.
+    List<int> doumSteps;
+    List<int> tekSteps;
+    if (genre.iqa != null) {
+      final Iqa iqa = iqaById(genre.iqa!);
+      doumSteps = iqa.doum;
+      tekSteps = iqa.tek;
+      put(kick, doumSteps, 0.95);
+      put(snare, tekSteps, 0.8);
+      put(perc, tekSteps.map((int s) => s + 1).toList(), 0.4);
+    } else {
+      doumSteps = genre.kick;
+      tekSteps = genre.snare;
+      put(kick, genre.kick, 0.95);
+      put(snare, genre.snare, 0.82);
+      put(clap, genre.clap, 0.6);
+      put(perc, genre.perc, 0.45);
+    }
+    put(hat, genre.hat, 0.5);
+    put(openhat, genre.openhat, 0.45);
+
+    // Density adds hats and ghost hits, always from the same seeded stream.
+    for (var i = 0; i < p.totalSteps; i++) {
+      if (hat.steps[i] == 0 && rng.nextDouble() < mood.density * 0.35) {
+        hat.steps[i] = 0.3;
+      }
+      if (snare.steps[i] == 0 && rng.nextDouble() < mood.density * 0.12) {
+        snare.steps[i] = 0.25;
+      }
+    }
+
+    // ---- bass: the root on every doum, a maqam degree on the way back.
+    double degreeToMidi(int degreeIndex, int octave) {
+      final int idx = degreeIndex.clamp(0, maqam.degrees.length - 1);
+      return rootMidi + maqam.degrees[idx] + 12.0 * octave;
+    }
+
+    for (var bar = 0; bar < bars; bar++) {
+      for (final s in doumSteps) {
+        final int step = bar * 16 + s;
+        if (step >= p.totalSteps) continue;
+        final bool lift = rng.nextDouble() < 0.35;
+        final double midi = degreeToMidi(lift ? 2 : 0, 0);
+        bass.notes.add(Note(
+          step: step,
+          midi: midi.floor(),
+          cents: ((midi - midi.floorToDouble()) * 100).round(),
+          length: 2,
+          velocity: 0.95,
+        ));
+      }
+    }
+
+    // ---- lead: a phrase that walks the maqam on the tek steps.
+    int lastDegree = 0;
+    for (var bar = 0; bar < bars; bar++) {
+      for (final s in tekSteps) {
+        final int step = bar * 16 + s;
+        if (step >= p.totalSteps) continue;
+        if (rng.nextDouble() > mood.density) continue;
+        final int move = rng.nextInt(5) - 2; // -2..+2 degrees
+        lastDegree = (lastDegree + move).clamp(0, 6);
+        final double midi = degreeToMidi(lastDegree, 1);
+        lead.notes.add(Note(
+          step: step,
+          midi: midi.floor(),
+          cents: ((midi - midi.floorToDouble()) * 100).round(),
+          length: rng.nextBool() ? 1 : 2,
+          velocity: 0.6 + rng.nextDouble() * 0.25,
+        ));
+      }
+    }
+
+    return MoodResult(
+      pattern: p,
+      mood: mood,
+      genre: genre,
+      maqam: maqam,
+      rootMidi: rootMidi,
+      iqa: genre.iqa == null ? null : iqaById(genre.iqa!),
+      seed: seed,
+    );
+  }
+
+}
+
+/// A composed beat plus everything the composer decided on the way.
+class MoodResult {
+  MoodResult({
+    required this.pattern,
+    required this.mood,
+    required this.genre,
+    required this.maqam,
+    required this.rootMidi,
+    required this.iqa,
+    required this.seed,
+  });
+
+  final Pattern pattern;
+  final Mood mood;
+  final Genre genre;
+  final Maqam maqam;
+  final int rootMidi;
+  final Iqa? iqa;
+  final int seed;
+
+  String get maqamName => iqa == null
+      ? maqam.labelAr
+      : '${maqam.labelAr} • ${iqa!.labelAr}';
+
+  /// Every decision, with the number behind it.
+  List<MoodDecision> get decisions => <MoodDecision>[
+        MoodDecision('المزاج', '${mood.labelAr} (${mood.labelEn})'),
+        MoodDecision('النوع', '${genre.labelAr} (${genre.labelEn})'),
+        MoodDecision('المقام', '${maqam.labelAr} (${maqam.labelEn})'),
+        MoodDecision(
+            'الإيقاع',
+            iqa == null
+                ? 'قالب ${genre.labelEn}'
+                : '${iqa!.labelAr} (${iqa!.labelEn})'),
+        MoodDecision('السرعة', '${pattern.bpm.toStringAsFixed(1)} BPM'),
+        MoodDecision('السوينج', '${(pattern.swing * 100).round()}%'),
+        MoodDecision('الجذر', '$rootMidi MIDI'),
+        MoodDecision('أرباع التون',
+            '${maqam.quarterToneCount} درجة في المقام'),
+        MoodDecision('الأطوال', '${pattern.bars} بار × ${pattern.stepsPerBar}'),
+        MoodDecision('الـseed', '$seed'),
+      ];
+}
