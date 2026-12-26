@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../audio/m4a_export.dart';
+import '../audio/timing.dart';
 import '../state/studio_controller.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -33,13 +35,44 @@ class ExportScreen extends StatelessWidget {
                       style: MT.label,
                     ),
                     const SizedBox(height: 14),
+                    Builder(builder: (BuildContext ctx) {
+                      final Duration len = Timing.loopLength(p.bpm, p.totalSteps) * 2 +
+                          const Duration(milliseconds: 1500);
+                      final ExportEstimate est = ExportEstimate(len);
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            'المدة ${(len.inSeconds / 1).toStringAsFixed(0)} ثانية • '
+                            'WAV حوالي ${est.wavLabel} • M4A حوالي ${est.m4aLabel}',
+                            style: MT.label,
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: <Widget>[
+                              FilledButton.icon(
+                                onPressed:
+                                    c.exporting ? null : () => c.exportWav(),
+                                icon: const Icon(Icons.ios_share_rounded,
+                                    size: 18),
+                                label: const Text('صدّر WAV'),
+                              ),
+                              const SizedBox(width: 10),
+                              OutlinedButton.icon(
+                                onPressed: c.exporting
+                                    ? null
+                                    : () => c.exportM4a(),
+                                icon: const Icon(Icons.music_note_rounded,
+                                    size: 18),
+                                label: const Text('صدّر M4A'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      );
+                    }),
                     Row(
                       children: <Widget>[
-                        FilledButton.icon(
-                          onPressed: c.exporting ? null : () => c.exportWav(),
-                          icon: const Icon(Icons.ios_share_rounded, size: 18),
-                          label: const Text('صدّر WAV'),
-                        ),
                         const SizedBox(width: 12),
                         const Expanded(
                           child: Text(
@@ -71,7 +104,7 @@ class ExportScreen extends StatelessWidget {
                     ],
                     const SizedBox(height: 12),
                     const Text(
-                      'MP3 في المرحلة الجاية: محتاج مكتبة ترميز، والـWAV هو الماستر الأصلي بدون أي خسارة.',
+                      'WAV هو الماستر بدون خسارة. M4A بيتعمل من نفس الماستر بمشغّل أندرويد نفسه (AAC 192) وبيسيب الـWAV جنبه.',
                       style: MT.label,
                     ),
                   ],

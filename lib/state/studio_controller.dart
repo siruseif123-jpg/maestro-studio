@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../audio/engine.dart';
 import '../audio/exporter.dart';
+import '../audio/m4a_export.dart';
 import '../audio/analysis.dart';
 import '../audio/kit_synth.dart';
 import '../audio/mood_composer.dart';
@@ -770,6 +771,38 @@ class StudioController extends ChangeNotifier {
   }
 
   // ------------------------------------------------------------------ export
+
+  /// Exports the mix twice: the WAV master, plus an M4A made from it with
+  /// Android's own AAC encoder.
+  Future<void> exportM4a({int repeats = 2, int bitRate = M4aExporter.defaultBitRate}) async {
+    if (exporting) return;
+    exporting = true;
+    exportProgress = 0;
+    stop();
+    notifyListeners();
+    try {
+      final wav = await Exporter.exportWav(
+        pattern: pattern,
+        scheduler: scheduler,
+        repeats: repeats,
+        onProgress: (double p) {
+          exportProgress = p * 0.7;
+          notifyListeners();
+        },
+      );
+      exportProgress = 0.75;
+      notifyListeners();
+      final m4a = await M4aExporter.encode(wav, bitRate: bitRate);
+      lastExportPath = m4a.path;
+      final kb = (m4a.lengthSync() / 1024).round();
+      notice = 'اتصدّر M4A ($kb كيلو) والـWAV جنبه';
+    } catch (e) {
+      notice = 'التصدير وقعه: $e';
+    } finally {
+      exporting = false;
+      notifyListeners();
+    }
+  }
 
   Future<void> exportWav({int repeats = 2}) async {
     if (exporting) return;
