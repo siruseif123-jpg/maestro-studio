@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../audio/kit_synth.dart';
+import '../model/drum_labels.dart';
 import '../model/pattern.dart';
 import '../state/studio_controller.dart';
 import 'mood_sheet.dart';
@@ -321,11 +322,13 @@ class _TrackHeader extends StatelessWidget {
             child: GestureDetector(
               onLongPress: () => controller.clearTrack(track.id),
               child: Text(
-                track.nameAr,
+                track.isDrum ? drumLabelAr(track.id) : track.nameAr,
                 style: const TextStyle(
-                    fontSize: 12,
+                    fontSize: 13,
+                    height: 1.1,
                     fontWeight: FontWeight.w700,
                     color: MColors.text),
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
             ),
@@ -461,7 +464,7 @@ class _PadStrip extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 3),
                 child: _Pad(
-                  label: _drumLabel(id),
+                  label: drumLabelAr(id),
                   onTap: () {
                     c.padHit(id);
                     HapticFeedback.lightImpact();
@@ -474,27 +477,6 @@ class _PadStrip extends StatelessWidget {
     );
   }
 
-  String _drumLabel(String id) {
-    switch (id) {
-      case 'kick':
-        return 'كيك';
-      case 'snare':
-        return 'سنير';
-      case 'clap':
-        return 'كلاب';
-      case 'hat':
-        return 'هات';
-      case 'openhat':
-        return 'أوبن';
-      case 'perc':
-        return 'بيرك';
-      case 'tom':
-        return 'توم';
-      case 'rim':
-        return 'ريم';
-    }
-    return id;
-  }
 }
 
 class _Pad extends StatefulWidget {

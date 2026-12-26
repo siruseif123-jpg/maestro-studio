@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../audio/kit_synth.dart';
+import '../model/drum_labels.dart';
 import '../state/studio_controller.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -75,7 +76,7 @@ class PadsScreen extends StatelessWidget {
                                             ? 0
                                             : 8),
                                     child: _BigPad(
-                                      label: _label(id),
+                                      label: drumLabelAr(id),
                                       sub: id,
                                       onTap: () {
                                         c.padHit(id);
@@ -112,19 +113,6 @@ class PadsScreen extends StatelessWidget {
     );
   }
 
-  String _label(String id) {
-    const map = <String, String>{
-      'kick': 'كيك',
-      'snare': 'سنير',
-      'clap': 'كلاب',
-      'hat': 'هات',
-      'openhat': 'أوبن هات',
-      'perc': 'بيرك',
-      'tom': 'توم',
-      'rim': 'ريم',
-    };
-    return map[id] ?? id;
-  }
 }
 
 class _BigPad extends StatefulWidget {

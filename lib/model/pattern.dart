@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'drum_labels.dart';
 import 'effects.dart';
 
 /// Drum/percussion tracks ship with every project; melodic tracks carry notes.
@@ -307,14 +308,14 @@ class Pattern {
           steps: List<double>.filled(totalSteps, 0, growable: true),
         );
     return <Track>[
-      drum('kick', 'كيك', volume: 0.95),
-      drum('snare', 'سنير', volume: 0.8),
-      drum('clap', 'كلاب', volume: 0.7),
-      drum('hat', 'هاي هات', volume: 0.55),
-      drum('openhat', 'أوبن هات', volume: 0.5),
-      drum('perc', 'بيرك', volume: 0.55),
-      drum('tom', 'توم', volume: 0.6),
-      drum('rim', 'ريم', volume: 0.45),
+      drum('kick', drumLabelAr('kick'), volume: 0.95),
+      drum('snare', drumLabelAr('snare'), volume: 0.8),
+      drum('clap', drumLabelAr('clap'), volume: 0.7),
+      drum('hat', drumLabelAr('hat'), volume: 0.55),
+      drum('openhat', drumLabelAr('openhat'), volume: 0.5),
+      drum('perc', drumLabelAr('perc'), volume: 0.55),
+      drum('tom', drumLabelAr('tom'), volume: 0.6),
+      drum('rim', drumLabelAr('rim'), volume: 0.45),
       Track(
         id: 'bass',
         nameAr: 'باس',
